@@ -50,25 +50,27 @@ PanelWindow {
 
             Clock {}
             ClockIcons {
-                onCalendarClicked: calendar.toggle()
+                onCalendarClicked: bar.togglePopup(calendar)
+                onThemeClicked: bar.togglePopup(themePopup)
             }
-        }
-
-        FlexRow {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            gap: Look.spacing.lg
-
-            PaletteSwitcher {}
-            FontSwitcher {}
         }
     }
 
-    // Anchored to the bar (not the button) so it opens just above the bar's
-    // top edge, centred on the bar.
+    // Only one bar popup open at a time.
+    function togglePopup(popup) {
+        for (const p of [calendar, themePopup])
+            if (p !== popup) p.visible = false
+        popup.toggle()
+    }
+
+    // Anchored to the bar (not the buttons) so they open just above the
+    // bar's top edge, centred on the bar.
     Calendar {
         id: calendar
         anchorItem: barBox
-        grabWindows: [bar]
+    }
+    ThemePopup {
+        id: themePopup
+        anchorItem: barBox
     }
 }
