@@ -5,6 +5,8 @@ import qs.config
 import qs.modules.bar.components
 
 PanelWindow {
+    id: bar
+
     anchors {
         bottom: true
         left: true
@@ -21,6 +23,7 @@ PanelWindow {
     implicitHeight: 42
 
     Box {
+        id: barBox
         anchors.fill: parent
         padding: Look.spacing.xl
         border.width: Look.borderWidth
@@ -39,10 +42,16 @@ PanelWindow {
             Workspaces {}
         }
 
-        // Anchored rather than in a FlexRow so it stays centred on the
-        // bar regardless of how wide Workspaces gets.
-        Clock {
+        // Anchored rather than in the side FlexRows so it stays centred on
+        // the bar regardless of how wide Workspaces gets.
+        FlexRow {
             anchors.centerIn: parent
+            gap: Look.spacing.lg
+
+            Clock {}
+            ClockIcons {
+                onCalendarClicked: calendar.toggle()
+            }
         }
 
         FlexRow {
@@ -53,5 +62,13 @@ PanelWindow {
             PaletteSwitcher {}
             FontSwitcher {}
         }
+    }
+
+    // Anchored to the bar (not the button) so it opens just above the bar's
+    // top edge, centred on the bar.
+    Calendar {
+        id: calendar
+        anchorItem: barBox
+        grabWindows: [bar]
     }
 }
