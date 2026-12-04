@@ -16,12 +16,15 @@ QtObject {
         { name: "Berserk Pink", bg: "#0d0d0d", fg: "#f2f2f2", primary: "#f2a7ed", accent: "#f229d1", accent2: "#682d73", wallpaper: "berserk-pink.jpg" },
         { name: "Berserk Red", bg: "#0d0d0d", fg: "#f2f2f2", primary: "#d92b4b", accent: "#8c6056", accent2: "#d92958", wallpaper: "berserk-red.jpg" },
     ]
-    property int paletteIdx: 0
-    readonly property var activePalette: palettes[paletteIdx]
+    // The active choice is stored by name in Settings; unknown names (e.g. a
+    // palette that was renamed) fall back to the first entry.
+    readonly property var activePalette:
+        palettes.find(p => p.name === Settings.appearance.palette) ?? palettes[0]
 
     // step: +1 for next, -1 for previous; wraps around both ways.
     function cyclePalette(step = 1) {
-        paletteIdx = wrap(paletteIdx + step, palettes.length)
+        const i = palettes.indexOf(activePalette)
+        Settings.appearance.palette = palettes[wrap(i + step, palettes.length)].name
     }
 
     function wrap(i, n) {
@@ -33,14 +36,15 @@ QtObject {
         "JetBrainsMono Nerd Font",
         "Noto Sans Mono"
     ]
-    property int fontIdx: 0
-    readonly property var activeFont: fonts[fontIdx]
+    readonly property string activeFont:
+        fonts.includes(Settings.appearance.font) ? Settings.appearance.font : fonts[0]
 
     // Icons always use the Nerd Font, whatever text font is active
     readonly property string iconFont: "JetBrainsMono Nerd Font"
 
     function cycleFont(step = 1) {
-        fontIdx = wrap(fontIdx + step, fonts.length)
+        const i = fonts.indexOf(activeFont)
+        Settings.appearance.font = fonts[wrap(i + step, fonts.length)]
     }
 
     readonly property var fontSize: ({

@@ -4,10 +4,16 @@ import QtQuick
 import qs.config
 import qs.modules.background
 import qs.modules.bar
+import qs.modules.config
 
 ShellRoot {
     Background {}
-    Bar {}
+    Bar {
+        onOpenSettings: configWindow.toggle()
+    }
+    ConfigWindow {
+        id: configWindow
+    }
 
     // qs ipc -c vicshell call theme <function>
     IpcHandler {

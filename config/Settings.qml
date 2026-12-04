@@ -1,0 +1,46 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// The user's choices, persisted to $XDG_STATE_HOME/vicshell/settings.json
+// (~/.local/state by default). This is the only place that owns them: UI and
+// IPC write here, everything else binds to it.
+//
+// The JsonAdapter's properties are the schema: defaults live here, the file
+// only holds overrides. To add an option, add a property to the right
+// JsonObject, read it where it's used and add an editor to a config page.
+// Choices are stored by name (not index) so reordering lists is safe.
+Singleton {
+    id: root
+
+    readonly property string dir:
+        (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
+        + "/vicshell"
+
+    property alias appearance: adapter.appearance
+    property alias clock: adapter.clock
+
+    FileView {
+        path: root.dir + "/settings.json"
+        // Load before anything renders, so defaults never flash on startup.
+        blockLoading: true
+        // Hand edits to the file apply live; UI changes are written back.
+        watchChanges: true
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: adapter
+
+            property JsonObject appearance: JsonObject {
+                property string palette: "Default Theme"
+                property string font: "JetBrainsMono Nerd Font"
+            }
+            property JsonObject clock: JsonObject {
+                property bool use24h: true
+            }
+        }
+    }
+}

@@ -7,6 +7,8 @@ import qs.modules.bar.components
 PanelWindow {
     id: bar
 
+    signal openSettings()
+
     anchors {
         bottom: true
         left: true
@@ -52,6 +54,17 @@ PanelWindow {
             ClockIcons {
                 onCalendarClicked: bar.togglePopup(calendar)
                 onThemeClicked: bar.togglePopup(themePopup)
+            }
+        }
+
+        FlexRow {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            gap: Look.spacing.lg
+
+            IconButton {
+                icon: Icons.gear
+                onClicked: bar.openSettings()
             }
         }
     }

@@ -8,6 +8,8 @@ QtObject {
     readonly property string font: ""
     readonly property string palette: ""
     readonly property string calendar: ""
+    readonly property string clock: ""
+    readonly property string gear: ""
     readonly property string dot: ""
     readonly property string dotOutline: ""
 }
