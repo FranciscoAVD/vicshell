@@ -3,24 +3,17 @@ import qs.components
 import qs.components.settings
 import qs.config
 
-// One group per bar widget, in the bar's order: whether it shows in the
-// bar, then its own settings.
+// One group per bar widget, in the bar's order. The switch in each
+// heading shows or hides the widget in the bar; its settings follow.
 FlexColumn {
     gap: Look.gap.section
 
     SettingsGroup {
         icon: Icons.ai
         title: "AI"
-
-        SettingRow {
-            label: "Show in bar"
-            description: "Claude's model and this week's token usage"
-
-            Toggle {
-                checked: Settings.bar.widgets.ai
-                onToggled: checked => Settings.bar.widgets.ai = checked
-            }
-        }
+        switchable: true
+        checked: Settings.bar.widgets.ai
+        onToggled: checked => Settings.bar.widgets.ai = checked
     }
 
     Separator {}
@@ -28,16 +21,9 @@ FlexColumn {
     SettingsGroup {
         icon: Icons.memory
         title: "System"
-
-        SettingRow {
-            label: "Show in bar"
-            description: "Hardware details and CPU, memory, GPU and disk usage"
-
-            Toggle {
-                checked: Settings.bar.widgets.system
-                onToggled: checked => Settings.bar.widgets.system = checked
-            }
-        }
+        switchable: true
+        checked: Settings.bar.widgets.system
+        onToggled: checked => Settings.bar.widgets.system = checked
         SettingRow {
             label: "Temperature unit"
             description: "For the CPU and GPU temperatures"
@@ -75,16 +61,9 @@ FlexColumn {
     SettingsGroup {
         icon: Icons.wifi4
         title: "Network"
-
-        SettingRow {
-            label: "Show in bar"
-            description: "Connection details and Wi-Fi networks"
-
-            Toggle {
-                checked: Settings.bar.widgets.network
-                onToggled: checked => Settings.bar.widgets.network = checked
-            }
-        }
+        switchable: true
+        checked: Settings.bar.widgets.network
+        onToggled: checked => Settings.bar.widgets.network = checked
     }
 
     Separator {}
@@ -92,19 +71,12 @@ FlexColumn {
     SettingsGroup {
         icon: Icons.clock
         title: "Alarms"
-
+        switchable: true
+        checked: Settings.bar.widgets.alarms
+        onToggled: checked => Settings.bar.widgets.alarms = checked
         SettingRow {
-            label: "Show in bar"
-            description: "Alarms and timers"
-
-            Toggle {
-                checked: Settings.bar.widgets.alarms
-                onToggled: checked => Settings.bar.widgets.alarms = checked
-            }
-        }
-        SettingRow {
-            label: "Snooze length"
-            description: "How long the zzz button on a ringing alarm waits"
+            label: "Snooze"
+            description: "Snooze duration for alarm"
 
             OptionSelect {
                 options: [5, 10, 15, 20, 30].map(m => ({ value: m, label: `${m} minutes` }))
@@ -114,13 +86,13 @@ FlexColumn {
         }
         SettingRow {
             label: "Sound"
-            description: "Plays on a loop until a ringing alarm or timer is acknowledged"
+            description: "Sound for timers and alarms"
 
             AlarmSoundSelect {}
         }
         SettingRow {
             label: "Recent timers"
-            description: "How many recent durations the timer tab keeps to start again"
+            description: "How many recent durations to keep"
 
             OptionSelect {
                 options: [0, 3, 6, 10].map(n => ({ value: n, label: n === 0 ? "None" : `${n}` }))
@@ -135,15 +107,8 @@ FlexColumn {
     SettingsGroup {
         icon: Icons.bell
         title: "Notifications"
-
-        SettingRow {
-            label: "Show in bar"
-            description: "The notification center; toasts are set on the Notifications page"
-
-            Toggle {
-                checked: Settings.bar.widgets.notifications
-                onToggled: checked => Settings.bar.widgets.notifications = checked
-            }
-        }
+        switchable: true
+        checked: Settings.bar.widgets.notifications
+        onToggled: checked => Settings.bar.widgets.notifications = checked
     }
 }
