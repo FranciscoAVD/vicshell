@@ -1,21 +1,101 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell
+import Quickshell.Io
 
-QtObject {
+Singleton {
+    id: root
+
     // Wallpapers: each palette may set `wallpaper`, a file in this folder.
     // Palettes without one get a plain `bg` background.
     readonly property string wallpaperDir: "file:///home/victoriano/Berserk/"
 
     // Colors
-    readonly property var palettes: [
-        { name: "Default Theme", bg: "#1e1e2e", fg: "#cdd6f4",primary: "#89b4fa", accent: "#89b4fa", accent2: "#89b4fa"},
-        { name: "Berserk Neon", bg: "#120326", fg: "#f2f2f2", primary: "#7988D9", accent: "#F2134F", accent2: "#ACF2F2", wallpaper: "berserk-neon.jpg" },
-        { name: "Berserk Blue", bg: "#0d0d0d", fg: "#f2f2f2", primary: "#38f2f2", accent: "#1b778c", accent2: "#8dd5f2", wallpaper: "berserk-blue.jpg" },
-        { name: "Berserk Green", bg: "#0d0d0d", fg: "#f2f2f2", primary: "#f28c0f", accent: "#97a681", accent2: "#730202", wallpaper: "berserk-green.png" },
-        { name: "Berserk Pink", bg: "#0d0d0d", fg: "#f2f2f2", primary: "#f2a7ed", accent: "#f229d1", accent2: "#682d73", wallpaper: "berserk-pink.jpg" },
-        { name: "Berserk Red", bg: "#0d0d0d", fg: "#f2f2f2", primary: "#d92b4b", accent: "#8c6056", accent2: "#d92958", wallpaper: "berserk-red.jpg" },
-    ]
+    //
+    // Palettes live in palettes.json next to shell.qml. Each one has:
+    //   colors: raw colours, Catppuccin-style: a neutral ramp (crust, mantle,
+    //           base, surface0-2, overlay0-2, subtext0-1, text) and hues
+    //           (red, orange, yellow, green, cyan, blue, purple, pink)
+    //   roles:  shadcn-style meanings (background, foreground, card, popover,
+    //           primary, secondary, accent, muted, border, input, ring,
+    //           destructive, success, warning, and *Fg for text on them).
+    //           A role is a colour name, another role, or a literal "#hex".
+    // Components should read roles; raw colours are for when a specific hue
+    // is wanted. Hand edits to the file apply live.
+    property var palettes: [resolve(fallbackPalette)]
+
+    FileView {
+        id: file
+        path: Quickshell.shellPath("palettes.json")
+        // Load before anything renders, so the fallback never flashes.
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.palettes = root.load(text())
+        onLoadFailed: error => {
+            console.warn("Theme: couldn't read palettes.json, using the built-in palette:", FileViewError.toString(error))
+            root.palettes = [root.resolve(root.fallbackPalette)]
+        }
+    }
+
+    // Parse palettes.json; on any problem keep the built-in palette.
+    function load(json) {
+        try {
+            const list = JSON.parse(json).palettes
+            if (!Array.isArray(list) || list.length === 0)
+                throw new Error("no palettes in the file")
+            return list.map(resolve)
+        } catch (e) {
+            console.warn("Theme: palettes.json is invalid, using the built-in palette:", e.message)
+            return [resolve(fallbackPalette)]
+        }
+    }
+
+    // One flat object per palette: name, wallpaper, every raw colour and
+    // every resolved role.
+    function resolve(p) {
+        const out = Object.assign({ name: p.name, wallpaper: p.wallpaper }, p.colors)
+        const lookup = (value, depth) => {
+            if (value.startsWith("#")) return value
+            if (value in p.colors) return p.colors[value]
+            if (value in p.roles && depth < 8) return lookup(p.roles[value], depth + 1)
+            console.warn(`Theme: "${p.name}" refers to unknown colour "${value}"`)
+            return "#ff00ff"
+        }
+        for (const role in p.roles)
+            out[role] = lookup(p.roles[role], 0)
+        // Compat: the names components used before roles existed. Remove
+        // once components read background/foreground/secondary directly.
+        out.bg = out.background
+        out.fg = out.foreground
+        out.accent2 = out.secondary
+        return out
+    }
+
+    // Used when palettes.json is missing or broken: Catppuccin Mocha.
+    readonly property var fallbackPalette: ({
+        name: "Default Theme",
+        colors: {
+            crust: "#11111b", mantle: "#181825", base: "#1e1e2e",
+            surface0: "#313244", surface1: "#45475a", surface2: "#585b70",
+            overlay0: "#6c7086", overlay1: "#7f849c", overlay2: "#9399b2",
+            subtext0: "#a6adc8", subtext1: "#bac2de", text: "#cdd6f4",
+            red: "#f38ba8", orange: "#fab387", yellow: "#f9e2af", green: "#a6e3a1",
+            cyan: "#94e2d5", blue: "#89b4fa", purple: "#cba6f7", pink: "#f5c2e7"
+        },
+        roles: {
+            background: "base", foreground: "text",
+            card: "mantle", cardFg: "text", popover: "mantle", popoverFg: "text",
+            primary: "blue", primaryFg: "crust",
+            secondary: "blue", secondaryFg: "crust",
+            accent: "blue", accentFg: "crust",
+            muted: "surface0", mutedFg: "subtext0",
+            border: "surface1", input: "surface1", ring: "primary",
+            destructive: "red", success: "green", warning: "yellow"
+        }
+    })
+
     // The active choice is stored by name in Settings; unknown names (e.g. a
     // palette that was renamed) fall back to the first entry.
     readonly property var activePalette:
@@ -48,6 +128,6 @@ QtObject {
     }
 
     readonly property var fontSize: ({
-      sm: 10, base: 12, lg: 14  
+      sm: 10, base: 12, lg: 14
     })
 }
