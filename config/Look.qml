@@ -7,9 +7,10 @@ import QtQuick
 // element always gets the same space. Change a role here to restyle every
 // place that uses it.
 //
-// Spacing, radii and fixed sizes grow with the text size setting
-// (Theme.textScale), rounded to whole pixels; border widths don't, so lines
-// stay crisp. Give a fixed size elsewhere as Look.px(n) to scale it too.
+// Spacing has a table per text size (Settings.appearance.textScale); it
+// grows less than the text. Radii and one-off sizes grow with the text
+// (Theme.textScale), rounded to whole pixels: give a fixed size elsewhere as
+// Look.px(n) to scale it too. Border widths don't scale, so lines stay crisp.
 QtObject {
     readonly property real scale: Theme.textScale
     function px(n) { return Math.round(n * scale) }
@@ -20,9 +21,12 @@ QtObject {
     readonly property var borderWidths: ({ base: 2, thin: 1 })
     readonly property int borderWidth: borderWidths[Settings.appearance.border] ?? borderWidths.base
 
-    readonly property var spacing: ({
-        none: 0, xs: px(2), sm: px(4), md: px(8), lg: px(12), xl: px(16)
+    readonly property var spacings: ({
+        base: { none: 0, xs: 2, sm: 4, md: 8,  lg: 12, xl: 16 },
+        md:   { none: 0, xs: 2, sm: 4, md: 9,  lg: 13, xl: 17 },
+        lg:   { none: 0, xs: 2, sm: 4, md: 10, lg: 14, xl: 18 },
     })
+    readonly property var spacing: spacings[Settings.appearance.textScale] ?? spacings.base
 
     // Inner padding, by kind of container
     readonly property var padding: ({

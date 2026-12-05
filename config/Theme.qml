@@ -121,15 +121,19 @@ Singleton {
         Settings.appearance.font = fonts[wrap(i + step, fonts.length)]
     }
 
-    // Text size multipliers for Settings.appearance.textScale: base text
-    // at 12, 14 or 16 pt.
-    readonly property var textScales: ({ base: 1, md: 14 / 12, lg: 16 / 12 })
-    readonly property real textScale: textScales[Settings.appearance.textScale] ?? 1
-
-    // Point sizes by token, scaled by the text size setting.
-    readonly property var fontSize: ({
-      sm: 10 * textScale, base: 12 * textScale, lg: 14 * textScale,
-      // Large readouts, like the alarm and timer times
-      xl: 20 * textScale, "2xl": 28 * textScale
+    // Point sizes by token for each text size (Settings.appearance.textScale).
+    // Set by hand rather than multiplied, so every size is a whole point and
+    // large readouts grow less than body text.
+    //   sm   secondary text      base  body text      lg  headings, emphasis
+    //   xl, 2xl  large readouts, like the alarm and timer times
+    readonly property var typeScales: ({
+      base: { sm: 10, base: 12, lg: 14, xl: 20, "2xl": 28 },
+      md:   { sm: 12, base: 14, lg: 16, xl: 22, "2xl": 30 },
+      lg:   { sm: 13, base: 16, lg: 18, xl: 24, "2xl": 32 },
     })
+    readonly property var fontSize: typeScales[Settings.appearance.textScale] ?? typeScales.base
+
+    // How much bigger body text is than at the base size (1, 7/6 or 4/3):
+    // Look.px scales one-off sizes (popup widths, fields, the bar) by it.
+    readonly property real textScale: fontSize.base / typeScales.base.base
 }
