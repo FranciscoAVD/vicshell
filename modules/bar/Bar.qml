@@ -140,8 +140,6 @@ PanelWindow {
 
                 IconButton {
                     icon: Icons.power
-                    // Material glyph, drawn smaller than the others at the same size
-                    size: "lg"
                     onClicked: bar.togglePopup(powerMenu)
                 }
             }
