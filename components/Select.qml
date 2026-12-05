@@ -70,8 +70,8 @@ MouseArea {
         radius: Look.controlRadius
         color: "transparent"
         border.width: Look.borderWidthThin
-        border.color: Theme.activePalette.border
-        opacity: root.containsMouse || list.visible ? 1 : 0.6
+        // shadcn input: `input` border, `ring` while hovered or open
+        border.color: root.containsMouse || list.visible ? Theme.activePalette.ring : Theme.activePalette.input
     }
 
     FlexRow {
@@ -121,6 +121,7 @@ MouseArea {
             id: box
             anchors.fill: parent
             padding: Look.padding.list
+            color: Theme.activePalette.popover
             border.width: Look.borderWidthThin
             border.color: Theme.activePalette.border
 

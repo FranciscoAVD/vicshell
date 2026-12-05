@@ -19,7 +19,7 @@ FlexRow {
             Icon {
                 anchors.centerIn: parent
                 icon: modelData.active ? Icons.dot : Icons.dotOutline
-                color: modelData.active ? Theme.activePalette.primary : Theme.activePalette.accent
+                color: modelData.active ? Theme.activePalette.primary : Theme.activePalette.secondary
             }
 
             MouseArea {

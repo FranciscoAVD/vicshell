@@ -24,7 +24,7 @@ FlexRow {
             visible: root.description !== ""
             text: root.description
             size: "sm"
-            opacity: 0.6
+            color: Theme.activePalette.mutedForeground
         }
     }
 

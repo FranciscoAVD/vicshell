@@ -44,7 +44,7 @@ Scope {
             visible: true
             onClosed: loader.active = false
             title: "vicshell settings"
-            color: Theme.activePalette.bg
+            color: Theme.activePalette.background
             implicitWidth: 828
             implicitHeight: 552
 
@@ -59,24 +59,34 @@ Scope {
                     anchors.fill: parent
                     spacing: 0
 
-                    FlexColumn {
-                        Layout.alignment: Qt.AlignTop
-                        Layout.preferredWidth: 160
-                        Layout.margins: Look.padding.surface
-                        gap: Look.gap.list
+                    // Sidebar: shadcn's sidebar colours, full window height.
+                    Rectangle {
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 160 + Look.padding.surface * 2
+                        color: Theme.activePalette.sidebar
 
-                        Repeater {
-                            model: root.sections
+                        FlexColumn {
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.margins: Look.padding.surface
+                            gap: Look.gap.list
 
-                            delegate: PickerRow {
-                                required property var modelData
-                                required property int index
+                            Repeater {
+                                model: root.sections
 
-                                active: index === root.currentSection
-                                onClicked: root.currentSection = index
+                                delegate: PickerRow {
+                                    required property var modelData
+                                    required property int index
 
-                                Icon { icon: modelData.icon }
-                                StyledText { text: modelData.name }
+                                    active: index === root.currentSection
+                                    highlight: Theme.activePalette.sidebarAccent
+                                    outline: Theme.activePalette.sidebarRing
+                                    onClicked: root.currentSection = index
+
+                                    Icon { icon: modelData.icon; color: Theme.activePalette.sidebarForeground }
+                                    StyledText { text: modelData.name; color: Theme.activePalette.sidebarForeground }
+                                }
                             }
                         }
                     }
@@ -84,8 +94,7 @@ Scope {
                     Rectangle {
                         Layout.fillHeight: true
                         implicitWidth: 1
-                        color: Theme.activePalette.primary
-                        opacity: 0.4
+                        color: Theme.activePalette.sidebarBorder
                     }
 
                     StackLayout {

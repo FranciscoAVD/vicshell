@@ -8,5 +8,5 @@ Text {
 
     font.family: Theme.activeFont
     font.pointSize: Theme.fontSize[size] ?? Theme.fontSize.base
-    color: Theme.activePalette.fg
+    color: Theme.activePalette.foreground
 }

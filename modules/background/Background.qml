@@ -18,7 +18,7 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; bottom: true; left: true; right: true }
 
-        color: Theme.activePalette.bg
+        color: Theme.activePalette.background
         Behavior on color { ColorAnimation { duration: 400 } }
 
         readonly property string source: Theme.activePalette.wallpaper

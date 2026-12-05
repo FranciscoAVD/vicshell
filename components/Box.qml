@@ -9,7 +9,7 @@ Rectangle {
     default property alias content: inner.data
     property real padding: Look.padding.surface
 
-    color: Theme.activePalette.bg
+    color: Theme.activePalette.background
     radius: Look.borderRadius
 
     // Natural size = largest child's natural size + padding. Uses implicit

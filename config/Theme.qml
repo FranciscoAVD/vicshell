@@ -8,7 +8,7 @@ Singleton {
     id: root
 
     // Wallpapers: each palette may set `wallpaper`, a file in this folder.
-    // Palettes without one get a plain `bg` background.
+    // Palettes without one get a plain `background` colour.
     readonly property string wallpaperDir: "file:///home/victoriano/Berserk/"
 
     // Colors
@@ -65,11 +65,6 @@ Singleton {
         const merged = Object.assign({}, fallbackPalette.colors, colors)
         for (const key in merged)
             out[key.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = merged[key]
-        // Compat: the names components used before shadcn's. Remove once
-        // components read background/foreground/secondary directly.
-        out.bg = out.background
-        out.fg = out.foreground
-        out.accent2 = out.secondary
         return out
     }
 

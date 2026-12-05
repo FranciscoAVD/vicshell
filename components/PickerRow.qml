@@ -4,11 +4,16 @@ import qs.config
 
 // Selectable row for pickers: children are laid out in a FlexRow, the row
 // highlights on hover, and `active` marks the current choice. Handle onClicked.
+// Colours follow shadcn: `highlight` (accent) behind hovered/active rows,
+// `outline` (ring) around the active one. The settings sidebar passes its
+// sidebar-accent / sidebar-ring.
 MouseArea {
     id: root
 
     default property alias content: row.content
     property bool active: false
+    property color highlight: Theme.activePalette.accent
+    property color outline: Theme.activePalette.ring
 
     Layout.fillWidth: true
     implicitWidth: row.implicitWidth
@@ -19,15 +24,15 @@ MouseArea {
     Rectangle {
         anchors.fill: parent
         radius: Look.controlRadius
-        color: Theme.activePalette.primary
-        opacity: root.active ? 0.3 : root.containsMouse ? 0.12 : 0
+        color: root.highlight
+        visible: root.active || root.containsMouse
     }
     Rectangle {
         anchors.fill: parent
         radius: Look.controlRadius
         color: "transparent"
         border.width: Look.borderWidthThin
-        border.color: Theme.activePalette.primary
+        border.color: root.outline
         visible: root.active
     }
 
