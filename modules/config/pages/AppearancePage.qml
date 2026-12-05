@@ -33,7 +33,7 @@ FlexColumn {
         }
         SettingRow {
             label: "Backgrounds"
-            description: "How see-through the bar, popups, notifications and this window are"
+            description: "Opacity for shell components"
 
             OptionSelect {
                 options: [{ value: "solid", label: "Solid" }, { value: "subtle", label: "Subtle" },
