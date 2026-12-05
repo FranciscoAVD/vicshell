@@ -120,7 +120,7 @@ MouseArea {
         Box {
             id: box
             anchors.fill: parent
-            padding: Look.spacing.xs
+            padding: Look.spacing.md
             border.width: 1
             border.color: Theme.activePalette.primary
 
