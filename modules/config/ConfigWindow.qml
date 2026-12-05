@@ -21,7 +21,7 @@ Scope {
 
     readonly property var sections: [
         { name: "Appearance", icon: Icons.palette, page: "pages/AppearancePage.qml" },
-        { name: "Clock", icon: Icons.clock, page: "pages/ClockPage.qml" },
+        { name: "Date & Time", icon: Icons.clock, page: "pages/ClockPage.qml" },
     ]
     // Kept outside the window so the last section survives close/reopen.
     property int currentSection: 0
