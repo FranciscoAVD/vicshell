@@ -9,7 +9,7 @@ Rectangle {
 
     Layout.fillWidth: !vertical
     Layout.fillHeight: vertical
-    implicitWidth: vertical ? Look.borderWidthThin : 0
-    implicitHeight: vertical ? 0 : Look.borderWidthThin
+    implicitWidth: vertical ? Look.borderWidth : 0
+    implicitHeight: vertical ? 0 : Look.borderWidth
     color: Theme.activePalette.border
 }

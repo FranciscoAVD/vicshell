@@ -53,7 +53,7 @@ MouseArea {
                 implicitHeight: 10
                 radius: 2
                 color: modelData
-                border.width: Look.borderWidthThin
+                border.width: Look.borderWidth
                 border.color: Theme.activePalette.border
             }
         }
@@ -69,7 +69,7 @@ MouseArea {
         anchors.fill: parent
         radius: Look.controlRadius
         color: "transparent"
-        border.width: Look.borderWidthThin
+        border.width: Look.borderWidth
         // shadcn input: `input` border, `ring` while hovered or open
         border.color: root.containsMouse || list.visible ? Theme.activePalette.ring : Theme.activePalette.input
     }
@@ -122,7 +122,7 @@ MouseArea {
             anchors.fill: parent
             padding: Look.padding.list
             color: Theme.activePalette.popover
-            border.width: Look.borderWidthThin
+            border.width: Look.borderWidth
             border.color: Theme.activePalette.border
 
             Flickable {

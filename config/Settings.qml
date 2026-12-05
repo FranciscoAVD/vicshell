@@ -38,6 +38,7 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string palette: "Default Theme"
                 property string font: "JetBrainsMono Nerd Font"
+                property string border: "base"  // base (2px) | thin (1px), see Look.borderWidths
             }
             property JsonObject clock: JsonObject {
                 property bool use24h: true

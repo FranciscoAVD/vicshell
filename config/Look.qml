@@ -8,7 +8,10 @@ import QtQuick
 // place that uses it.
 QtObject {
     property int borderRadius: 8
-    property int borderWidth: 2
+    // One border width for every component, chosen in Settings
+    // (appearance.border): "base" 2px or "thin" 1px.
+    readonly property var borderWidths: ({ base: 2, thin: 1 })
+    readonly property int borderWidth: borderWidths[Settings.appearance.border] ?? borderWidths.base
 
     readonly property var spacing: ({
         none: 0, xs: 2, sm: 4, md: 8, lg: 12, xl: 16
@@ -36,8 +39,6 @@ QtObject {
     // Bar and the screen edges
     readonly property int screenMargin: spacing.md
 
-    // Borders: borderWidth for surfaces (bar, popups), thin for controls
-    readonly property int borderWidthThin: 1
     // Smaller corners for controls inside a surface (fields, list rows)
     readonly property int controlRadius: borderRadius / 2
 }

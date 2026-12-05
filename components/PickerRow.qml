@@ -31,7 +31,7 @@ MouseArea {
         anchors.fill: parent
         radius: Look.controlRadius
         color: "transparent"
-        border.width: Look.borderWidthThin
+        border.width: Look.borderWidth
         border.color: root.outline
         visible: root.active
     }

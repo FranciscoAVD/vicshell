@@ -20,6 +20,11 @@ FlexColumn {
             description: "Used for all text in the shell"
             FontSelect {}
         }
+        SettingRow {
+            label: "Borders"
+            description: "Width of every border and separator"
+            BorderSelect {}
+        }
     }
 
     Separator {}
