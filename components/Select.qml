@@ -1,0 +1,160 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.config
+
+// Dropdown select. Shows the current option; click to open a list of all
+// options below it (flips above if there's no room), click one to pick it.
+//
+//   Select {
+//       model: Theme.fonts
+//       currentIndex: Theme.fonts.indexOf(Theme.activeFont)
+//       fontOf: font => font                // optional: preview in that font
+//       onActivated: index => ...           // write the choice back
+//   }
+//
+// Optional per-option hooks: labelOf (text, defaults to the item itself or
+// its `name`), fontOf (font family) and swatchesOf (list of colours).
+MouseArea {
+    id: root
+
+    property var model: []
+    property int currentIndex: -1
+    property var labelOf: item => typeof item === "string" ? item : item.name
+    property var fontOf: null
+    property var swatchesOf: null
+    property real fieldWidth: 220
+
+    signal activated(int index)
+
+    readonly property var currentItem: model[currentIndex]
+
+    implicitWidth: fieldWidth
+    implicitHeight: field.implicitHeight
+    cursorShape: Qt.PointingHandCursor
+    onClicked: list.visible ? list.visible = false
+                            : (Date.now() - list.closedAt > 250 && (list.visible = true))
+
+    // One option: optional swatches + label. Used in the field and the list.
+    component OptionContent: FlexRow {
+        id: option
+        required property var item
+
+        Layout.fillWidth: true
+        gap: Look.iconSpacing
+
+        Repeater {
+            model: root.swatchesOf && option.item ? root.swatchesOf(option.item) : []
+
+            delegate: Rectangle {
+                required property color modelData
+
+                implicitWidth: 10
+                implicitHeight: 10
+                radius: 2
+                color: modelData
+                border.width: 1
+                border.color: Theme.activePalette.fg
+            }
+        }
+        StyledText {
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: option.item ? root.labelOf(option.item) : ""
+            font.family: root.fontOf && option.item ? root.fontOf(option.item) : Theme.activeFont
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Look.borderRadius / 2
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.activePalette.primary
+        opacity: root.containsMouse || list.visible ? 1 : 0.6
+    }
+
+    FlexRow {
+        id: field
+        anchors.fill: parent
+        padding: Look.spacing.sm
+        gap: Look.iconSpacing
+
+        OptionContent { item: root.currentItem }
+        Icon { icon: Icons.chevronDown; size: "sm" }
+    }
+
+    // While the list is open, cover the window this select lives in so any
+    // press outside the list closes it. (The popup's compositor grab doesn't
+    // reliably dismiss on clicks in the parent window.) The press is
+    // swallowed, so clicking the field itself just closes the list.
+    MouseArea {
+        parent: root.QsWindow.contentItem
+        anchors.fill: parent
+        z: 10000
+        visible: list.visible
+        onPressed: list.visible = false
+    }
+
+    PopupWindow {
+        id: list
+
+        // When the list last closed (ms): ignore the click that closed it
+        // by landing on the field, or it would immediately reopen.
+        property real closedAt: 0
+        onVisibleChanged: if (!visible) closedAt = Date.now()
+
+        grabFocus: true
+        color: "transparent"
+        implicitWidth: root.width
+        implicitHeight: Math.min(box.implicitHeight, 320)
+
+        anchor.item: root
+        anchor.rect.x: 0
+        anchor.rect.y: 0
+        anchor.rect.width: root.width
+        anchor.rect.height: root.height + Look.spacing.xs
+        anchor.edges: Edges.Bottom | Edges.Left
+        anchor.gravity: Edges.Bottom | Edges.Right
+
+        Box {
+            id: box
+            anchors.fill: parent
+            padding: Look.spacing.xs
+            border.width: 1
+            border.color: Theme.activePalette.primary
+
+            Flickable {
+                anchors.fill: parent
+                implicitWidth: options.implicitWidth
+                implicitHeight: options.implicitHeight
+                contentHeight: options.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+
+                FlexColumn {
+                    id: options
+                    width: parent.width
+                    gap: Look.spacing.xs
+
+                    Repeater {
+                        model: root.model
+
+                        delegate: PickerRow {
+                            required property var modelData
+                            required property int index
+
+                            active: index === root.currentIndex
+                            onClicked: {
+                                list.visible = false
+                                root.activated(index)
+                            }
+
+                            OptionContent { item: modelData }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -9,17 +9,22 @@ import qs.config
 // page. Pages only edit Settings; everything else follows via bindings.
 //
 // To add a section: add an entry to `sections` and a page in pages/.
-FloatingWindow {
+//
+// The window is created on open and destroyed on close. A FloatingWindow
+// closed by the compositor (e.g. Hyprland's close bind) emits `closed` and
+// can't be shown again, so each open gets a fresh one instead.
+Scope {
     id: root
 
     readonly property var sections: [
         { name: "Appearance", icon: Icons.palette, page: "pages/AppearancePage.qml" },
         { name: "Clock", icon: Icons.clock, page: "pages/ClockPage.qml" },
     ]
+    // Kept outside the window so the last section survives close/reopen.
     property int currentSection: 0
 
     function toggle() {
-        visible = !visible
+        loader.active = !loader.active
     }
 
     // qs ipc -c vicshell call settings toggle
@@ -28,68 +33,80 @@ FloatingWindow {
         function toggle(): void { root.toggle() }
     }
 
-    visible: false
-    title: "vicshell settings"
-    color: Theme.activePalette.bg
-    implicitWidth: 828
-    implicitHeight: 552
+    LazyLoader {
+        id: loader
+        active: false
 
-    Box {
-        anchors.fill: parent
-        padding: Look.spacing.xl
-        radius: 0
+        FloatingWindow {
+            visible: true
+            onClosed: loader.active = false
+            title: "vicshell settings"
+            color: Theme.activePalette.bg
+            implicitWidth: 828
+            implicitHeight: 552
 
-        RowLayout {
-            anchors.fill: parent
-            spacing: Look.spacing.xl
+            // No outer padding: the sidebar and the page each have their own
+            // margins, so the separator between them runs the full window height.
+            Box {
+                anchors.fill: parent
+                padding: 0
+                radius: 0
 
-            FlexColumn {
-                Layout.alignment: Qt.AlignTop
-                Layout.preferredWidth: 160
-                gap: Look.spacing.xs
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 0
 
-                Repeater {
-                    model: root.sections
+                    FlexColumn {
+                        Layout.alignment: Qt.AlignTop
+                        Layout.preferredWidth: 160
+                        Layout.margins: Look.spacing.xl
+                        gap: Look.spacing.xs
 
-                    delegate: PickerRow {
-                        required property var modelData
-                        required property int index
+                        Repeater {
+                            model: root.sections
 
-                        active: index === root.currentSection
-                        onClicked: root.currentSection = index
+                            delegate: PickerRow {
+                                required property var modelData
+                                required property int index
 
-                        Icon { icon: modelData.icon }
-                        StyledText { text: modelData.name }
+                                active: index === root.currentSection
+                                onClicked: root.currentSection = index
+
+                                Icon { icon: modelData.icon }
+                                StyledText { text: modelData.name }
+                            }
+                        }
                     }
-                }
-            }
 
-            Rectangle {
-                Layout.fillHeight: true
-                implicitWidth: 1
-                color: Theme.activePalette.primary
-                opacity: 0.4
-            }
+                    Rectangle {
+                        Layout.fillHeight: true
+                        implicitWidth: 1
+                        color: Theme.activePalette.primary
+                        opacity: 0.4
+                    }
 
-            StackLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                currentIndex: root.currentSection
+                    StackLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.margins: Look.spacing.xl
+                        currentIndex: root.currentSection
 
-                Repeater {
-                    model: root.sections
+                        Repeater {
+                            model: root.sections
 
-                    delegate: Flickable {
-                        required property var modelData
+                            delegate: Flickable {
+                                required property var modelData
 
-                        clip: true
-                        contentHeight: page.implicitHeight
-                        boundsBehavior: Flickable.StopAtBounds
+                                clip: true
+                                contentHeight: page.implicitHeight
+                                boundsBehavior: Flickable.StopAtBounds
 
-                        Loader {
-                            id: page
-                            width: parent.width
-                            source: Qt.resolvedUrl(modelData.page)
+                                Loader {
+                                    id: page
+                                    width: parent.width
+                                    source: Qt.resolvedUrl(modelData.page)
+                                }
+                            }
                         }
                     }
                 }

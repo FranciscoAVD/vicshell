@@ -1,12 +1,19 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.components
 import qs.components.settings
 import qs.config
 
-FlexRow {
-    gap: Look.spacing.xl
+FlexColumn {
+    gap: Look.spacing.lg
 
-    PaletteChoice { Layout.alignment: Qt.AlignTop }
-    FontChoice { Layout.alignment: Qt.AlignTop }
+    SettingRow {
+        label: "Theme"
+        description: "Colours and wallpaper"
+        PaletteSelect {}
+    }
+    SettingRow {
+        label: "Font"
+        description: "Used for all text in the shell"
+        FontSelect {}
+    }
 }

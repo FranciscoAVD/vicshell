@@ -53,7 +53,6 @@ PanelWindow {
             Clock {}
             ClockIcons {
                 onCalendarClicked: bar.togglePopup(calendar)
-                onThemeClicked: bar.togglePopup(themePopup)
             }
         }
 
@@ -71,19 +70,15 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, themePopup])
+        for (const p of [calendar])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
 
-    // Anchored to the bar (not the buttons) so they open just above the
+    // Anchored to the bar (not the button) so it opens just above the
     // bar's top edge, centred on the bar.
     Calendar {
         id: calendar
-        anchorItem: barBox
-    }
-    ThemePopup {
-        id: themePopup
         anchorItem: barBox
     }
 }

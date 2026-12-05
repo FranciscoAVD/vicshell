@@ -10,6 +10,7 @@ QtObject {
     readonly property string calendar: ""
     readonly property string clock: ""
     readonly property string gear: ""
+    readonly property string chevronDown: ""
     readonly property string dot: ""
     readonly property string dotOutline: ""
 }
