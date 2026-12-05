@@ -41,21 +41,27 @@ FlexColumn {
 
     function refresh() {
         if (cal.running) stale = true
-        else cal.running = true
+        else run()
+    }
+
+    // The command is built here rather than bound: a change handler (like
+    // onMonthChanged) can run before a binding on the same change updates,
+    // which ran cal for the previous month and left the grid a click behind.
+    function run() {
+        cal.command = ["cal", "--color=always", "--reform=" + reform,
+                       weekStart === "sunday" ? "--sunday" : "--monday",
+                       String(month.getMonth() + 1), String(month.getFullYear())]
+        cal.running = true
     }
 
     Process {
         id: cal
-        command: ["cal", "--color=always", "--reform=" + root.reform,
-                  root.weekStart === "sunday" ? "--sunday" : "--monday",
-                  String(root.month.getMonth() + 1),
-                  String(root.month.getFullYear())]
         stdout: StdioCollector {
             onStreamFinished: root.calOutput = this.text
         }
         onExited: if (root.stale) {
             root.stale = false
-            running = true
+            root.run()
         }
     }
 
