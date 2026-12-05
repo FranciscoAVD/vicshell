@@ -76,12 +76,12 @@ PanelWindow {
             anchors.centerIn: parent
             gap: Look.gap.group
 
-            CurrentDate { vertical: bar.vertical }
-            Clock { vertical: bar.vertical }
             ClockIcons {
                 vertical: bar.vertical
                 onCalendarClicked: bar.togglePopup(calendar)
             }
+            CurrentDate { vertical: bar.vertical }
+            Clock { vertical: bar.vertical }
         }
 
         // End of the bar: right (horizontal) or bottom (vertical).

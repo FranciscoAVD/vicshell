@@ -2,7 +2,8 @@ import QtQuick
 import qs.components
 import qs.config
 
-// Group of icon buttons shown next to the clock; a column on a vertical bar.
+// Group of icon buttons shown before the date and clock; a column on a
+// vertical bar.
 FlexStack {
     signal calendarClicked()
 
