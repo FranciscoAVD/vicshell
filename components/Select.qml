@@ -54,7 +54,7 @@ MouseArea {
                 radius: 2
                 color: modelData
                 border.width: Look.borderWidthThin
-                border.color: Theme.activePalette.fg
+                border.color: Theme.activePalette.border
             }
         }
         StyledText {
@@ -70,7 +70,7 @@ MouseArea {
         radius: Look.controlRadius
         color: "transparent"
         border.width: Look.borderWidthThin
-        border.color: Theme.activePalette.primary
+        border.color: Theme.activePalette.border
         opacity: root.containsMouse || list.visible ? 1 : 0.6
     }
 
@@ -122,7 +122,7 @@ MouseArea {
             anchors.fill: parent
             padding: Look.padding.list
             border.width: Look.borderWidthThin
-            border.color: Theme.activePalette.primary
+            border.color: Theme.activePalette.border
 
             Flickable {
                 anchors.fill: parent

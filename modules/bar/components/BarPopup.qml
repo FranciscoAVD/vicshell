@@ -45,6 +45,6 @@ PopupWindow {
         id: box
         anchors.fill: parent
         border.width: Look.borderWidth
-        border.color: Theme.activePalette.primary
+        border.color: Theme.activePalette.border
     }
 }

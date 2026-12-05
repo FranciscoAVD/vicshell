@@ -18,7 +18,8 @@ MouseArea {
         radius: height / 2
         color: root.checked ? Theme.activePalette.primary : "transparent"
         border.width: Look.borderWidth
-        border.color: Theme.activePalette.primary
+        // On: same colour as the fill; off: the palette's border colour
+        border.color: root.checked ? Theme.activePalette.primary : Theme.activePalette.border
         Behavior on color { ColorAnimation { duration: 120 } }
 
         // Knob, inset by spacing.sm on every side (control-internal geometry)

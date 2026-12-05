@@ -53,18 +53,21 @@ Singleton {
     }
 
     // One flat object per palette: name, wallpaper, every raw colour and
-    // every resolved role.
+    // every resolved role. Roles a palette leaves out (e.g. `border`) take
+    // the fallback palette's mapping, which only names raw colours that
+    // every palette has (border -> surface1, primary -> blue, ...).
     function resolve(p) {
         const out = Object.assign({ name: p.name, wallpaper: p.wallpaper }, p.colors)
+        const roles = Object.assign({}, fallbackPalette.roles, p.roles)
         const lookup = (value, depth) => {
             if (value.startsWith("#")) return value
             if (value in p.colors) return p.colors[value]
-            if (value in p.roles && depth < 8) return lookup(p.roles[value], depth + 1)
+            if (value in roles && depth < 8) return lookup(roles[value], depth + 1)
             console.warn(`Theme: "${p.name}" refers to unknown colour "${value}"`)
             return "#ff00ff"
         }
-        for (const role in p.roles)
-            out[role] = lookup(p.roles[role], 0)
+        for (const role in roles)
+            out[role] = lookup(roles[role], 0)
         // Compat: the names components used before roles existed. Remove
         // once components read background/foreground/secondary directly.
         out.bg = out.background
