@@ -69,7 +69,11 @@ Scope {
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            anchors.margins: Look.padding.surface
+                            // A list of rows: the pane's padding on top, the
+                            // tighter list inset at the sides.
+                            anchors.topMargin: Look.padding.surface
+                            anchors.leftMargin: Look.padding.list
+                            anchors.rightMargin: Look.padding.list
                             gap: Look.gap.list
 
                             Repeater {
