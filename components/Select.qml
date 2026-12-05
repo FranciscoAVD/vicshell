@@ -41,7 +41,7 @@ MouseArea {
         required property var item
 
         Layout.fillWidth: true
-        gap: Look.iconSpacing
+        gap: Look.gap.icon
 
         Repeater {
             model: root.swatchesOf && option.item ? root.swatchesOf(option.item) : []
@@ -53,7 +53,7 @@ MouseArea {
                 implicitHeight: 10
                 radius: 2
                 color: modelData
-                border.width: 1
+                border.width: Look.borderWidthThin
                 border.color: Theme.activePalette.fg
             }
         }
@@ -67,9 +67,9 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.borderRadius / 2
+        radius: Look.controlRadius
         color: "transparent"
-        border.width: 1
+        border.width: Look.borderWidthThin
         border.color: Theme.activePalette.primary
         opacity: root.containsMouse || list.visible ? 1 : 0.6
     }
@@ -77,8 +77,8 @@ MouseArea {
     FlexRow {
         id: field
         anchors.fill: parent
-        padding: Look.spacing.sm
-        gap: Look.iconSpacing
+        padding: Look.padding.control
+        gap: Look.gap.icon
 
         OptionContent { item: root.currentItem }
         Icon { icon: Icons.chevronDown; size: "sm" }
@@ -113,15 +113,15 @@ MouseArea {
         anchor.rect.x: 0
         anchor.rect.y: 0
         anchor.rect.width: root.width
-        anchor.rect.height: root.height + Look.spacing.xs
+        anchor.rect.height: root.height + Look.popupOffset
         anchor.edges: Edges.Bottom | Edges.Left
         anchor.gravity: Edges.Bottom | Edges.Right
 
         Box {
             id: box
             anchors.fill: parent
-            padding: Look.spacing.md
-            border.width: 1
+            padding: Look.padding.list
+            border.width: Look.borderWidthThin
             border.color: Theme.activePalette.primary
 
             Flickable {
@@ -135,7 +135,7 @@ MouseArea {
                 FlexColumn {
                     id: options
                     width: parent.width
-                    gap: Look.spacing.xs
+                    gap: Look.gap.list
 
                     Repeater {
                         model: root.model

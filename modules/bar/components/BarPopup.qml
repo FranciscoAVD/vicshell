@@ -35,7 +35,7 @@ PopupWindow {
     // Full-size rect shifted up by a small gap; Edges.Top anchors to its
     // top-centre point, and Gravity.Top grows the popup upward from there.
     anchor.rect.x: 0
-    anchor.rect.y: -Look.spacing.md
+    anchor.rect.y: -Look.popupOffset
     anchor.rect.width: anchorItem.width
     anchor.rect.height: anchorItem.height
     anchor.edges: Edges.Top
@@ -44,7 +44,6 @@ PopupWindow {
     Box {
         id: box
         anchors.fill: parent
-        padding: Look.spacing.xl
         border.width: Look.borderWidth
         border.color: Theme.activePalette.primary
     }

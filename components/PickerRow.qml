@@ -18,15 +18,15 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.borderRadius / 2
+        radius: Look.controlRadius
         color: Theme.activePalette.primary
         opacity: root.active ? 0.3 : root.containsMouse ? 0.12 : 0
     }
     Rectangle {
         anchors.fill: parent
-        radius: Look.borderRadius / 2
+        radius: Look.controlRadius
         color: "transparent"
-        border.width: 1
+        border.width: Look.borderWidthThin
         border.color: Theme.activePalette.primary
         visible: root.active
     }
@@ -34,7 +34,7 @@ MouseArea {
     FlexRow {
         id: row
         anchors.fill: parent
-        padding: Look.spacing.sm
-        gap: Look.iconSpacing
+        padding: Look.padding.control
+        gap: Look.gap.icon
     }
 }

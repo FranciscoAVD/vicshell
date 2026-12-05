@@ -52,7 +52,7 @@ Scope {
             // margins, so the separator between them runs the full window height.
             Box {
                 anchors.fill: parent
-                padding: 0
+                padding: Look.spacing.none
                 radius: 0
 
                 RowLayout {
@@ -62,8 +62,8 @@ Scope {
                     FlexColumn {
                         Layout.alignment: Qt.AlignTop
                         Layout.preferredWidth: 160
-                        Layout.margins: Look.spacing.xl
-                        gap: Look.spacing.xs
+                        Layout.margins: Look.padding.surface
+                        gap: Look.gap.list
 
                         Repeater {
                             model: root.sections
@@ -91,7 +91,7 @@ Scope {
                     StackLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.margins: Look.spacing.xl
+                        Layout.margins: Look.padding.surface
                         currentIndex: root.currentSection
 
                         Repeater {

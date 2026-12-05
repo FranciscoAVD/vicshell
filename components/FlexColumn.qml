@@ -18,6 +18,6 @@ Item {
         id: layout
         anchors.fill: parent
         anchors.margins: root.padding
-        spacing: Look.spacing.md
+        spacing: Look.gap.items
     }
 }

@@ -6,7 +6,7 @@ import qs.config
 FlexRow {
     signal calendarClicked()
 
-    gap: Look.spacing.md
+    gap: Look.gap.items
 
     IconButton {
         icon: Icons.calendar

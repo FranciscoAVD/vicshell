@@ -17,9 +17,9 @@ PanelWindow {
     color: "transparent"
 
     margins {
-        left: Look.spacing.md
-        right: Look.spacing.md
-        bottom: Look.spacing.md
+        left: Look.screenMargin
+        right: Look.screenMargin
+        bottom: Look.screenMargin
     }
 
     implicitHeight: 42
@@ -27,14 +27,13 @@ PanelWindow {
     Box {
         id: barBox
         anchors.fill: parent
-        padding: Look.spacing.xl
         border.width: Look.borderWidth
         border.color: Theme.activePalette.primary
 
         FlexRow {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            gap: Look.spacing.lg
+            gap: Look.gap.group
 
             Icon {
                 icon: Icons.arch
@@ -48,7 +47,7 @@ PanelWindow {
         // the bar regardless of how wide Workspaces gets.
         FlexRow {
             anchors.centerIn: parent
-            gap: Look.spacing.lg
+            gap: Look.gap.group
 
             CurrentDate {}
             Clock {}
@@ -60,7 +59,7 @@ PanelWindow {
         FlexRow {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            gap: Look.spacing.lg
+            gap: Look.gap.group
 
             IconButton {
                 icon: Icons.gear

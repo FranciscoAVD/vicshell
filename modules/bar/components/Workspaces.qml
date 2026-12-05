@@ -4,7 +4,7 @@ import qs.components
 import qs.config
 
 FlexRow {
-    gap: Look.spacing.sm
+    gap: Look.gap.list
 
     Repeater {
         model: Hyprland.workspaces

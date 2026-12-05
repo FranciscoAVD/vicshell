@@ -10,7 +10,7 @@ Item {
     default property alias content: layout.data
     property alias columns: layout.columns
     property alias rows: layout.rows
-    property real gap: Look.spacing.md
+    property real gap: Look.gap.items
     property real rowGap: gap
     property real columnGap: gap
     property real padding: Look.spacing.none

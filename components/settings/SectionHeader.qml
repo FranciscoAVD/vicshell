@@ -9,7 +9,7 @@ FlexRow {
     property string icon
     property string title
 
-    gap: Look.iconSpacing
+    gap: Look.gap.icon
 
     Icon { icon: root.icon; color: Theme.activePalette.accent }
     StyledText { text: root.title; size: "sm"; color: Theme.activePalette.accent }

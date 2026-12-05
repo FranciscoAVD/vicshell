@@ -7,7 +7,7 @@ Rectangle {
     id: root
 
     default property alias content: inner.data
-    property real padding: Look.spacing.md
+    property real padding: Look.padding.surface
 
     color: Theme.activePalette.bg
     radius: Look.borderRadius

@@ -13,11 +13,11 @@ FlexRow {
     default property alias control: slot.content
 
     Layout.fillWidth: true
-    gap: Look.spacing.xl
+    gap: Look.gap.group
 
     FlexColumn {
         Layout.fillWidth: true
-        gap: Look.spacing.xs
+        gap: Look.gap.label
 
         StyledText { text: root.label }
         StyledText {

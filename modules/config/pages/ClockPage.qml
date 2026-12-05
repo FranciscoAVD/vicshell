@@ -4,7 +4,7 @@ import qs.components.settings
 import qs.config
 
 FlexColumn {
-    gap: Look.spacing.lg
+    gap: Look.gap.group
 
     SettingRow {
         label: "24-hour time"
