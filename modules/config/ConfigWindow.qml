@@ -48,9 +48,25 @@ Scope {
             onClosed: loader.active = false
             title: "vicshell settings"
             color: Theme.activePalette.sidebar
+            id: window
             // Grows with the text size setting.
             implicitWidth: Math.round(828 * Theme.textScale)
             implicitHeight: Math.round(552 * Theme.textScale)
+
+            // Hyprland sizes a floating window once, when it opens, and
+            // ignores the size it asks for later; so when the text size
+            // changes while open, resize (and re-centre) it through Hyprland.
+            Connections {
+                target: Theme
+                function onTextScaleChanged() { resize.running = true }
+            }
+            Process {
+                id: resize
+                readonly property string target: `window = 'title:^${window.title}$'`
+                command: ["hyprctl", "eval",
+                    `hl.dispatch(hl.dsp.window.resize({ x = ${window.implicitWidth}, y = ${window.implicitHeight}, ${target} }));`
+                    + ` hl.dispatch(hl.dsp.window.center({ ${target} }))`]
+            }
 
             // The window is the sidebar's colour; the settings pages sit on
             // their own bordered pane, inset from the window's edges.
