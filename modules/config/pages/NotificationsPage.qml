@@ -21,6 +21,16 @@ FlexColumn {
             NotificationLayoutSelect {}
         }
         SettingRow {
+            label: "Duration"
+            description: "How long a notification stays"
+            NotificationTimeoutSelect {}
+        }
+        SettingRow {
+            label: "Animation"
+            description: "Which side notifications slide in from and out to"
+            NotificationAnimationSelect {}
+        }
+        SettingRow {
             label: "Do not disturb"
             description: "Hide non-critical notifications"
 

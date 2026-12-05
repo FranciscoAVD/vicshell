@@ -15,6 +15,9 @@ MouseArea {
     // Toasts clip long bodies; the center shows them in full.
     property bool compact: false
     property real cardWidth: 360
+    // Runs before a click removes the card, then calls done(). Toasts use it
+    // to slide the card out first.
+    property var beforeRemove: done => done()
 
     readonly property bool critical: notification.urgency === NotificationUrgency.Critical
     readonly property var defaultAction: notification.actions.find(a => a.identifier === "default") ?? null
@@ -26,13 +29,16 @@ MouseArea {
     cursorShape: Qt.PointingHandCursor
     onClicked: {
         const n = notification
-        if (defaultAction) {
-            defaultAction.invoke()
-            // Invoking closes it, except for resident notifications.
-            if (n.resident) n.dismiss()
-        } else {
-            n.dismiss()
-        }
+        const action = defaultAction
+        beforeRemove(() => {
+            if (action) {
+                action.invoke()
+                // Invoking closes it, except for resident notifications.
+                if (n.resident) n.dismiss()
+            } else {
+                n.dismiss()
+            }
+        })
     }
 
     SystemClock {

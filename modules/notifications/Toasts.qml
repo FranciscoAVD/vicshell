@@ -7,8 +7,11 @@ import qs.config
 
 // New notifications as cards in the corner (or edge centre) set in
 // Settings.notifications.position, newest nearest the screen edge. Each
-// leaves after its timeout (5s by default, paused while hovered; critical
-// ones stay) but stays in the notification center until dismissed.
+// leaves after its timeout (the app's, else Settings.notifications.timeout;
+// paused while hovered; critical ones stay) but stays in the notification center until dismissed.
+//
+// Settings.notifications.animation: the side cards slide in from and
+// back out to ("auto": the nearest screen edge; "none": no slide).
 //
 // Settings.notifications.layout: "spread" lists the cards one after
 // another; "stack" piles them with the newest on top and the older ones
@@ -30,6 +33,15 @@ PanelWindow {
     readonly property bool atTop: position.startsWith("top")
 
     readonly property bool stacked: Settings.notifications.layout === "stack" && !hover.hovered
+
+    // The side cards slide in from: left | right | top | bottom | none.
+    readonly property string slideFrom: {
+        const a = Settings.notifications.animation
+        if (["left", "right", "top", "bottom", "none"].includes(a)) return a
+        if (position.endsWith("left")) return "left"
+        if (position.endsWith("right")) return "right"
+        return atTop ? "top" : "bottom"
+    }
 
     // Newest first: index is the distance from the screen edge.
     readonly property var shown: NotificationStore.toasts.slice(-maxToasts).reverse()
@@ -121,7 +133,47 @@ PanelWindow {
                 // Shrink toward the edge that peeks out.
                 scale: behind ? 1 - 0.04 * Math.min(index, root.stackDepth) : 1
                 transformOrigin: root.atTop ? Item.Bottom : Item.Top
-                opacity: behind && index > root.stackDepth ? 0 : 1
+                opacity: (behind && index > root.stackDepth ? 0 : 1) * (1 - slide)
+
+                // Slide in and out: 1 is fully off to the slideFrom side,
+                // 0 in place. Fades along the way, since the window clips
+                // cards past its edges.
+                property real slide: root.slideFrom === "none" ? 0 : 1
+                transform: Translate {
+                    x: card.slide * (root.slideFrom === "left" ? -card.width
+                                   : root.slideFrom === "right" ? card.width : 0)
+                    y: card.slide * (root.slideFrom === "top" ? -card.height
+                                   : root.slideFrom === "bottom" ? card.height : 0)
+                }
+                Component.onCompleted: if (slide > 0) slideIn.start()
+                NumberAnimation on slide {
+                    id: slideIn
+                    running: false
+                    to: 0
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+
+                // Slide out, then run done (which removes the card).
+                function leave(done) {
+                    if (root.slideFrom === "none") return done()
+                    slideIn.stop()
+                    slideOut.done = done
+                    slideOut.start()
+                }
+                SequentialAnimation {
+                    id: slideOut
+                    property var done: () => {}
+                    NumberAnimation {
+                        target: card
+                        property: "slide"
+                        to: 1
+                        duration: 150
+                        easing.type: Easing.InCubic
+                    }
+                    ScriptAction { script: slideOut.done() }
+                }
+                beforeRemove: done => leave(done)
 
                 Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
                 Behavior on height { NumberAnimation { id: resize; duration: 150; easing.type: Easing.OutQuad } }
@@ -129,10 +181,10 @@ PanelWindow {
 
                 Timer {
                     readonly property real timeout: card.notification.expireTimeout > 0
-                        ? card.notification.expireTimeout : 5000
+                        ? card.notification.expireTimeout : Settings.notifications.timeout * 1000
                     running: !card.critical && !card.containsMouse
                     interval: timeout
-                    onTriggered: NotificationStore.hideToast(card.notification)
+                    onTriggered: card.leave(() => NotificationStore.hideToast(card.notification))
                 }
             }
         }

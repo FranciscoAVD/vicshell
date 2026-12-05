@@ -59,6 +59,11 @@ Singleton {
                 property string position: "top-right"
                 // spread: one after another | stack: piled, fanned out on hover
                 property string layout: "spread"
+                // Seconds a toast stays when the app doesn't set its own timeout
+                property int timeout: 5
+                // Side toasts slide in from and out to:
+                // auto (nearest screen edge) | left | right | top | bottom | none
+                property string animation: "auto"
             }
             property JsonObject bar: JsonObject {
                 property string position: "bottom"  // top | bottom | left | right
