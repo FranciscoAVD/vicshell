@@ -94,6 +94,9 @@ PanelWindow {
             NetworkButton {
                 onClicked: bar.togglePopup(network)
             }
+            NotificationButton {
+                onClicked: bar.togglePopup(notificationCenter)
+            }
             IconButton {
                 icon: Icons.gear
                 onClicked: bar.openSettings()
@@ -120,7 +123,7 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, network, powerMenu])
+        for (const p of [calendar, network, notificationCenter, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -136,6 +139,13 @@ PanelWindow {
 
     NetworkPopup {
         id: network
+        anchorItem: barBox
+        edge: bar.position
+        alignEnd: true
+    }
+
+    NotificationCenter {
+        id: notificationCenter
         anchorItem: barBox
         edge: bar.position
         alignEnd: true

@@ -5,6 +5,7 @@ import qs.config
 import qs.modules.background
 import qs.modules.bar
 import qs.modules.config
+import qs.modules.notifications
 
 ShellRoot {
     Background {}
@@ -14,6 +15,7 @@ ShellRoot {
     ConfigWindow {
         id: configWindow
     }
+    Toasts {}
 
     // qs ipc -c vicshell call theme <function>
     IpcHandler {

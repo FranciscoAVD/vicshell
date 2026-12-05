@@ -23,6 +23,7 @@ Singleton {
     property alias clock: adapter.clock
     property alias calendar: adapter.calendar
     property alias bar: adapter.bar
+    property alias notifications: adapter.notifications
 
     FileView {
         path: root.dir + "/settings.json"
@@ -51,6 +52,9 @@ Singleton {
                 property bool showPrevious: false  // show the month before alongside
                 property bool showNext: false      // show the month after alongside
                 property string textSize: "lg"     // Theme.fontSize token: sm | base | lg
+            }
+            property JsonObject notifications: JsonObject {
+                property bool doNotDisturb: false  // hide toasts; notifications still collect
             }
             property JsonObject bar: JsonObject {
                 property string position: "bottom"  // top | bottom | left | right

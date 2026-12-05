@@ -31,4 +31,7 @@ QtObject {
     readonly property string lock: "󰌾"
     readonly property string arrowDown: "󰁅"
     readonly property string arrowUp: "󰁝"
+    readonly property string bell: "󰂚"
+    readonly property string bellOff: "󰂛"
+    readonly property string close: "󰅖"
 }

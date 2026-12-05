@@ -1,0 +1,154 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Services.Notifications
+import qs.components
+import qs.config
+
+// One notification: icon or image, app name and age, summary, body,
+// action buttons and a close button. Clicking the card runs the app's
+// default action. Used by the toasts and the notification center.
+MouseArea {
+    id: root
+
+    required property var notification
+    // Toasts clip long bodies; the center shows them in full.
+    property bool compact: false
+    property real cardWidth: 360
+
+    readonly property bool critical: notification.urgency === NotificationUrgency.Critical
+    readonly property var defaultAction: notification.actions.find(a => a.identifier === "default") ?? null
+    readonly property var buttons: notification.actions.filter(a => a.identifier !== "default")
+
+    implicitWidth: cardWidth
+    implicitHeight: box.implicitHeight
+    hoverEnabled: true
+    cursorShape: defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+    onClicked: if (defaultAction) defaultAction.invoke()
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
+    Box {
+        id: box
+        anchors.fill: parent
+        color: Theme.activePalette.popover
+        border.width: Look.borderWidth
+        border.color: root.critical ? Theme.activePalette.destructive : Theme.activePalette.border
+        implicitHeight: content.implicitHeight + padding * 2
+
+        FlexColumn {
+            id: content
+            width: parent.width
+            gap: Look.gap.items
+
+            FlexRow {
+                Layout.fillWidth: true
+                gap: Look.gap.group
+
+                Image {
+                    id: icon
+                    Layout.alignment: Qt.AlignTop
+                    Layout.preferredWidth: 32
+                    Layout.preferredHeight: 32
+                    visible: status === Image.Ready
+                    source: NotificationStore.iconSource(root.notification)
+                    sourceSize.width: 64
+                    sourceSize.height: 64
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                }
+
+                FlexColumn {
+                    // Fill what's left; a small preferred width stops the
+                    // texts' unwrapped width from widening the card.
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    gap: Look.gap.label
+
+                    FlexRow {
+                        Layout.fillWidth: true
+                        gap: Look.gap.items
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            elide: Text.ElideRight
+                            size: "sm"
+                            color: Theme.activePalette.mutedForeground
+                            text: root.notification.appName || "Notification"
+                        }
+                        StyledText {
+                            size: "sm"
+                            color: Theme.activePalette.mutedForeground
+                            text: NotificationStore.age(root.notification, clock.date.getTime())
+                        }
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        visible: text !== ""
+                        wrapMode: Text.Wrap
+                        font.bold: true
+                        text: root.notification.summary
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        visible: text !== ""
+                        wrapMode: Text.Wrap
+                        textFormat: Text.StyledText
+                        maximumLineCount: root.compact ? 4 : 1000
+                        elide: Text.ElideRight
+                        color: Theme.activePalette.mutedForeground
+                        text: root.notification.body
+                    }
+                }
+
+                BoxIconButton {
+                    Layout.alignment: Qt.AlignTop
+                    icon: Icons.close
+                    size: "sm"
+                    onClicked: root.notification.dismiss()
+                }
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                visible: root.buttons.length > 0
+                spacing: Look.gap.items
+
+                Repeater {
+                    model: root.buttons
+
+                    MouseArea {
+                        id: button
+                        required property var modelData
+
+                        implicitWidth: label.implicitWidth + Look.padding.control * 2
+                        implicitHeight: label.implicitHeight + Look.padding.control
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: modelData.invoke()
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Look.controlRadius
+                            color: button.containsMouse ? Theme.activePalette.accent : "transparent"
+                            border.width: Look.borderWidth
+                            border.color: Theme.activePalette.input
+                        }
+                        StyledText {
+                            id: label
+                            anchors.centerIn: parent
+                            size: "sm"
+                            text: button.modelData.text
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
