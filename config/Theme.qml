@@ -82,7 +82,7 @@ Singleton {
             "accent": "#89b4fa", "accent-foreground": "#11111b",
             "destructive": "#f38ba8",
             "border": "#45475a", "input": "#45475a", "ring": "#89b4fa",
-            "chart-1": "#89b4fa", "chart-2": "#f9e2af", "chart-3": "#f38ba8", "chart-4": "#94e2d5", "chart-5": "#cba6f7",
+            "chart-1": "#94e2d5", "chart-2": "#f9e2af", "chart-3": "#cba6f7", "chart-4": "#fab387", "chart-5": "#a6e3a1",
             "sidebar": "#181825", "sidebar-foreground": "#cdd6f4",
             "sidebar-primary": "#89b4fa", "sidebar-primary-foreground": "#11111b",
             "sidebar-accent": "#313244", "sidebar-accent-foreground": "#cdd6f4",
