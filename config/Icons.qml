@@ -11,6 +11,8 @@ QtObject {
     readonly property string clock: ""
     readonly property string gear: ""
     readonly property string chevronDown: ""
+    readonly property string chevronLeft: ""
+    readonly property string chevronRight: ""
     readonly property string dot: ""
     readonly property string dotOutline: ""
     readonly property string power: "󰐥"
