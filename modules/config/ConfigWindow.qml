@@ -69,9 +69,10 @@ Scope {
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            // A list of rows: the pane's padding on top, the
-                            // tighter list inset at the sides.
-                            anchors.topMargin: Look.padding.surface
+                            // The first row's label lines up with the page's
+                            // first heading: the pane's gap and padding above
+                            // the page, less the row's own padding.
+                            anchors.topMargin: Look.padding.list + Look.padding.surface - Look.padding.control
                             anchors.leftMargin: Look.padding.list
                             anchors.rightMargin: Look.padding.list
                             gap: Look.gap.list
@@ -97,10 +98,12 @@ Scope {
 
                     // Settings pane: background colour, border and rounded
                     // corners, inset from the window's top, right and bottom
-                    // edges (the sidebar's own side padding spaces its left).
+                    // edges. On the left, the sidebar's side padding plus
+                    // this margin make a gap.group between rows and pane.
                     Box {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.leftMargin: Look.gap.group - Look.padding.list
                         Layout.topMargin: Look.padding.list
                         Layout.rightMargin: Look.padding.list
                         Layout.bottomMargin: Look.padding.list
