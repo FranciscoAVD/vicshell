@@ -5,9 +5,9 @@ import Quickshell.Services.Notifications
 import qs.components
 import qs.config
 
-// One notification: icon or image, app name and age, summary, body,
-// action buttons and a close button. Clicking the card runs the app's
-// default action. Used by the toasts and the notification center.
+// One notification: icon or image, app name and age, summary, body and
+// action buttons. Clicking the card removes it, running the app's default
+// action first if it has one. Used by the toasts and the notification center.
 MouseArea {
     id: root
 
@@ -23,8 +23,17 @@ MouseArea {
     implicitWidth: cardWidth
     implicitHeight: box.implicitHeight
     hoverEnabled: true
-    cursorShape: defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
-    onClicked: if (defaultAction) defaultAction.invoke()
+    cursorShape: Qt.PointingHandCursor
+    onClicked: {
+        const n = notification
+        if (defaultAction) {
+            defaultAction.invoke()
+            // Invoking closes it, except for resident notifications.
+            if (n.resident) n.dismiss()
+        } else {
+            n.dismiss()
+        }
+    }
 
     SystemClock {
         id: clock
@@ -105,13 +114,6 @@ MouseArea {
                         color: Theme.activePalette.mutedForeground
                         text: root.notification.body
                     }
-                }
-
-                BoxIconButton {
-                    Layout.alignment: Qt.AlignTop
-                    icon: Icons.close
-                    size: "sm"
-                    onClicked: root.notification.dismiss()
                 }
             }
 
