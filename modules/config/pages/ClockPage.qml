@@ -15,4 +15,10 @@ FlexColumn {
             onToggled: checked => Settings.clock.use24h = checked
         }
     }
+    SettingRow {
+        label: "Date format"
+        description: "How the date next to the clock is shown"
+
+        DateFormatSelect {}
+    }
 }

@@ -50,6 +50,7 @@ PanelWindow {
             anchors.centerIn: parent
             gap: Look.spacing.lg
 
+            CurrentDate {}
             Clock {}
             ClockIcons {
                 onCalendarClicked: bar.togglePopup(calendar)

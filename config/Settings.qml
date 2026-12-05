@@ -40,6 +40,8 @@ Singleton {
             }
             property JsonObject clock: JsonObject {
                 property bool use24h: true
+                // Qt date format string, see DateFormatSelect for the presets
+                property string dateFormat: "ddd MMM dd"
             }
         }
     }
