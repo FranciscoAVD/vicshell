@@ -1,0 +1,34 @@
+import QtQuick
+import qs.config
+
+// IconButton with a larger hit area: the icon sits centred in a square Box
+// (control padding), the whole box is clickable and highlights on hover.
+// Same props as Icon (icon, size, color); handle onClicked.
+MouseArea {
+    id: root
+
+    property alias icon: glyph.icon
+    property alias size: glyph.size
+    property alias color: glyph.color
+
+    implicitWidth: box.implicitWidth
+    implicitHeight: box.implicitHeight
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+
+    Box {
+        id: box
+        anchors.fill: parent
+        padding: Look.padding.control
+        radius: Look.controlRadius
+        color: root.containsMouse ? Theme.activePalette.accent : "transparent"
+        // Square, sized by the icon's larger side
+        implicitWidth: Math.max(glyph.implicitWidth, glyph.implicitHeight) + padding * 2
+        implicitHeight: implicitWidth
+
+        Icon {
+            id: glyph
+            anchors.centerIn: parent
+        }
+    }
+}

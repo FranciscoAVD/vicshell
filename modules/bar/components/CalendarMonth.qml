@@ -73,7 +73,7 @@ FlexColumn {
 
         // Hidden arrows keep their space (opacity, not visible) so every
         // month's title stays centred over its grid.
-        IconButton {
+        BoxIconButton {
             icon: Icons.chevronLeft
             opacity: root.showPrevious ? 1 : 0
             enabled: root.showPrevious
@@ -85,7 +85,7 @@ FlexColumn {
             size: root.size
             text: root.calLines[0].replace(/\x1b\[[0-9;]*m/g, "").trim()
         }
-        IconButton {
+        BoxIconButton {
             icon: Icons.chevronRight
             opacity: root.showNext ? 1 : 0
             enabled: root.showNext
