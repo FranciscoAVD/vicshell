@@ -34,6 +34,10 @@ PanelWindow {
 
     readonly property bool stacked: Settings.notifications.layout === "stack" && !hover.hovered
 
+    // Animation length multiplier, from Settings.notifications.animationSpeed.
+    readonly property real durationScale:
+        ({ slow: 2, normal: 1, fast: 0.5 })[Settings.notifications.animationSpeed] ?? 1
+
     // The side cards slide in from: left | right | top | bottom | none.
     readonly property string slideFrom: {
         const a = Settings.notifications.animation
@@ -150,7 +154,7 @@ PanelWindow {
                     id: slideIn
                     running: false
                     to: 0
-                    duration: 200
+                    duration: 200 * root.durationScale
                     easing.type: Easing.OutCubic
                 }
 
@@ -168,16 +172,16 @@ PanelWindow {
                         target: card
                         property: "slide"
                         to: 1
-                        duration: 150
+                        duration: 150 * root.durationScale
                         easing.type: Easing.InCubic
                     }
                     ScriptAction { script: slideOut.done() }
                 }
                 beforeRemove: done => leave(done)
 
-                Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
-                Behavior on height { NumberAnimation { id: resize; duration: 150; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                Behavior on y { NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutQuad } }
+                Behavior on height { NumberAnimation { id: resize; duration: 150 * root.durationScale; easing.type: Easing.OutQuad } }
+                Behavior on scale { NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutQuad } }
 
                 Timer {
                     readonly property real timeout: card.notification.expireTimeout > 0

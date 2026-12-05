@@ -31,6 +31,11 @@ FlexColumn {
             NotificationAnimationSelect {}
         }
         SettingRow {
+            label: "Animation speed"
+            description: "How fast notifications slide and the stack fans out"
+            NotificationSpeedSelect {}
+        }
+        SettingRow {
             label: "Do not disturb"
             description: "Hide non-critical notifications"
 
