@@ -21,4 +21,11 @@ FlexColumn {
 
         DateFormatSelect {}
     }
+    SettingRow {
+        label: "Timezone"
+        // Failures (e.g. auth cancelled) replace the description.
+        description: timezone.error || "System-wide; asks for your password"
+
+        TimezoneSelect { id: timezone }
+    }
 }
