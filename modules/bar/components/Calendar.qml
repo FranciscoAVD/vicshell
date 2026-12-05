@@ -7,7 +7,8 @@ import qs.config
 // Popup showing months from `cal`, with today highlighted: the current one,
 // plus the previous and/or next month when enabled in Settings.calendar.
 // Arrows on the outer months step back and forward a month; it reopens on
-// the current one.
+// the current one. Months sit side by side, or stacked top to bottom when
+// the bar is on the left or right edge.
 BarPopup {
     id: root
 
@@ -32,7 +33,8 @@ BarPopup {
         function toggle(): void { root.toggle() }
     }
 
-    FlexRow {
+    FlexStack {
+        vertical: root.edge === "left" || root.edge === "right"
         gap: Look.gap.section
 
         Repeater {
@@ -42,7 +44,8 @@ BarPopup {
                 required property int modelData
                 required property int index
 
-                // Months have 4-6 week rows; top-align so titles line up.
+                // Months have 4-6 week rows; top-align side by side so titles
+                // line up (stacked, FlexStack centres them).
                 Layout.alignment: Qt.AlignTop
 
                 month: {
