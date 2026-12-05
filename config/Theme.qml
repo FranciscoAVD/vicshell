@@ -13,16 +13,16 @@ Singleton {
 
     // Colors
     //
-    // Palettes live in palettes.json next to shell.qml. Each one has:
-    //   colors: raw colours, Catppuccin-style: a neutral ramp (crust, mantle,
-    //           base, surface0-2, overlay0-2, subtext0-1, text) and hues
-    //           (red, orange, yellow, green, cyan, blue, purple, pink)
-    //   roles:  shadcn-style meanings (background, foreground, card, popover,
-    //           primary, secondary, accent, muted, border, input, ring,
-    //           destructive, success, warning, and *Fg for text on them).
-    //           A role is a colour name, another role, or a literal "#hex".
-    // Components should read roles; raw colours are for when a specific hue
-    // is wanted. Hand edits to the file apply live.
+    // Palettes live in palettes.json next to shell.qml, one entry per
+    // palette: { name, wallpaper?, colors: { ... } }. `colors` uses shadcn's
+    // theme variables with the same names, as hex values:
+    //   background, foreground, card(-foreground), popover(-foreground),
+    //   primary(-foreground), secondary(-foreground), muted(-foreground),
+    //   accent(-foreground), destructive, border, input, ring, chart-1..5,
+    //   sidebar(-foreground), sidebar-primary(-foreground),
+    //   sidebar-accent(-foreground), sidebar-border, sidebar-ring
+    // Components read them camelCased: "card-foreground" -> cardForeground,
+    // "chart-1" -> chart1. Hand edits to the file apply live.
     property var palettes: [resolve(fallbackPalette)]
 
     FileView {
@@ -52,50 +52,46 @@ Singleton {
         }
     }
 
-    // One flat object per palette: name, wallpaper, every raw colour and
-    // every resolved role. Roles a palette leaves out (e.g. `border`) take
-    // the fallback palette's mapping, which only names raw colours that
-    // every palette has (border -> surface1, primary -> blue, ...).
+    // One flat object per palette: name, wallpaper and every colour under
+    // its camelCased name. Variables a palette leaves out take the fallback
+    // palette's value, with a warning naming them.
     function resolve(p) {
-        const out = Object.assign({ name: p.name, wallpaper: p.wallpaper }, p.colors)
-        const roles = Object.assign({}, fallbackPalette.roles, p.roles)
-        const lookup = (value, depth) => {
-            if (value.startsWith("#")) return value
-            if (value in p.colors) return p.colors[value]
-            if (value in roles && depth < 8) return lookup(roles[value], depth + 1)
-            console.warn(`Theme: "${p.name}" refers to unknown colour "${value}"`)
-            return "#ff00ff"
-        }
-        for (const role in roles)
-            out[role] = lookup(roles[role], 0)
-        // Compat: the names components used before roles existed. Remove
-        // once components read background/foreground/secondary directly.
+        const colors = p.colors || {}
+        const missing = Object.keys(fallbackPalette.colors).filter(k => !(k in colors))
+        if (missing.length > 0)
+            console.warn(`Theme: "${p.name}" doesn't set ${missing.join(", ")}; using the built-in values`)
+
+        const out = { name: p.name, wallpaper: p.wallpaper }
+        const merged = Object.assign({}, fallbackPalette.colors, colors)
+        for (const key in merged)
+            out[key.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = merged[key]
+        // Compat: the names components used before shadcn's. Remove once
+        // components read background/foreground/secondary directly.
         out.bg = out.background
         out.fg = out.foreground
         out.accent2 = out.secondary
         return out
     }
 
-    // Used when palettes.json is missing or broken: Catppuccin Mocha.
+    // Used when palettes.json is missing or broken, and for variables a
+    // palette leaves out: Catppuccin Mocha in shadcn's variables.
     readonly property var fallbackPalette: ({
         name: "Default Theme",
         colors: {
-            crust: "#11111b", mantle: "#181825", base: "#1e1e2e",
-            surface0: "#313244", surface1: "#45475a", surface2: "#585b70",
-            overlay0: "#6c7086", overlay1: "#7f849c", overlay2: "#9399b2",
-            subtext0: "#a6adc8", subtext1: "#bac2de", text: "#cdd6f4",
-            red: "#f38ba8", orange: "#fab387", yellow: "#f9e2af", green: "#a6e3a1",
-            cyan: "#94e2d5", blue: "#89b4fa", purple: "#cba6f7", pink: "#f5c2e7"
-        },
-        roles: {
-            background: "base", foreground: "text",
-            card: "mantle", cardFg: "text", popover: "mantle", popoverFg: "text",
-            primary: "blue", primaryFg: "crust",
-            secondary: "blue", secondaryFg: "crust",
-            accent: "blue", accentFg: "crust",
-            muted: "surface0", mutedFg: "subtext0",
-            border: "surface1", input: "surface1", ring: "primary",
-            destructive: "red", success: "green", warning: "yellow"
+            "background": "#1e1e2e", "foreground": "#cdd6f4",
+            "card": "#181825", "card-foreground": "#cdd6f4",
+            "popover": "#181825", "popover-foreground": "#cdd6f4",
+            "primary": "#89b4fa", "primary-foreground": "#11111b",
+            "secondary": "#89b4fa", "secondary-foreground": "#11111b",
+            "muted": "#313244", "muted-foreground": "#a6adc8",
+            "accent": "#89b4fa", "accent-foreground": "#11111b",
+            "destructive": "#f38ba8",
+            "border": "#45475a", "input": "#45475a", "ring": "#89b4fa",
+            "chart-1": "#89b4fa", "chart-2": "#f9e2af", "chart-3": "#f38ba8", "chart-4": "#94e2d5", "chart-5": "#cba6f7",
+            "sidebar": "#181825", "sidebar-foreground": "#cdd6f4",
+            "sidebar-primary": "#89b4fa", "sidebar-primary-foreground": "#11111b",
+            "sidebar-accent": "#313244", "sidebar-accent-foreground": "#cdd6f4",
+            "sidebar-border": "#45475a", "sidebar-ring": "#89b4fa"
         }
     })
 
