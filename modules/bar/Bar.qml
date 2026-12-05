@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import qs.components
 import qs.config
@@ -84,38 +85,60 @@ PanelWindow {
             Clock { vertical: bar.vertical }
         }
 
-        // End of the bar: right (horizontal) or bottom (vertical).
+        // End of the bar: right (horizontal) or bottom (vertical). Two groups,
+        // the widgets and settings, then power, with a divider between.
         FlexStack {
             vertical: bar.vertical
             x: bar.vertical ? (parent.width - width) / 2 : parent.width - width
             y: bar.vertical ? parent.height - height : (parent.height - height) / 2
-            gap: Look.gap.group
+            gap: Look.gap.section
 
-            ClaudeButton {
-                onClicked: bar.togglePopup(claude)
+            // Widgets and settings
+            FlexStack {
+                vertical: bar.vertical
+                gap: Look.gap.group
+
+                ClaudeButton {
+                    onClicked: bar.togglePopup(claude)
+                }
+                SystemButton {
+                    onClicked: bar.togglePopup(system)
+                }
+                NetworkButton {
+                    onClicked: bar.togglePopup(network)
+                }
+                AlarmsButton {
+                    onClicked: bar.togglePopup(alarms)
+                }
+                NotificationButton {
+                    onClicked: bar.togglePopup(notificationCenter)
+                }
+                IconButton {
+                    icon: Icons.gear
+                    onClicked: bar.openSettings()
+                }
             }
-            SystemButton {
-                onClicked: bar.togglePopup(system)
+
+            // A short divider between the two groups, across the bar
+            Separator {
+                vertical: !bar.vertical
+                Layout.fillWidth: false
+                Layout.fillHeight: false
+                Layout.preferredWidth: bar.vertical ? bar.thickness / 2 : Look.borderWidth
+                Layout.preferredHeight: bar.vertical ? Look.borderWidth : bar.thickness / 2
             }
-            NetworkButton {
-                onClicked: bar.togglePopup(network)
-            }
-            AlarmsButton {
-                onClicked: bar.togglePopup(alarms)
-            }
-            NotificationButton {
-                onClicked: bar.togglePopup(notificationCenter)
-            }
-            IconButton {
-                icon: Icons.gear
-                onClicked: bar.openSettings()
-            }
-            // At the end of the bar
-            IconButton {
-                icon: Icons.power
-                // Material glyph, drawn smaller than the others at the same size
-                size: "lg"
-                onClicked: bar.togglePopup(powerMenu)
+
+            // Power
+            FlexStack {
+                vertical: bar.vertical
+                gap: Look.gap.group
+
+                IconButton {
+                    icon: Icons.power
+                    // Material glyph, drawn smaller than the others at the same size
+                    size: "lg"
+                    onClicked: bar.togglePopup(powerMenu)
+                }
             }
         }
     }
