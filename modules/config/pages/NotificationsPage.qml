@@ -27,7 +27,7 @@ FlexColumn {
         }
         SettingRow {
             label: "Animation"
-            description: "Which side notifications slide in from and out to"
+            description: "Which side notifications slide in and out"
             NotificationAnimationSelect {}
         }
         SettingRow {
