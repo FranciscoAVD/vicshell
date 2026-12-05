@@ -6,26 +6,33 @@ import qs.components
 import qs.components.settings
 import qs.config
 
-// Popup from the bar's alarm button: the alarms and timers, each with an
-// on/off switch and a remove button, and a form to add an alarm (time,
-// label, weekdays) or a timer (minutes, label).
+// Popup from the bar's clock button, laid out like a phone's clock app:
+//   Alarms  a list of big times with label · repeat and an on/off switch;
+//           "+" or clicking an alarm opens an editor (time, repeat, label,
+//           snooze) with Cancel / Save, and Delete when editing.
+//   Timer   running timers with a progress ring, pause/resume and cancel;
+//           a duration (hr, min, sec) and label to start a new one; recent
+//           durations to start again with one click.
 BarPopup {
     id: root
 
     readonly property real contentWidth: 340
-    // "alarm" or "timer": which form shows.
-    property string mode: "alarm"
-    // Weekdays picked for a new alarm (Sunday = 0).
-    property var days: []
-    // Ticks while open, for the timers' countdowns.
+    // 0 = Alarms, 1 = Timer
+    property int page: 0
+    // The alarm being edited: null for the list, {} for a new one.
+    property var editing: null
+    // The editor's repeat days (Sunday = 0).
+    property var editDays: []
+    property bool editSnooze: true
+    // Ticks while open, for the timers.
     property real now: Date.now()
 
-    onVisibleChanged: if (visible) now = Date.now()
+    onVisibleChanged: if (visible) now = Date.now(); else editing = null
 
     Timer {
-        running: root.visible
+        running: root.visible && root.page === 1
         repeat: true
-        interval: 1000
+        interval: 250
         onTriggered: root.now = Date.now()
     }
 
@@ -33,8 +40,8 @@ BarPopup {
     IpcHandler {
         target: "alarms"
         function toggle(): void { root.toggle() }
-        function timer(minutes: real): void { Alarms.addTimer(minutes, "Timer") }
-        function ringNow(): void { Alarms.ring("Test alarm", "Ringing now") }
+        function timer(minutes: real): void { Alarms.startTimer(minutes * 60, "") }
+        function ringNow(): void { Alarms.ring({ kind: "alarm", id: "", label: "Test alarm", body: "Ringing now", snooze: true }) }
     }
 
     // "7:30" -> "07:30"; "" when it isn't a valid time.
@@ -43,21 +50,33 @@ BarPopup {
         return m ? `${m[1].padStart(2, "0")}:${m[2]}` : ""
     }
 
-    function addAlarm() {
+    function openEditor(alarm) {
+        editing = alarm ?? {}
+        timeField.text = alarm?.time ?? ""
+        timeField.invalid = false
+        labelField.text = alarm?.label ?? ""
+        editDays = alarm?.days ?? []
+        editSnooze = alarm?.snooze ?? true
+    }
+
+    function saveAlarm() {
         const time = parseTime(timeField.text)
         if (!time) { timeField.invalid = true; return }
-        Alarms.addTime(time, days, alarmLabel.text.trim())
-        timeField.clear(); alarmLabel.clear()
-        days = []
+        const fields = { time, days: editDays, label: labelField.text.trim(), snooze: editSnooze }
+        if (editing.id) Alarms.updateAlarm(editing.id, fields)
+        else Alarms.addAlarm(fields)
+        editing = null
     }
 
-    function addTimer(minutes) {
-        if (!(minutes > 0)) { minutesField.invalid = true; return }
-        Alarms.addTimer(minutes, timerLabel.text.trim())
-        minutesField.clear(); timerLabel.clear()
+    function startTimer() {
+        const n = f => Math.max(0, Number(f.text) || 0)
+        const total = n(hoursField) * 3600 + n(minutesField) * 60 + n(secondsField)
+        if (total <= 0) { minutesField.invalid = true; return }
+        Alarms.startTimer(total, timerLabel.text.trim())
+        hoursField.clear(); minutesField.clear(); secondsField.clear(); timerLabel.clear()
     }
 
-    // A small clickable label, for chips and buttons.
+    // A small clickable label, for the weekday chips.
     component Chip: PickerRow {
         id: chip
         property string text
@@ -68,199 +87,398 @@ BarPopup {
     FlexColumn {
         gap: Look.gap.group
 
-        StyledText {
+        SegmentedControl {
             Layout.preferredWidth: root.contentWidth
-            font.bold: true
-            text: "Alarms"
+            model: ["Alarms", "Timer"]
+            currentIndex: root.page
+            onActivated: index => { root.page = index; root.editing = null }
         }
 
-        StyledText {
-            visible: Alarms.alarms.length === 0
-            Layout.preferredWidth: root.contentWidth
-            horizontalAlignment: Text.AlignHCenter
-            color: Theme.activePalette.mutedForeground
-            text: "No alarms"
-        }
+        // Alarms: list ---------------------------------------------------
 
-        // The alarms, enabled first, soonest first
         FlexColumn {
-            visible: Alarms.alarms.length > 0
+            visible: root.page === 0 && root.editing === null
             Layout.preferredWidth: root.contentWidth
             gap: Look.gap.items
 
+            FlexRow {
+                Layout.fillWidth: true
+                StyledText {
+                    Layout.fillWidth: true
+                    font.bold: true
+                    text: "Alarms"
+                }
+                BoxIconButton {
+                    icon: Icons.plus
+                    onClicked: root.openEditor(null)
+                }
+            }
+
+            StyledText {
+                visible: Alarms.alarms.length === 0
+                Layout.fillWidth: true
+                Layout.topMargin: Look.spacing.xl
+                Layout.bottomMargin: Look.spacing.xl
+                horizontalAlignment: Text.AlignHCenter
+                color: Theme.activePalette.mutedForeground
+                text: "No alarms"
+            }
+
             Repeater {
-                model: ScriptModel { values: Alarms.sorted }
+                model: ScriptModel { values: Alarms.sortedAlarms }
+
+                FlexColumn {
+                    id: alarmRow
+                    required property var modelData
+                    required property int index
+                    readonly property bool on: modelData.enabled || modelData.snoozeUntil > 0
+                    Layout.fillWidth: true
+                    gap: Look.gap.items
+
+                    Separator { visible: alarmRow.index > 0 }
+
+                    // Click to edit; the switch turns it on and off.
+                    MouseArea {
+                        id: alarmHit
+                        Layout.fillWidth: true
+                        implicitHeight: alarmContent.implicitHeight + Look.spacing.sm * 2
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.openEditor(alarmRow.modelData)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: -Look.spacing.sm
+                            radius: Look.controlRadius
+                            color: alarmHit.containsMouse ? Theme.activePalette.accent : "transparent"
+                        }
+
+                        FlexRow {
+                            id: alarmContent
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            gap: Look.gap.group
+
+                            FlexColumn {
+                                Layout.fillWidth: true
+                                gap: Look.gap.label
+
+                                StyledText {
+                                    size: "2xl"
+                                    font.weight: Font.Light
+                                    color: alarmRow.on ? Theme.activePalette.foreground : Theme.activePalette.mutedForeground
+                                    text: alarmRow.modelData.time
+                                }
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    size: "sm"
+                                    color: Theme.activePalette.mutedForeground
+                                    text: {
+                                        const a = alarmRow.modelData
+                                        const parts = [a.label || "Alarm"]
+                                        if (a.days.length > 0) parts.push(Alarms.daysText(a.days))
+                                        if (a.snoozeUntil > 0) parts.push("Snoozed")
+                                        return parts.join(" · ")
+                                    }
+                                }
+                            }
+                            Toggle {
+                                checked: alarmRow.on
+                                onToggled: checked => Alarms.setEnabled(alarmRow.modelData.id, checked)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Alarms: editor -------------------------------------------------
+
+        FlexColumn {
+            visible: root.page === 0 && root.editing !== null
+            Layout.preferredWidth: root.contentWidth
+            gap: Look.gap.group
+
+            // Cancel   Add Alarm   Save
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: Math.max(cancelButton.implicitHeight, saveButton.implicitHeight)
+
+                Button {
+                    id: cancelButton
+                    anchors.left: parent.left
+                    variant: "ghost"
+                    text: "Cancel"
+                    onClicked: root.editing = null
+                }
+                StyledText {
+                    anchors.centerIn: parent
+                    font.bold: true
+                    text: root.editing?.id ? "Edit Alarm" : "Add Alarm"
+                }
+                Button {
+                    id: saveButton
+                    anchors.right: parent.right
+                    variant: "primary"
+                    text: "Save"
+                    onClicked: root.saveAlarm()
+                }
+            }
+
+            TextField {
+                id: timeField
+                Layout.fillWidth: true
+                fieldWidth: root.contentWidth
+                placeholder: "Time, like 07:30"
+                onTextChanged: invalid = false
+                onAccepted: root.saveAlarm()
+            }
+
+            FlexColumn {
+                Layout.fillWidth: true
+                gap: Look.gap.items
 
                 FlexRow {
-                    id: row
-                    required property var modelData
-                    readonly property bool isTimer: modelData.kind === "timer"
-                    readonly property color tint: modelData.enabled ? Theme.activePalette.foreground
-                                                                    : Theme.activePalette.mutedForeground
+                    Layout.fillWidth: true
+                    StyledText { Layout.fillWidth: true; text: "Repeat" }
+                    StyledText {
+                        size: "sm"
+                        color: Theme.activePalette.mutedForeground
+                        text: Alarms.daysText(root.editDays)
+                    }
+                }
+                // Monday first
+                FlexRow {
+                    gap: Look.gap.list
+                    Repeater {
+                        model: [1, 2, 3, 4, 5, 6, 0]
+                        Chip {
+                            required property int modelData
+                            text: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][modelData]
+                            active: root.editDays.includes(modelData)
+                            onClicked: root.editDays = active
+                                ? root.editDays.filter(d => d !== modelData)
+                                : root.editDays.concat([modelData])
+                        }
+                    }
+                }
+            }
 
+            FlexRow {
+                Layout.fillWidth: true
+                gap: Look.gap.group
+                StyledText { text: "Label" }
+                TextField {
+                    id: labelField
+                    Layout.fillWidth: true
+                    fieldWidth: 200
+                    placeholder: "Alarm"
+                    onAccepted: root.saveAlarm()
+                }
+            }
+
+            FlexRow {
+                Layout.fillWidth: true
+                StyledText { Layout.fillWidth: true; text: "Snooze" }
+                Toggle {
+                    checked: root.editSnooze
+                    onToggled: checked => root.editSnooze = checked
+                }
+            }
+
+            Button {
+                visible: !!root.editing?.id
+                Layout.fillWidth: true
+                variant: "destructive"
+                text: "Delete Alarm"
+                onClicked: { Alarms.removeAlarm(root.editing.id); root.editing = null }
+            }
+        }
+
+        // Timer ----------------------------------------------------------
+
+        FlexColumn {
+            visible: root.page === 1
+            Layout.preferredWidth: root.contentWidth
+            gap: Look.gap.group
+
+            // Running and paused timers
+            Repeater {
+                model: ScriptModel { values: Alarms.timers; objectProp: "id" }
+
+                FlexRow {
+                    id: timerRow
+                    required property var modelData
+                    readonly property real msLeft: Alarms.timeLeft(modelData, root.now)
                     Layout.fillWidth: true
                     gap: Look.gap.group
 
-                    Icon {
-                        icon: row.isTimer ? Icons.timer : Icons.clock
-                        size: "lg"
-                        color: row.modelData.enabled ? Theme.activePalette.primary : Theme.activePalette.mutedForeground
-                    }
                     FlexColumn {
                         Layout.fillWidth: true
                         gap: Look.gap.label
 
                         StyledText {
-                            size: "lg"
-                            color: row.tint
-                            // A running timer counts down; a paused one shows its length.
-                            text: !row.isTimer ? row.modelData.time
-                                : row.modelData.enabled ? Alarms.formatLeft(row.modelData.nextAt - root.now)
-                                : `${row.modelData.minutes} min`
+                            size: "2xl"
+                            font.weight: Font.Light
+                            font.features: { "tnum": 1 }
+                            color: timerRow.modelData.paused ? Theme.activePalette.mutedForeground : Theme.activePalette.foreground
+                            text: Alarms.formatDuration(timerRow.msLeft / 1000)
                         }
                         StyledText {
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             size: "sm"
                             color: Theme.activePalette.mutedForeground
-                            text: row.isTimer
-                                ? `${row.modelData.label} · ${row.modelData.minutes} min`
-                                : `${row.modelData.label} · ${Alarms.daysText(row.modelData.days)}`
+                            text: timerRow.modelData.label || Alarms.durationText(timerRow.modelData.duration)
                         }
                     }
-                    Toggle {
-                        checked: row.modelData.enabled
-                        onToggled: checked => Alarms.setEnabled(row.modelData.id, checked)
-                    }
+
                     BoxIconButton {
-                        icon: Icons.trash
-                        size: "sm"
+                        icon: Icons.close
                         color: Theme.activePalette.mutedForeground
-                        onClicked: Alarms.remove(row.modelData.id)
+                        onClicked: Alarms.cancelTimer(timerRow.modelData.id)
+                    }
+
+                    // Time left, with pause / resume in the middle
+                    ProgressRing {
+                        implicitWidth: 52
+                        implicitHeight: 52
+                        progress: timerRow.msLeft / (timerRow.modelData.duration * 1000)
+                        color: timerRow.modelData.paused ? Theme.activePalette.mutedForeground : Theme.activePalette.primary
+
+                        BoxIconButton {
+                            icon: timerRow.modelData.paused ? Icons.play : Icons.pause
+                            onClicked: timerRow.modelData.paused
+                                ? Alarms.resumeTimer(timerRow.modelData.id)
+                                : Alarms.pauseTimer(timerRow.modelData.id)
+                        }
                     }
                 }
             }
-        }
 
-        Separator {}
+            Separator { visible: Alarms.timers.length > 0 }
 
-        // Alarm | Timer
-        FlexRow {
-            gap: Look.gap.list
-
-            Chip {
-                text: "Alarm"
-                active: root.mode === "alarm"
-                onClicked: root.mode = "alarm"
-            }
-            Chip {
-                text: "Timer"
-                active: root.mode === "timer"
-                onClicked: root.mode = "timer"
-            }
-        }
-
-        // New alarm: time, label, weekdays
-        FlexColumn {
-            visible: root.mode === "alarm"
-            Layout.preferredWidth: root.contentWidth
-            gap: Look.gap.items
-
+            // New timer: hr min sec, label, Start
             FlexRow {
                 Layout.fillWidth: true
-                gap: Look.gap.items
-
-                TextField {
-                    id: timeField
-                    fieldWidth: 90
-                    placeholder: "07:30"
-                    onTextChanged: invalid = false
-                    onAccepted: root.addAlarm()
-                }
-                TextField {
-                    id: alarmLabel
-                    Layout.fillWidth: true
-                    fieldWidth: 120
-                    placeholder: "Label (optional)"
-                    onAccepted: root.addAlarm()
-                }
-            }
-
-            // Weekdays, Monday first; none picked rings once.
-            FlexRow {
-                gap: Look.gap.list
-
-                Repeater {
-                    model: [1, 2, 3, 4, 5, 6, 0]
-
-                    Chip {
-                        required property int modelData
-                        text: ["S", "M", "T", "W", "T", "F", "S"][modelData]
-                        active: root.days.includes(modelData)
-                        onClicked: root.days = active
-                            ? root.days.filter(d => d !== modelData)
-                            : root.days.concat([modelData])
+                gap: Look.gap.group
+                FlexRow {
+                    gap: Look.gap.label
+                    TextField {
+                        id: hoursField
+                        fieldWidth: 52
+                        placeholder: "0"
+                        onTextChanged: hoursField.invalid = false
+                        onAccepted: root.startTimer()
                     }
+                    StyledText { size: "sm"; color: Theme.activePalette.mutedForeground; text: "hr" }
                 }
-                StyledText {
-                    Layout.leftMargin: Look.gap.items
-                    size: "sm"
-                    color: Theme.activePalette.mutedForeground
-                    text: Alarms.daysText(root.days)
-                }
-            }
-
-            PickerRow {
-                onClicked: root.addAlarm()
-                Icon { icon: Icons.plus }
-                StyledText { text: "Add alarm" }
-            }
-        }
-
-        // New timer: a preset, or minutes and a label
-        FlexColumn {
-            visible: root.mode === "timer"
-            Layout.preferredWidth: root.contentWidth
-            gap: Look.gap.items
-
-            FlexRow {
-                gap: Look.gap.list
-
-                Repeater {
-                    model: [1, 5, 10, 25, 60]
-
-                    Chip {
-                        required property int modelData
-                        text: `${modelData} min`
-                        onClicked: root.addTimer(modelData)
+                FlexRow {
+                    gap: Look.gap.label
+                    TextField {
+                        id: minutesField
+                        fieldWidth: 52
+                        placeholder: "0"
+                        onTextChanged: minutesField.invalid = false
+                        onAccepted: root.startTimer()
                     }
+                    StyledText { size: "sm"; color: Theme.activePalette.mutedForeground; text: "min" }
+                }
+                FlexRow {
+                    gap: Look.gap.label
+                    TextField {
+                        id: secondsField
+                        fieldWidth: 52
+                        placeholder: "0"
+                        onTextChanged: secondsField.invalid = false
+                        onAccepted: root.startTimer()
+                    }
+                    StyledText { size: "sm"; color: Theme.activePalette.mutedForeground; text: "sec" }
                 }
             }
 
             FlexRow {
                 Layout.fillWidth: true
                 gap: Look.gap.items
-
-                TextField {
-                    id: minutesField
-                    fieldWidth: 90
-                    placeholder: "Minutes"
-                    onTextChanged: invalid = false
-                    onAccepted: root.addTimer(Number(text))
-                }
                 TextField {
                     id: timerLabel
                     Layout.fillWidth: true
-                    fieldWidth: 120
+                    fieldWidth: 200
                     placeholder: "Label (optional)"
-                    onAccepted: root.addTimer(Number(minutesField.text))
+                    onAccepted: root.startTimer()
+                }
+                Button {
+                    variant: "primary"
+                    icon: Icons.play
+                    text: "Start"
+                    onClicked: root.startTimer()
                 }
             }
 
-            PickerRow {
-                onClicked: root.addTimer(Number(minutesField.text))
-                Icon { icon: Icons.plus }
-                StyledText { text: "Start timer" }
+            // Recents: start again with one click
+            FlexColumn {
+                visible: Alarms.recents.length > 0
+                Layout.fillWidth: true
+                gap: Look.gap.items
+
+                StyledText {
+                    Layout.topMargin: Look.spacing.sm
+                    size: "sm"
+                    font.bold: true
+                    color: Theme.activePalette.mutedForeground
+                    text: "Recents"
+                }
+
+                Repeater {
+                    model: Alarms.recents
+
+                    MouseArea {
+                        id: recent
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: recentContent.implicitHeight + Look.spacing.sm * 2
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Alarms.startTimer(modelData.duration, modelData.label)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Look.controlRadius
+                            color: recent.containsMouse ? Theme.activePalette.accent : "transparent"
+                        }
+
+                        FlexRow {
+                            id: recentContent
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: Look.spacing.sm
+                            anchors.rightMargin: Look.spacing.sm
+                            anchors.verticalCenter: parent.verticalCenter
+                            gap: Look.gap.group
+
+                            FlexColumn {
+                                Layout.fillWidth: true
+                                gap: Look.gap.label
+                                StyledText {
+                                    size: "xl"
+                                    font.weight: Font.Light
+                                    text: Alarms.formatDuration(recent.modelData.duration)
+                                }
+                                StyledText {
+                                    size: "sm"
+                                    color: Theme.activePalette.mutedForeground
+                                    text: recent.modelData.label || Alarms.durationText(recent.modelData.duration)
+                                }
+                            }
+                            Icon {
+                                icon: Icons.play
+                                color: Theme.activePalette.primary
+                            }
+                        }
+                    }
+                }
             }
         }
     }

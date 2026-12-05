@@ -37,4 +37,7 @@ QtObject {
     readonly property string trash: "󰩺"
     readonly property string plus: "󰐕"
     readonly property string snooze: "󰒲"
+    readonly property string play: "󰐊"
+    readonly property string pause: "󰏤"
+    readonly property string close: "󰅖"
 }
