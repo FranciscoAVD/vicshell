@@ -5,18 +5,64 @@ import Quickshell.Services.Notifications
 import qs.components
 import qs.config
 
-// New notifications as cards in the top-right corner, newest on top. Each
+// New notifications as cards in the corner (or edge centre) set in
+// Settings.notifications.position, newest nearest the screen edge. Each
 // leaves after its timeout (5s by default, paused while hovered; critical
 // ones stay) but stays in the notification center until dismissed.
+//
+// Settings.notifications.layout: "spread" lists the cards one after
+// another; "stack" piles them with the newest on top and the older ones
+// peeking out behind, and fans them out like spread while hovered.
 PanelWindow {
     id: root
 
     // At most this many on screen; older ones wait in the center.
     readonly property int maxToasts: 5
+    // How far each older card peeks out from behind the one in front.
+    readonly property int peek: Look.spacing.md
+    // Older cards beyond this depth are hidden behind the pile.
+    readonly property int stackDepth: 3
+
+    readonly property var positions: ["top-left", "top-center", "top-right",
+                                      "bottom-left", "bottom-center", "bottom-right"]
+    readonly property string position: positions.includes(Settings.notifications.position)
+        ? Settings.notifications.position : "top-right"
+    readonly property bool atTop: position.startsWith("top")
+
+    readonly property bool stacked: Settings.notifications.layout === "stack" && !hover.hovered
+
+    // Newest first: index is the distance from the screen edge.
     readonly property var shown: NotificationStore.toasts.slice(-maxToasts).reverse()
 
+    // Natural card heights, by index (re-read when cards come, go or resize).
+    readonly property var heights: {
+        const hs = []
+        for (let i = 0; i < cards.count; i++)
+            hs.push(cards.itemAt(i)?.implicitHeight ?? 0)
+        return hs
+    }
+    readonly property real frontHeight: heights[0] ?? 0
+    readonly property real spreadHeight:
+        heights.reduce((sum, h) => sum + h, 0) + Look.gap.items * Math.max(0, heights.length - 1)
+    readonly property real stackHeight:
+        frontHeight + peek * Math.min(Math.max(0, heights.length - 1), stackDepth)
+
+    // Distance of card i from the screen edge in the current layout.
+    function offset(i) {
+        if (stacked) return peek * Math.min(i, stackDepth)
+        let y = 0
+        for (let j = 0; j < i; j++) y += heights[j] + Look.gap.items
+        return y
+    }
+
     visible: shown.length > 0
-    anchors { top: true; right: true }
+    // Anchored to one horizontal edge only, the layer shell centres it.
+    anchors {
+        top: atTop
+        bottom: !atTop
+        left: position.endsWith("left")
+        right: position.endsWith("right")
+    }
     // Zone 0: placed beside the bar's reserved space, not under it, and
     // reserves nothing itself.
     exclusiveZone: 0
@@ -24,25 +70,62 @@ PanelWindow {
     WlrLayershell.namespace: "vicshell-notifications"
     margins {
         top: HyprConfig.gapsOut.top
+        bottom: HyprConfig.gapsOut.bottom
+        left: HyprConfig.gapsOut.left
         right: HyprConfig.gapsOut.right
     }
     color: "transparent"
-    implicitWidth: column.implicitWidth
-    implicitHeight: column.implicitHeight
+    // Always as tall as the spread-out cards, so stacking and fanning out
+    // only move cards inside the window. Resizing the window mid-animation
+    // tears. The mask limits input to what's on screen; the rest of the
+    // window lets clicks through to what's under it.
+    implicitWidth: 360
+    implicitHeight: Math.max(1, spreadHeight)
+    mask: Region { item: visibleArea }
 
-    FlexColumn {
-        id: column
-        gap: Look.gap.items
+    // The part of the window the cards cover in the current layout.
+    Item {
+        id: visibleArea
+        width: parent.width
+        height: root.stacked ? root.stackHeight : root.spreadHeight
+        y: root.atTop ? 0 : parent.height - height
+    }
+
+    Item {
+        anchors.fill: parent
+
+        HoverHandler { id: hover }
 
         Repeater {
+            id: cards
             model: root.shown
 
             NotificationCard {
                 id: card
                 required property var modelData
+                required property int index
+
+                readonly property bool behind: root.stacked && index > 0
 
                 notification: modelData
                 compact: true
+                cardWidth: 360
+                z: root.shown.length - index
+
+                // In the pile, older cards take the front card's height
+                // and only their far edge shows past it.
+                height: behind ? root.frontHeight : implicitHeight
+                // Also while growing back, so text never spills past the card.
+                clip: behind || resize.running
+                y: root.atTop ? root.offset(index) : root.height - height - root.offset(index)
+                // Shrink toward the edge that peeks out.
+                scale: behind ? 1 - 0.04 * Math.min(index, root.stackDepth) : 1
+                transformOrigin: root.atTop ? Item.Bottom : Item.Top
+                opacity: behind && index > root.stackDepth ? 0 : 1
+
+                Behavior on y { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+                Behavior on height { NumberAnimation { id: resize; duration: 150; easing.type: Easing.OutQuad } }
+                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
 
                 Timer {
                     readonly property real timeout: card.notification.expireTimeout > 0

@@ -55,6 +55,10 @@ Singleton {
             }
             property JsonObject notifications: JsonObject {
                 property bool doNotDisturb: false  // hide toasts; notifications still collect
+                // Where toasts appear: top|bottom + -left|-center|-right
+                property string position: "top-right"
+                // spread: one after another | stack: piled, fanned out on hover
+                property string layout: "spread"
             }
             property JsonObject bar: JsonObject {
                 property string position: "bottom"  // top | bottom | left | right
