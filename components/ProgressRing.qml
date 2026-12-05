@@ -13,8 +13,8 @@ Item {
     property color trackColor: Theme.activePalette.muted
     default property alias content: inner.data
 
-    implicitWidth: 48
-    implicitHeight: 48
+    implicitWidth: Look.px(48)
+    implicitHeight: Look.px(48)
 
     Shape {
         anchors.fill: parent

@@ -16,7 +16,7 @@ import qs.config
 BarPopup {
     id: root
 
-    readonly property real contentWidth: 340
+    readonly property real contentWidth: Look.px(340)
     // 0 = Alarms, 1 = Timer
     property int page: 0
     // The alarm being edited: null for the list, {} for a new one.
@@ -284,7 +284,7 @@ BarPopup {
                 TextField {
                     id: labelField
                     Layout.fillWidth: true
-                    fieldWidth: 200
+                    fieldWidth: Look.px(200)
                     placeholder: "Alarm"
                     onAccepted: root.saveAlarm()
                 }
@@ -354,8 +354,8 @@ BarPopup {
 
                     // Time left, with pause / resume in the middle
                     ProgressRing {
-                        implicitWidth: 52
-                        implicitHeight: 52
+                        implicitWidth: Look.px(52)
+                        implicitHeight: Look.px(52)
                         progress: timerRow.msLeft / (timerRow.modelData.duration * 1000)
                         color: timerRow.modelData.paused ? Theme.activePalette.mutedForeground : Theme.activePalette.primary
 
@@ -379,7 +379,7 @@ BarPopup {
                     gap: Look.gap.label
                     TextField {
                         id: hoursField
-                        fieldWidth: 52
+                        fieldWidth: Look.px(52)
                         placeholder: "0"
                         onTextChanged: hoursField.invalid = false
                         onAccepted: root.startTimer()
@@ -390,7 +390,7 @@ BarPopup {
                     gap: Look.gap.label
                     TextField {
                         id: minutesField
-                        fieldWidth: 52
+                        fieldWidth: Look.px(52)
                         placeholder: "0"
                         onTextChanged: minutesField.invalid = false
                         onAccepted: root.startTimer()
@@ -401,7 +401,7 @@ BarPopup {
                     gap: Look.gap.label
                     TextField {
                         id: secondsField
-                        fieldWidth: 52
+                        fieldWidth: Look.px(52)
                         placeholder: "0"
                         onTextChanged: secondsField.invalid = false
                         onAccepted: root.startTimer()
@@ -416,7 +416,7 @@ BarPopup {
                 TextField {
                     id: timerLabel
                     Layout.fillWidth: true
-                    fieldWidth: 200
+                    fieldWidth: Look.px(200)
                     placeholder: "Label (optional)"
                     onAccepted: root.startTimer()
                 }

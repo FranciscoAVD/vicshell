@@ -10,7 +10,7 @@ import qs.config
 BarPopup {
     id: root
 
-    readonly property real contentWidth: 340
+    readonly property real contentWidth: Look.px(340)
     // Ticks while open, for the "used … ago" text.
     property real now: Date.now()
 
@@ -103,7 +103,7 @@ BarPopup {
                     gap: Look.gap.group
 
                     StyledText {
-                        Layout.preferredWidth: 26
+                        Layout.preferredWidth: Look.px(26)
                         size: "sm"
                         font.bold: day.isToday
                         color: day.isToday ? Theme.activePalette.foreground : Theme.activePalette.mutedForeground
@@ -118,7 +118,7 @@ BarPopup {
                         fraction: root.maxDay > 0 ? day.tokens / root.maxDay : 0
                     }
                     StyledText {
-                        Layout.preferredWidth: 48
+                        Layout.preferredWidth: Look.px(48)
                         horizontalAlignment: Text.AlignRight
                         size: "sm"
                         color: day.future ? Theme.activePalette.mutedForeground : Theme.activePalette.foreground

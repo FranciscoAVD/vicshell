@@ -18,7 +18,7 @@ Select {
     // list-timezones; append it so it still shows as selected.
     model: zones.includes(current) || current === "" ? zones : zones.concat([current])
     currentIndex: model.indexOf(current)
-    fieldWidth: 260
+    fieldWidth: Look.px(260)
 
     onActivated: index => {
         const zone = model[index]

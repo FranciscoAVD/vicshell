@@ -14,7 +14,7 @@ MouseArea {
     required property var notification
     // Toasts clip long bodies; the center shows them in full.
     property bool compact: false
-    property real cardWidth: 360
+    property real cardWidth: Look.px(360)
     // Runs before a click removes the card, then calls done(). Toasts use it
     // to slide the card out first.
     property var beforeRemove: done => done()
@@ -73,8 +73,8 @@ MouseArea {
                 Image {
                     id: icon
                     Layout.alignment: Qt.AlignTop
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: Look.px(32)
+                    Layout.preferredHeight: Look.px(32)
                     visible: status === Image.Ready
                     source: NotificationStore.iconSource(root.notification)
                     sourceSize.width: 64

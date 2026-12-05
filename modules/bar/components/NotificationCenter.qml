@@ -12,7 +12,7 @@ import qs.modules.notifications
 BarPopup {
     id: root
 
-    readonly property real listWidth: 380
+    readonly property real listWidth: Look.px(380)
 
     // qs ipc -c vicshell call notifications <function>
     IpcHandler {

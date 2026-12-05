@@ -23,7 +23,7 @@ MouseArea {
     property var labelOf: item => typeof item === "string" ? item : item.name
     property var fontOf: null
     property var swatchesOf: null
-    property real fieldWidth: 220
+    property real fieldWidth: Look.px(220)
 
     signal activated(int index)
 

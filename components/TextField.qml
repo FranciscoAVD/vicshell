@@ -10,7 +10,7 @@ Item {
     property alias text: input.text
     property alias echoMode: input.echoMode
     property string placeholder: ""
-    property real fieldWidth: 220
+    property real fieldWidth: Look.px(220)
     // Red border, e.g. for a value that doesn't parse.
     property bool invalid: false
 

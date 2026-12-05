@@ -132,7 +132,7 @@ PanelWindow {
     color: "transparent"
     // Only the cards take input; clicks anywhere else in the (otherwise
     // transparent) window go through to what's under it.
-    implicitWidth: 360
+    implicitWidth: Look.px(360)
     mask: Region { item: visibleArea }
 
     // The part of the window the cards cover in the current layout
@@ -168,7 +168,7 @@ PanelWindow {
 
                 notification: modelData
                 compact: true
-                cardWidth: 360
+                cardWidth: Look.px(360)
                 z: root.shown.length - index
 
                 // In the pile, older cards take the front card's height

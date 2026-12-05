@@ -13,8 +13,8 @@ FlexStack {
         delegate: Rectangle {
             required property var modelData
 
-            implicitWidth: 22
-            implicitHeight: 22
+            implicitWidth: Look.px(22)
+            implicitHeight: Look.px(22)
             color: "transparent"
 
             Icon {

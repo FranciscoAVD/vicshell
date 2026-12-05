@@ -6,15 +6,22 @@ import QtQuick
 // the named roles below it (padding, gap, ...) so that the same kind of
 // element always gets the same space. Change a role here to restyle every
 // place that uses it.
+//
+// Spacing, radii and fixed sizes grow with the text size setting
+// (Theme.textScale), rounded to whole pixels; border widths don't, so lines
+// stay crisp. Give a fixed size elsewhere as Look.px(n) to scale it too.
 QtObject {
-    property int borderRadius: 8
+    readonly property real scale: Theme.textScale
+    function px(n) { return Math.round(n * scale) }
+
+    readonly property int borderRadius: px(8)
     // One border width for every component, chosen in Settings
     // (appearance.border): "base" 2px or "thin" 1px.
     readonly property var borderWidths: ({ base: 2, thin: 1 })
     readonly property int borderWidth: borderWidths[Settings.appearance.border] ?? borderWidths.base
 
     readonly property var spacing: ({
-        none: 0, xs: 2, sm: 4, md: 8, lg: 12, xl: 16
+        none: 0, xs: px(2), sm: px(4), md: px(8), lg: px(12), xl: px(16)
     })
 
     // Inner padding, by kind of container
@@ -37,5 +44,5 @@ QtObject {
     // Popup and the item it opens from
     readonly property int popupOffset: spacing.md
     // Smaller corners for controls inside a surface (fields, list rows)
-    readonly property int controlRadius: borderRadius / 2
+    readonly property int controlRadius: px(4)
 }

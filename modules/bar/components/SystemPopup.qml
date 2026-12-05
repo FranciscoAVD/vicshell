@@ -10,7 +10,7 @@ import qs.config
 BarPopup {
     id: root
 
-    readonly property real contentWidth: 360
+    readonly property real contentWidth: Look.px(360)
 
     onVisibleChanged: SystemInfo.active = visible
 
