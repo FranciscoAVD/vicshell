@@ -48,12 +48,14 @@ PanelWindow {
         border.width: bar.floating ? Look.borderWidth : 0
         border.color: Theme.activePalette.border
 
+        // The side groups are placed with x/y rather than anchors: anchors
+        // that switch with the orientation don't release cleanly when the
+        // bar moves edge at runtime and leave the groups stuck.
+        // Start of the bar: left (horizontal) or top (vertical).
         FlexStack {
             vertical: bar.vertical
-            anchors.left: bar.vertical ? undefined : parent.left
-            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
-            anchors.top: bar.vertical ? parent.top : undefined
-            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+            x: bar.vertical ? (parent.width - width) / 2 : 0
+            y: bar.vertical ? 0 : (parent.height - height) / 2
             gap: Look.gap.group
 
             Icon {
@@ -79,12 +81,11 @@ PanelWindow {
             }
         }
 
+        // End of the bar: right (horizontal) or bottom (vertical).
         FlexStack {
             vertical: bar.vertical
-            anchors.right: bar.vertical ? undefined : parent.right
-            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
-            anchors.bottom: bar.vertical ? parent.bottom : undefined
-            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+            x: bar.vertical ? (parent.width - width) / 2 : parent.width - width
+            y: bar.vertical ? parent.height - height : (parent.height - height) / 2
             gap: Look.gap.group
 
             IconButton {
