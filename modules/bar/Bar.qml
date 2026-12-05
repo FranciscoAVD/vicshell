@@ -91,6 +91,9 @@ PanelWindow {
             y: bar.vertical ? parent.height - height : (parent.height - height) / 2
             gap: Look.gap.group
 
+            NetworkButton {
+                onClicked: bar.togglePopup(network)
+            }
             IconButton {
                 icon: Icons.gear
                 onClicked: bar.openSettings()
@@ -117,7 +120,7 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, powerMenu])
+        for (const p of [calendar, network, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -129,6 +132,13 @@ PanelWindow {
         id: calendar
         anchorItem: barBox
         edge: bar.position
+    }
+
+    NetworkPopup {
+        id: network
+        anchorItem: barBox
+        edge: bar.position
+        alignEnd: true
     }
 
     PowerMenu {
