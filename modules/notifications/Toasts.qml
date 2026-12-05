@@ -32,7 +32,24 @@ PanelWindow {
         ? Settings.notifications.position : "top-right"
     readonly property bool atTop: position.startsWith("top")
 
-    readonly property bool stacked: Settings.notifications.layout === "stack" && !hover.hovered
+    // Piled up right now: stack layout and not hovered. Set by
+    // updateStacked() rather than bound, so slideMoves is on before the
+    // cards move and the fan-out slides.
+    property bool stacked: false
+    Component.onCompleted: stacked = wantsStack()
+    function wantsStack() {
+        return Settings.notifications.layout === "stack" && !hover.hovered
+    }
+    function updateStacked() {
+        if (stacked === wantsStack()) return
+        slideMoves = true
+        endMoves.restart()
+        stacked = wantsStack()
+    }
+    Connections {
+        target: Settings.notifications
+        function onLayoutChanged() { root.updateStacked() }
+    }
 
     // Animation length multiplier, from Settings.notifications.animationSpeed.
     readonly property real durationScale:
@@ -65,8 +82,8 @@ PanelWindow {
 
     // Distance of card i from the screen edge in the current layout.
     // Cards slide to their new place only right after a card leaves (by
-    // timeout or click). Arrivals and layout changes move them at once:
-    // animating those made cards bounce.
+    // timeout or click) or the stack fans out or collapses. Arrivals move
+    // them at once: animating those made cards bounce.
     property bool slideMoves: false
 
     // A card has slid out: let the others slide into its space, then
@@ -130,7 +147,10 @@ PanelWindow {
     Item {
         anchors.fill: parent
 
-        HoverHandler { id: hover }
+        HoverHandler {
+            id: hover
+            onHoveredChanged: root.updateStacked()
+        }
 
         Repeater {
             id: cards
@@ -154,7 +174,8 @@ PanelWindow {
                 // In the pile, older cards take the front card's height
                 // and only their far edge shows past it.
                 height: behind ? root.frontHeight : implicitHeight
-                clip: behind
+                // Also while resizing, so text never spills past the card.
+                clip: behind || resize.running
                 y: root.atTop ? root.offset(index) : root.height - height - root.offset(index)
                 // Shrink toward the edge that peeks out.
                 scale: behind ? 1 - 0.04 * Math.min(index, root.stackDepth) : 1
@@ -202,6 +223,14 @@ PanelWindow {
                 beforeRemove: done => leave(() => root.cardLeft(done))
 
                 Behavior on y {
+                    enabled: root.slideMoves
+                    NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutCubic }
+                }
+                Behavior on height {
+                    enabled: root.slideMoves
+                    NumberAnimation { id: resize; duration: 150 * root.durationScale; easing.type: Easing.OutCubic }
+                }
+                Behavior on scale {
                     enabled: root.slideMoves
                     NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutCubic }
                 }
