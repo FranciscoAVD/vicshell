@@ -21,6 +21,7 @@ Scope {
 
     readonly property var sections: [
         { name: "Appearance", icon: Icons.palette, page: "pages/AppearancePage.qml" },
+        { name: "Bar", icon: Icons.bar, page: "pages/BarPage.qml" },
         { name: "Date & Time", icon: Icons.clock, page: "pages/ClockPage.qml" },
         { name: "Notifications", icon: Icons.bell, page: "pages/NotificationsPage.qml" },
         { name: "Alarms", icon: Icons.timer, page: "pages/AlarmsPage.qml" },
@@ -92,8 +93,21 @@ Scope {
                                     outline: Theme.activePalette.sidebarRing
                                     onClicked: root.currentSection = index
 
-                                    Icon { icon: modelData.icon; color: Theme.activePalette.sidebarForeground }
-                                    StyledText { text: modelData.name; color: Theme.activePalette.sidebarForeground }
+                                    // Icons from different sets differ in width: a
+                                    // fixed cell with the glyph centred keeps every
+                                    // name starting at the same place.
+                                    Icon {
+                                        Layout.preferredWidth: Math.round(fontInfo.pixelSize * 1.5)
+                                        horizontalAlignment: Text.AlignHCenter
+                                        icon: modelData.icon
+                                        color: Theme.activePalette.sidebarForeground
+                                    }
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        horizontalAlignment: Text.AlignLeft
+                                        text: modelData.name
+                                        color: Theme.activePalette.sidebarForeground
+                                    }
                                 }
                             }
                         }
