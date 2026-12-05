@@ -24,8 +24,7 @@ Scope {
         { name: "Bar", icon: Icons.bar, page: "pages/BarPage.qml" },
         { name: "Date & Time", icon: Icons.clock, page: "pages/ClockPage.qml" },
         { name: "Notifications", icon: Icons.bell, page: "pages/NotificationsPage.qml" },
-        { name: "Alarms", icon: Icons.timer, page: "pages/AlarmsPage.qml" },
-        { name: "System", icon: Icons.memory, page: "pages/SystemPage.qml" },
+        { name: "Widgets", icon: Icons.widgets, page: "pages/WidgetsPage.qml" },
     ]
     // Kept outside the window so the last section survives close/reopen.
     property int currentSection: 0

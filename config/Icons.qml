@@ -48,4 +48,5 @@ QtObject {
     readonly property string harddisk: "󰋊"
     readonly property string gpu: "󰢮"
     readonly property string ai: "󰚩"
+    readonly property string widgets: "󰜬"
 }
