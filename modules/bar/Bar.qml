@@ -91,6 +91,9 @@ PanelWindow {
             y: bar.vertical ? parent.height - height : (parent.height - height) / 2
             gap: Look.gap.group
 
+            ClaudeButton {
+                onClicked: bar.togglePopup(claude)
+            }
             SystemButton {
                 onClicked: bar.togglePopup(system)
             }
@@ -129,7 +132,7 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, system, network, alarms, notificationCenter, powerMenu])
+        for (const p of [calendar, claude, system, network, alarms, notificationCenter, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -141,6 +144,13 @@ PanelWindow {
         id: calendar
         anchorItem: barBox
         edge: bar.position
+    }
+
+    ClaudePopup {
+        id: claude
+        anchorItem: barBox
+        edge: bar.position
+        alignEnd: true
     }
 
     SystemPopup {
