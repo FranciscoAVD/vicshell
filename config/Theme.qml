@@ -122,6 +122,8 @@ Singleton {
     }
 
     readonly property var fontSize: ({
-      sm: 10, base: 12, lg: 14
+      sm: 10, base: 12, lg: 14,
+      // Large readouts, like the alarm and timer times
+      xl: 20, "2xl": 28
     })
 }
