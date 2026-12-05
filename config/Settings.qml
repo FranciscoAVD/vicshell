@@ -21,6 +21,7 @@ Singleton {
 
     property alias appearance: adapter.appearance
     property alias clock: adapter.clock
+    property alias calendar: adapter.calendar
     property alias bar: adapter.bar
 
     FileView {
@@ -44,6 +45,12 @@ Singleton {
                 property bool use24h: true
                 // Qt date format string, see DateFormatSelect for the presets
                 property string dateFormat: "ddd MMM dd"
+            }
+            property JsonObject calendar: JsonObject {
+                property string reform: "1752"     // cal --reform: 1752 | gregorian | julian
+                property bool showPrevious: false  // show the month before alongside
+                property bool showNext: false      // show the month after alongside
+                property string textSize: "lg"     // Theme.fontSize token: sm | base | lg
             }
             property JsonObject bar: JsonObject {
                 property string position: "bottom"  // top | bottom | left | right

@@ -30,6 +30,47 @@ FlexColumn {
     Separator {}
 
     SettingsGroup {
+        icon: Icons.calendar
+        title: "Calendar"
+
+        SettingRow {
+            label: "Calendar reform"
+            description: "When dates switch from Julian to Gregorian"
+
+            CalendarReformSelect {}
+        }
+        SettingRow {
+            label: "Show previous month"
+            description: "Show the month before alongside the current one"
+
+            Toggle {
+                checked: Settings.calendar.showPrevious
+                onToggled: checked => Settings.calendar.showPrevious = checked
+            }
+        }
+        SettingRow {
+            label: "Show next month"
+            description: "Show the month after alongside the current one"
+
+            Toggle {
+                checked: Settings.calendar.showNext
+                onToggled: checked => Settings.calendar.showNext = checked
+            }
+        }
+        SettingRow {
+            label: "Text size"
+            description: "Size of the calendar's text"
+
+            TextSizeSelect {
+                value: Settings.calendar.textSize
+                onPicked: value => Settings.calendar.textSize = value
+            }
+        }
+    }
+
+    Separator {}
+
+    SettingsGroup {
         icon: Icons.globe
         title: "Region"
 

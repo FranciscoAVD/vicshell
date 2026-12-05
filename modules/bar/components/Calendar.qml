@@ -1,66 +1,28 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell.Io
 import qs.components
 import qs.config
 
-// Popup showing a month from `cal`, with today highlighted. Arrows in the
-// header step to the previous and next month; it reopens on the current one.
+// Popup showing months from `cal`, with today highlighted: the current one,
+// plus the previous and/or next month when enabled in Settings.calendar.
+// Arrows on the outer months step back and forward a month; it reopens on
+// the current one.
 BarPopup {
     id: root
 
     // Months away from the current one: -1 is last month, 1 is next month.
     property int monthOffset: 0
-    property string calOutput: ""
-    // A month change arrived while cal was still running; run it again.
-    property bool stale: false
+    // Bumped on open so every month re-runs cal and today is never stale.
+    property int refreshToken: 0
 
-    // The month shown, as a Date on its 1st.
-    readonly property date shownMonth: {
-        const d = new Date()
-        return new Date(d.getFullYear(), d.getMonth() + monthOffset, 1)
-    }
+    // Offsets of the months shown, relative to monthOffset.
+    readonly property var offsets: (Settings.calendar.showPrevious ? [-1] : [])
+        .concat([0])
+        .concat(Settings.calendar.showNext ? [1] : [])
 
-    // cal's first line is the "Month Year" title; the rest is the grid.
-    readonly property var calLines: calOutput.replace(/\s+$/, "").split("\n")
-
-    // Re-run cal on every open so the month/today highlight is never stale.
     onVisibleChanged: if (visible) {
         monthOffset = 0
-        refresh()
-    }
-    onMonthOffsetChanged: refresh()
-
-    function refresh() {
-        if (cal.running) stale = true
-        else cal.running = true
-    }
-
-    Process {
-        id: cal
-        command: ["cal", "--color=always",
-                  String(root.shownMonth.getMonth() + 1),
-                  String(root.shownMonth.getFullYear())]
-        stdout: StdioCollector {
-            onStreamFinished: root.calOutput = this.text
-        }
-        onExited: if (root.stale) {
-            root.stale = false
-            running = true
-        }
-    }
-
-    // cal marks today with reverse video (ESC[7m ... ESC[0m). Turn that into
-    // a coloured span and keep the column alignment with &nbsp;/<br>.
-    function toStyledText(raw) {
-        const highlight = Theme.activePalette.primary
-        return raw
-            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-            .replace(/ /g, "&nbsp;")
-            .replace(/\x1b\[7m(.*?)\x1b\[0?m/g,
-                     `<b><font color="${highlight}">$1</font></b>`)
-            .replace(/\x1b\[[0-9;]*m/g, "")
-            .replace(/\n/g, "<br>")
+        refreshToken++
     }
 
     // qs ipc -c vicshell call calendar toggle
@@ -69,31 +31,28 @@ BarPopup {
         function toggle(): void { root.toggle() }
     }
 
-    FlexColumn {
-        FlexRow {
-            Layout.fillWidth: true
+    FlexRow {
+        gap: Look.gap.section
 
-            IconButton {
-                icon: Icons.chevronLeft
-                onClicked: root.monthOffset--
-            }
-            StyledText {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                size: "lg"
-                text: root.calLines[0].replace(/\x1b\[[0-9;]*m/g, "").trim()
-            }
-            IconButton {
-                icon: Icons.chevronRight
-                onClicked: root.monthOffset++
-            }
-        }
+        Repeater {
+            model: root.offsets
 
-        StyledText {
-            textFormat: Text.StyledText
-            size: "lg"
-            // Binding, so the highlight follows palette changes while open.
-            text: root.toStyledText(root.calLines.slice(1).join("\n"))
+            CalendarMonth {
+                required property int modelData
+                required property int index
+
+                month: {
+                    const d = new Date()
+                    return new Date(d.getFullYear(), d.getMonth() + root.monthOffset + modelData, 1)
+                }
+                reform: Settings.calendar.reform
+                size: Settings.calendar.textSize
+                refreshToken: root.refreshToken
+                showPrevious: index === 0
+                showNext: index === root.offsets.length - 1
+                onPrevious: root.monthOffset--
+                onNext: root.monthOffset++
+            }
         }
     }
 }
