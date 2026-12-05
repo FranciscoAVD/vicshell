@@ -36,9 +36,6 @@ QtObject {
 
     // Popup and the item it opens from
     readonly property int popupOffset: spacing.md
-    // Bar and the screen edges
-    readonly property int screenMargin: spacing.md
-
     // Smaller corners for controls inside a surface (fields, list rows)
     readonly property int controlRadius: borderRadius / 2
 }

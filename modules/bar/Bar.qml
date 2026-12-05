@@ -29,13 +29,16 @@ PanelWindow {
     }
     color: "transparent"
 
-    // Quickshell counts these in the space Hyprland reserves for the bar.
-    readonly property int gap: floating ? Look.screenMargin : 0
+    // Floating: the same gap to the screen edges as Hyprland's windows
+    // (general:gaps_out). The bar stays hidden until that's been read, so it
+    // never appears at a guessed gap first. Quickshell counts these margins
+    // in the space Hyprland reserves for the bar.
+    visible: HyprConfig.ready
     margins {
-        top: anchors.top ? gap : 0
-        bottom: anchors.bottom ? gap : 0
-        left: anchors.left ? gap : 0
-        right: anchors.right ? gap : 0
+        top: floating && anchors.top ? HyprConfig.gapsOut.top : 0
+        bottom: floating && anchors.bottom ? HyprConfig.gapsOut.bottom : 0
+        left: floating && anchors.left ? HyprConfig.gapsOut.left : 0
+        right: floating && anchors.right ? HyprConfig.gapsOut.right : 0
     }
 
     implicitHeight: vertical ? 0 : thickness
