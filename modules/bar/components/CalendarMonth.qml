@@ -14,6 +14,8 @@ FlexColumn {
     required property date month
     // Gregorian reform passed to cal --reform: 1752 | gregorian | julian.
     property string reform: "1752"
+    // First day of the week: monday | sunday
+    property string weekStart: "monday"
     // Theme.fontSize token for the title and grid.
     property string size: "lg"
     // Change to re-run cal (e.g. on popup open, so today's highlight is fresh).
@@ -34,6 +36,7 @@ FlexColumn {
     Component.onCompleted: refresh()
     onMonthChanged: refresh()
     onReformChanged: refresh()
+    onWeekStartChanged: refresh()
     onRefreshTokenChanged: refresh()
 
     function refresh() {
@@ -44,6 +47,7 @@ FlexColumn {
     Process {
         id: cal
         command: ["cal", "--color=always", "--reform=" + root.reform,
+                  root.weekStart === "sunday" ? "--sunday" : "--monday",
                   String(root.month.getMonth() + 1),
                   String(root.month.getFullYear())]
         stdout: StdioCollector {

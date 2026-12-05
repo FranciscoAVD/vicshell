@@ -81,7 +81,8 @@ BarPopup {
 
         Separator {}
 
-        // This week: a bar per day, Monday first, scaled to the busiest day
+        // This week: a bar per day, from Settings.clock.weekStart, scaled to
+        // the busiest day
         FlexColumn {
             Layout.preferredWidth: root.contentWidth
             gap: Look.gap.items
@@ -106,7 +107,7 @@ BarPopup {
                         size: "sm"
                         font.bold: day.isToday
                         color: day.isToday ? Theme.activePalette.foreground : Theme.activePalette.mutedForeground
-                        text: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][day.index]
+                        text: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][Settings.weekDays[day.index]]
                     }
                     Gauge {
                         Layout.fillWidth: true

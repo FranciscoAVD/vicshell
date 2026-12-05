@@ -50,8 +50,15 @@ BarPopup {
         color: Theme.activePalette.mutedForeground
     }
 
+    // Past this the usage bars turn red.
+    readonly property real warnAbove: Settings.system.warnAt / 100
+
     function percent(f) { return `${Math.round(f * 100)}%` }
-    function temp(c) { return isNaN(c) ? "" : `${Math.round(c)}°C` }
+    function temp(c) {
+        if (isNaN(c)) return ""
+        return Settings.system.temperatureUnit === "fahrenheit"
+            ? `${Math.round(c * 9 / 5 + 32)}°F` : `${Math.round(c)}°C`
+    }
 
     FlexColumn {
         gap: Look.gap.group
@@ -110,6 +117,8 @@ BarPopup {
             gap: Look.gap.group
 
             Meter {
+
+                warnAbove: root.warnAbove
                 icon: Icons.cpu
                 label: "CPU"
                 value: [root.percent(SystemInfo.cpu), root.temp(SystemInfo.cpuTemp)].filter(x => x).join(" · ")
@@ -137,6 +146,7 @@ BarPopup {
                             anchors.horizontalCenter: parent.horizontalCenter
                             height: parent.height
                             vertical: true
+                            warnAbove: root.warnAbove
                             fraction: core.modelData
                         }
                     }
@@ -144,6 +154,8 @@ BarPopup {
             }
 
             Meter {
+
+                warnAbove: root.warnAbove
                 icon: Icons.memory
                 label: "Memory"
                 value: `${SystemInfo.formatBytes(SystemInfo.memUsed)} / ${SystemInfo.formatBytes(SystemInfo.memTotal)}`
@@ -151,6 +163,8 @@ BarPopup {
             }
 
             Meter {
+
+                warnAbove: root.warnAbove
                 visible: SystemInfo.swapTotal > 0
                 icon: Icons.memory
                 label: "Swap"
@@ -159,6 +173,8 @@ BarPopup {
             }
 
             Meter {
+
+                warnAbove: root.warnAbove
                 visible: SystemInfo.hasGpu
                 icon: Icons.gpu
                 label: "GPU"
@@ -167,6 +183,8 @@ BarPopup {
             }
 
             Meter {
+
+                warnAbove: root.warnAbove
                 visible: SystemInfo.hasGpu && SystemInfo.vramTotal > 0
                 icon: Icons.gpu
                 label: "Video memory"
@@ -177,6 +195,7 @@ BarPopup {
             Repeater {
                 model: SystemInfo.disks
                 Meter {
+                    warnAbove: root.warnAbove
                     required property var modelData
                     icon: Icons.harddisk
                     label: modelData.mount

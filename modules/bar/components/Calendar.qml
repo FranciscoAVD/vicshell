@@ -50,6 +50,7 @@ BarPopup {
                     return new Date(d.getFullYear(), d.getMonth() + root.monthOffset + modelData, 1)
                 }
                 reform: Settings.calendar.reform
+                weekStart: Settings.clock.weekStart
                 size: Settings.calendar.textSize
                 refreshToken: root.refreshToken
                 showPrevious: index === 0

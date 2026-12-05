@@ -44,15 +44,26 @@ BarPopup {
         function ringNow(): void { Alarms.ring({ kind: "alarm", id: "", label: "Test alarm", body: "Ringing now", snooze: true }) }
     }
 
-    // "7:30" -> "07:30"; "" when it isn't a valid time.
+    // "7:30", "0730", "7:30 pm", "7pm" -> "07:30" / "19:30" / "19:00";
+    // "" when it isn't a valid time. Either clock's style is accepted.
     function parseTime(text) {
-        const m = text.trim().match(/^([01]?\d|2[0-3]):?([0-5]\d)$/)
-        return m ? `${m[1].padStart(2, "0")}:${m[2]}` : ""
+        const m = text.trim().toLowerCase().match(/^(\d{1,2})(?::?([0-5]\d))?\s*([ap])?\.?m?\.?$/)
+        if (!m) return ""
+        let h = Number(m[1])
+        const min = m[2] ?? (m[3] ? "00" : null)
+        if (min === null) return ""
+        if (m[3]) {
+            if (h < 1 || h > 12) return ""
+            h = h % 12 + (m[3] === "p" ? 12 : 0)
+        } else if (h > 23) {
+            return ""
+        }
+        return `${String(h).padStart(2, "0")}:${min}`
     }
 
     function openEditor(alarm) {
         editing = alarm ?? {}
-        timeField.text = alarm?.time ?? ""
+        timeField.text = alarm ? Alarms.formatTime(alarm.time) : ""
         timeField.invalid = false
         labelField.text = alarm?.label ?? ""
         editDays = alarm?.days ?? []
@@ -168,7 +179,7 @@ BarPopup {
                                     size: "2xl"
                                     font.weight: Font.Light
                                     color: alarmRow.on ? Theme.activePalette.foreground : Theme.activePalette.mutedForeground
-                                    text: alarmRow.modelData.time
+                                    text: Alarms.formatTime(alarmRow.modelData.time)
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
@@ -231,7 +242,7 @@ BarPopup {
                 id: timeField
                 Layout.fillWidth: true
                 fieldWidth: root.contentWidth
-                placeholder: "Time, like 07:30"
+                placeholder: Settings.clock.use24h ? "Time, like 07:30" : "Time, like 7:30 AM"
                 onTextChanged: invalid = false
                 onAccepted: root.saveAlarm()
             }
@@ -249,11 +260,11 @@ BarPopup {
                         text: Alarms.daysText(root.editDays)
                     }
                 }
-                // Monday first
+                // In week order (Settings.clock.weekStart)
                 FlexRow {
                     gap: Look.gap.list
                     Repeater {
-                        model: [1, 2, 3, 4, 5, 6, 0]
+                        model: Settings.weekDays
                         Chip {
                             required property int modelData
                             text: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][modelData]

@@ -21,7 +21,7 @@ Singleton {
     readonly property real lastUsed: data?.latestAt ?? 0
     readonly property string subscription: data?.subscription ?? ""
     // Token totals ({ input, output, cacheWrite, cacheRead }) for each day
-    // of this week, Monday first; `today` indexes it.
+    // of this week, from Settings.clock.weekStart; `today` indexes it.
     readonly property var days: data?.days ?? []
     readonly property int today: data?.today ?? -1
     readonly property var week: data?.week ?? null
@@ -30,6 +30,12 @@ Singleton {
 
     function refresh() {
         if (!fetch.running) fetch.running = true
+    }
+
+    // A new week start regroups the days.
+    Connections {
+        target: Settings.clock
+        function onWeekStartChanged() { if (root.active) root.refresh() }
     }
 
     Timer {
@@ -42,7 +48,8 @@ Singleton {
 
     Process {
         id: fetch
-        command: ["python3", Quickshell.shellPath("scripts/claude-usage.py")]
+        command: ["python3", Quickshell.shellPath("scripts/claude-usage.py"),
+                  "--week-start", Settings.clock.weekStart]
         stdout: StdioCollector {
             onStreamFinished: {
                 try { root.data = JSON.parse(this.text) }

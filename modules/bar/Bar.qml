@@ -99,18 +99,23 @@ PanelWindow {
                 gap: Look.gap.group
 
                 ClaudeButton {
+                    visible: Settings.bar.widgets.ai
                     onClicked: bar.togglePopup(claude)
                 }
                 SystemButton {
+                    visible: Settings.bar.widgets.system
                     onClicked: bar.togglePopup(system)
                 }
                 NetworkButton {
+                    visible: Settings.bar.widgets.network
                     onClicked: bar.togglePopup(network)
                 }
                 AlarmsButton {
+                    visible: Settings.bar.widgets.alarms
                     onClicked: bar.togglePopup(alarms)
                 }
                 NotificationButton {
+                    visible: Settings.bar.widgets.notifications
                     onClicked: bar.togglePopup(notificationCenter)
                 }
                 IconButton {

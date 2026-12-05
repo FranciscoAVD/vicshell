@@ -12,7 +12,7 @@ FlexColumn {
 
         SettingRow {
             label: "24-hour time"
-            description: "Show 13:45 instead of 1:45 PM"
+            description: "Show 13:45 instead of 1:45 PM, in the bar and in alarms"
 
             Toggle {
                 checked: Settings.clock.use24h
@@ -33,6 +33,16 @@ FlexColumn {
         icon: Icons.calendar
         title: "Calendar"
 
+        SettingRow {
+            label: "First day of week"
+            description: "For the calendar, alarm repeat days and the AI widget's week"
+
+            OptionSelect {
+                options: [{ value: "monday", label: "Monday" }, { value: "sunday", label: "Sunday" }]
+                value: Settings.clock.weekStart
+                onPicked: value => Settings.clock.weekStart = value
+            }
+        }
         SettingRow {
             label: "Calendar reform"
             description: "When dates switch from Julian to Gregorian"

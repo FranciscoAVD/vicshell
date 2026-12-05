@@ -24,6 +24,13 @@ Singleton {
     property alias calendar: adapter.calendar
     property alias bar: adapter.bar
     property alias notifications: adapter.notifications
+    property alias alarms: adapter.alarms
+    property alias system: adapter.system
+
+    // Days in week order, Sunday = 0 as in Date.getDay(): [1, ..., 6, 0]
+    // when weeks start on Monday, [0, ..., 6] when on Sunday.
+    readonly property var weekDays: clock.weekStart === "sunday"
+        ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 0]
 
     FileView {
         path: root.dir + "/settings.json"
@@ -46,6 +53,9 @@ Singleton {
                 property bool use24h: true
                 // Qt date format string, see DateFormatSelect for the presets
                 property string dateFormat: "ddd MMM dd"
+                // First day of the week, for the calendar, alarm repeat days
+                // and the AI widget's week: monday | sunday
+                property string weekStart: "monday"
             }
             property JsonObject calendar: JsonObject {
                 property string reform: "1752"     // cal --reform: 1752 | gregorian | julian
@@ -70,6 +80,25 @@ Singleton {
             property JsonObject bar: JsonObject {
                 property string position: "bottom"  // top | bottom | left | right
                 property bool floating: true        // false: flush with the screen edge
+                // Which widgets show in the bar (settings and power always do)
+                property JsonObject widgets: JsonObject {
+                    property bool ai: true
+                    property bool system: true
+                    property bool network: true
+                    property bool alarms: true
+                    property bool notifications: true
+                }
+            }
+            property JsonObject alarms: JsonObject {
+                property int snoozeMinutes: 5
+                // Looped while an alarm or timer rings
+                property string sound: "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
+                property int recentTimers: 6  // recent durations kept in the timer tab
+            }
+            property JsonObject system: JsonObject {
+                property string temperatureUnit: "celsius"  // celsius | fahrenheit
+                property int warnAt: 90       // % at which usage bars turn red
+                property int refreshSeconds: 2
             }
         }
     }

@@ -6,8 +6,8 @@ import Quickshell.Io
 
 // System, hardware and usage information for the system popup.
 // The fixed facts (host, OS, board, CPU, GPU) are read once; usage (CPU,
-// memory, swap, temperatures, GPU, disks) is polled every 2 s, only while
-// `active` (the popup is open).
+// memory, swap, temperatures, GPU, disks) is polled every
+// Settings.system.refreshSeconds, only while `active` (the popup is open).
 Singleton {
     id: root
 
@@ -67,7 +67,7 @@ Singleton {
         running: root.active
         repeat: true
         triggeredOnStart: true
-        interval: 2000
+        interval: Math.max(1, Settings.system.refreshSeconds) * 1000
         onTriggered: root.refresh()
     }
 

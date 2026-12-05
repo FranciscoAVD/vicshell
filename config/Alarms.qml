@@ -26,14 +26,15 @@ Singleton {
     // Timers: { id, label, duration (s), paused,
     //   endsAt (ms, while running), remaining (ms, while paused) }
     readonly property var timers: adapter.timers
-    // Recently started durations, newest first: [{ duration, label }]
-    readonly property var recents: adapter.recents
+    // Recently started durations, newest first: [{ duration, label }],
+    // up to Settings.alarms.recentTimers
+    readonly property var recents: adapter.recents.slice(0, maxRecents)
 
     readonly property bool anyEnabled: alarms.some(a => a.enabled || a.snoozeUntil > 0) || timers.length > 0
 
-    readonly property int snoozeMinutes: 5
-    readonly property int maxRecents: 6
-    readonly property string sound: "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
+    readonly property int snoozeMinutes: Settings.alarms.snoozeMinutes
+    readonly property int maxRecents: Settings.alarms.recentTimers
+    readonly property string sound: Settings.alarms.sound
 
     // Notification id -> { kind: "alarm" | "timer", id, label }, for what's
     // ringing right now.
@@ -94,8 +95,15 @@ Singleton {
         if (key === "0,1,2,3,4,5,6") return "Every day"
         if (key === "1,2,3,4,5") return "Weekdays"
         if (key === "0,6") return "Weekends"
-        // Monday first
-        return [1, 2, 3, 4, 5, 6, 0].filter(d => days.includes(d)).map(d => names[d]).join(" ")
+        // In week order (Settings.clock.weekStart)
+        return Settings.weekDays.filter(d => days.includes(d)).map(d => names[d]).join(" ")
+    }
+
+    // "19:05" -> "19:05", or "7:05 PM" with the 12-hour clock.
+    function formatTime(time) {
+        if (Settings.clock.use24h) return time
+        const [h, m] = time.split(":").map(Number)
+        return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`
     }
 
     // Timers -------------------------------------------------------------
@@ -106,7 +114,7 @@ Singleton {
         adapter.timers = timers.concat([{ id: newId(), label: label || "", duration: seconds,
                                           paused: false, endsAt: Date.now() + seconds * 1000, remaining: 0 }])
         adapter.recents = [{ duration: seconds, label: label || "" }]
-            .concat(recents.filter(r => r.duration !== seconds || r.label !== (label || "")))
+            .concat(adapter.recents.filter(r => r.duration !== seconds || r.label !== (label || "")))
             .slice(0, maxRecents)
     }
 
@@ -165,7 +173,7 @@ Singleton {
                                           || (a.snoozeUntil > 0 && a.snoozeUntil <= now))
         if (dueAlarms.length > 0) {
             for (const a of dueAlarms)
-                ring({ kind: "alarm", id: a.id, label: a.label || "Alarm", body: a.time, snooze: a.snooze })
+                ring({ kind: "alarm", id: a.id, label: a.label || "Alarm", body: formatTime(a.time), snooze: a.snooze })
             adapter.alarms = alarms.map(a => {
                 if (!dueAlarms.includes(a)) return a
                 const b = Object.assign({}, a, { snoozeUntil: 0 })

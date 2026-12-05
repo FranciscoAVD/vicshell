@@ -2,9 +2,9 @@
 """Claude Code model and token usage, as one JSON object on stdout, for the
 bar's AI widget (config/ClaudeInfo.qml). Reads only local files; no network.
 
-- Tokens per day of this week (Monday to Sunday, local time), the week's
-  total, and the week per model, from Claude Code's transcripts
-  (~/.claude/projects/*/*.jsonl).
+- Tokens per day of this week (local time; the week starts on Monday, or
+  on Sunday with --week-start sunday), the week's total, and the week per
+  model, from Claude Code's transcripts (~/.claude/projects/*/*.jsonl).
 - The model of the newest reply, and settings.json's model if one is set.
 - The plan name from Claude Code's login (not the token).
 
@@ -30,11 +30,12 @@ def add(totals, usage):
     totals["cacheRead"] += usage.get("cache_read_input_tokens") or 0
 
 
-def tokens():
+def tokens(sunday_first):
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    monday = today - timedelta(days=today.weekday())
-    week_start = monday.timestamp()
-    days = [empty() for _ in range(7)]  # Monday first
+    today_index = (today.weekday() + 1) % 7 if sunday_first else today.weekday()
+    first = today - timedelta(days=today_index)
+    week_start = first.timestamp()
+    days = [empty() for _ in range(7)]  # from the week's first day
     week = empty()
     models = {}
     latest = (0, "")
@@ -74,13 +75,13 @@ def tokens():
                         latest = (at, model)
                     if at < week_start:
                         continue
-                    day = (datetime.fromtimestamp(at).date() - monday.date()).days
+                    day = (datetime.fromtimestamp(at).date() - first.date()).days
                     if 0 <= day < 7:
                         add(days[day], usage)
                         add(week, usage)
                         add(models.setdefault(model, empty()), usage)
 
-    return days, today.weekday(), week, models, latest
+    return days, today_index, week, models, latest
 
 
 def read_json(*parts):
@@ -92,14 +93,15 @@ def read_json(*parts):
 
 
 def main():
-    days, today, week, models, (latest_at, latest_model) = tokens()
+    sunday_first = "--week-start" in sys.argv and sys.argv[sys.argv.index("--week-start") + 1:][:1] == ["sunday"]
+    days, today, week, models, (latest_at, latest_model) = tokens(sunday_first)
     oauth = read_json(".credentials.json").get("claudeAiOauth") or {}
     json.dump({
         "configuredModel": read_json("settings.json").get("model") or "",
         "latestModel": latest_model,
         "latestAt": int(latest_at * 1000),
         "subscription": oauth.get("subscriptionType") or "",
-        "days": days,       # Monday..Sunday of this week
+        "days": days,       # this week, from its first day
         "today": today,     # index into days
         "week": week,
         "models": models,   # this week

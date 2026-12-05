@@ -14,6 +14,8 @@ FlexRow {
     property string value
     property string note: ""
     property real fraction: 0
+    // Past this the gauge turns red (see Gauge).
+    property real warnAbove: 0.9
 
     Layout.fillWidth: true
     gap: Look.gap.icon
@@ -39,6 +41,7 @@ FlexRow {
         Gauge {
             Layout.fillWidth: true
             fraction: meter.fraction
+            warnAbove: meter.warnAbove
         }
         StyledText {
             visible: meter.note !== ""
