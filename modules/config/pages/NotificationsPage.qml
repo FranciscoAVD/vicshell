@@ -11,6 +11,15 @@ FlexColumn {
         title: "Notifications"
 
         SettingRow {
+            label: "Do not disturb"
+            description: "Hide non-critical notifications"
+
+            Toggle {
+                checked: Settings.notifications.doNotDisturb
+                onToggled: checked => Settings.notifications.doNotDisturb = checked
+            }
+        }
+        SettingRow {
             label: "Position"
             description: "Where new notifications appear"
             NotificationPositionSelect {}
@@ -34,15 +43,6 @@ FlexColumn {
             label: "Animation speed"
             description: "How fast notifications slide in and out"
             NotificationSpeedSelect {}
-        }
-        SettingRow {
-            label: "Do not disturb"
-            description: "Hide non-critical notifications"
-
-            Toggle {
-                checked: Settings.notifications.doNotDisturb
-                onToggled: checked => Settings.notifications.doNotDisturb = checked
-            }
         }
     }
 }
