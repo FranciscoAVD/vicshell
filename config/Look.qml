@@ -28,6 +28,7 @@ QtObject {
         icon:  spacing.md,  // icon and the text next to it
         items: spacing.md,  // related items (FlexRow/FlexColumn/Grid default)
         group: spacing.lg,  // groups in the bar, setting rows, label and control
+        section: spacing.xl, // titled settings groups and the separator between them
     })
 
     // Popup and the item it opens from

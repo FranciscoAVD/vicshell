@@ -17,4 +17,5 @@ QtObject {
     readonly property string logout: "󰍃"
     readonly property string restart: "󰜉"
     readonly property string bar: "󱂩"
+    readonly property string globe: "󰇧"
 }
