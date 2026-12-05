@@ -41,6 +41,7 @@ BarPopup {
 
     StyledText {
         textFormat: Text.StyledText
+        size: "lg"
         // Binding, so the highlight follows palette changes while open.
         text: root.toStyledText(root.calOutput)
     }
