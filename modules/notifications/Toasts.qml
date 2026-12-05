@@ -64,6 +64,25 @@ PanelWindow {
         frontHeight + peek * Math.min(Math.max(0, heights.length - 1), stackDepth)
 
     // Distance of card i from the screen edge in the current layout.
+    // Cards slide to their new place only right after a card leaves (by
+    // timeout or click). Arrivals and layout changes move them at once:
+    // animating those made cards bounce.
+    property bool slideMoves: false
+
+    // A card has slid out: let the others slide into its space, then
+    // remove it.
+    function cardLeft(done) {
+        slideMoves = true
+        endMoves.restart()
+        done()
+    }
+
+    Timer {
+        id: endMoves
+        interval: 200 * root.durationScale
+        onTriggered: root.slideMoves = false
+    }
+
     function offset(i) {
         if (stacked) return peek * Math.min(i, stackDepth)
         let y = 0
@@ -180,7 +199,12 @@ PanelWindow {
                     }
                     ScriptAction { script: slideOut.done() }
                 }
-                beforeRemove: done => leave(done)
+                beforeRemove: done => leave(() => root.cardLeft(done))
+
+                Behavior on y {
+                    enabled: root.slideMoves
+                    NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutCubic }
+                }
 
 
                 Timer {
@@ -188,7 +212,7 @@ PanelWindow {
                         ? card.notification.expireTimeout : Settings.notifications.timeout * 1000
                     running: !card.critical && !card.containsMouse
                     interval: timeout
-                    onTriggered: card.leave(() => NotificationStore.hideToast(card.notification))
+                    onTriggered: card.leave(() => root.cardLeft(() => NotificationStore.hideToast(card.notification)))
                 }
             }
         }
