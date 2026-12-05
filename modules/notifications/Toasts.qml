@@ -71,11 +71,14 @@ PanelWindow {
         return y
     }
 
-    visible: shown.length > 0
+    // The window never changes: it's always mapped and spans the screen's
+    // height (beside the bar), and the cards move inside it. Mapping,
+    // unmapping or resizing it would set off Hyprland's layer animations,
+    // which smear the last frame, or make cards snap without them.
     // Anchored to one horizontal edge only, the layer shell centres it.
     anchors {
-        top: atTop
-        bottom: !atTop
+        top: true
+        bottom: true
         left: position.endsWith("left")
         right: position.endsWith("right")
     }
@@ -91,19 +94,17 @@ PanelWindow {
         right: HyprConfig.gapsOut.right
     }
     color: "transparent"
-    // Always as tall as the spread-out cards, so stacking and fanning out
-    // only move cards inside the window. Resizing the window mid-animation
-    // tears. The mask limits input to what's on screen; the rest of the
-    // window lets clicks through to what's under it.
+    // Only the cards take input; clicks anywhere else in the (otherwise
+    // transparent) window go through to what's under it.
     implicitWidth: 360
-    implicitHeight: Math.max(1, spreadHeight)
     mask: Region { item: visibleArea }
 
-    // The part of the window the cards cover in the current layout.
+    // The part of the window the cards cover in the current layout
+    // (nothing when there are no toasts).
     Item {
         id: visibleArea
         width: parent.width
-        height: root.stacked ? root.stackHeight : root.spreadHeight
+        height: root.shown.length === 0 ? 0 : root.stacked ? root.stackHeight : root.spreadHeight
         y: root.atTop ? 0 : parent.height - height
     }
 
