@@ -50,6 +50,11 @@ Singleton {
                 property string border: "base"  // base (2px) | thin (1px), see Look.borderWidths
                 // Multiplies every text and icon size: base | md | lg, see Theme.textScales
                 property string textScale: "base"
+                // How see-through the shell's backgrounds are (bar, popups,
+                // notifications, settings window); text and borders stay
+                // opaque: solid | subtle | translucent | glass, see
+                // Theme.backgroundOpacities
+                property string background: "solid"
             }
             property JsonObject clock: JsonObject {
                 property bool use24h: true

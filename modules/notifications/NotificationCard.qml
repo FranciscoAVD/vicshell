@@ -56,7 +56,7 @@ MouseArea {
     Box {
         id: box
         anchors.fill: parent
-        color: Theme.activePalette.popover
+        color: Theme.surface(Theme.activePalette.popover)
         border.width: Look.borderWidth
         border.color: root.critical ? Theme.activePalette.destructive : Theme.activePalette.border
         implicitHeight: content.implicitHeight + padding * 2

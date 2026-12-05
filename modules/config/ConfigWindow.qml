@@ -47,7 +47,8 @@ Scope {
             visible: true
             onClosed: loader.active = false
             title: "vicshell settings"
-            color: Theme.activePalette.sidebar
+            // The Box below paints the sidebar colour, at the background opacity.
+            color: "transparent"
             id: window
             // Grows with the text size setting.
             implicitWidth: Math.round(828 * Theme.textScale)
@@ -74,7 +75,7 @@ Scope {
                 anchors.fill: parent
                 padding: Look.spacing.none
                 radius: 0
-                color: Theme.activePalette.sidebar
+                color: Theme.surface(Theme.activePalette.sidebar)
 
                 RowLayout {
                     anchors.fill: parent
@@ -139,6 +140,7 @@ Scope {
                     Box {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        color: Theme.surface(Theme.activePalette.background)
                         Layout.leftMargin: Look.gap.group - Look.padding.list
                         Layout.topMargin: Look.padding.list
                         Layout.rightMargin: Look.padding.list

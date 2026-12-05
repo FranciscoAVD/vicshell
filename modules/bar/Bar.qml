@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import qs.components
 import qs.config
 import qs.modules.bar.components
@@ -30,6 +31,8 @@ PanelWindow {
         right: position !== "left"
     }
     color: "transparent"
+    // Named for Hyprland's layer rules (blur behind the bar).
+    WlrLayershell.namespace: "vicshell-bar"
 
     // Floating: the same gap to the screen edges as Hyprland's windows
     // (general:gaps_out). The bar stays hidden until that's been read, so it
@@ -49,6 +52,7 @@ PanelWindow {
     Box {
         id: barBox
         anchors.fill: parent
+        color: Theme.surface(Theme.activePalette.background)
         radius: bar.floating ? Look.borderRadius : 0
         border.width: bar.floating ? Look.borderWidth : 0
         border.color: Theme.activePalette.border

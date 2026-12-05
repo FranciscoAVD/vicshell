@@ -32,6 +32,17 @@ FlexColumn {
             }
         }
         SettingRow {
+            label: "Backgrounds"
+            description: "How see-through the bar, popups, notifications and this window are"
+
+            OptionSelect {
+                options: [{ value: "solid", label: "Solid" }, { value: "subtle", label: "Subtle" },
+                          { value: "translucent", label: "Translucent" }, { value: "glass", label: "Glass" }]
+                value: Settings.appearance.background
+                onPicked: value => Settings.appearance.background = value
+            }
+        }
+        SettingRow {
             label: "Borders"
             description: "Width of every border and separator"
             BorderSelect {}

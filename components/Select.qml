@@ -121,7 +121,7 @@ MouseArea {
             id: box
             anchors.fill: parent
             padding: Look.padding.list
-            color: Theme.activePalette.popover
+            color: Theme.surface(Theme.activePalette.popover)
             border.width: Look.borderWidth
             border.color: Theme.activePalette.border
 

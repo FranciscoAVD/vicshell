@@ -136,4 +136,18 @@ Singleton {
     // How much bigger body text is than at the base size (1, 7/6 or 4/3):
     // Look.px scales one-off sizes (popup widths, fields, the bar) by it.
     readonly property real textScale: fontSize.base / typeScales.base.base
+
+    // Background opacity for each Settings.appearance.background choice.
+    readonly property var backgroundOpacities: ({ solid: 1, subtle: 0.92, translucent: 0.8, glass: 0.65 })
+
+    // A background colour at the opacity chosen in Settings.appearance.background.
+    // Use for surfaces (bar, popups, cards, the settings window), never for
+    // text, icons or borders, which stay fully opaque.
+    readonly property real surfaceOpacity: backgroundOpacities[Settings.appearance.background] ?? 1
+    function surface(c) {
+        // Palette colours are strings ("#1e1e2e"); Qt.darker(c, 1) turns
+        // one into a color without changing it.
+        const k = Qt.darker(c, 1)
+        return Qt.rgba(k.r, k.g, k.b, k.a * surfaceOpacity)
+    }
 }
