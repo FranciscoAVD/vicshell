@@ -2,7 +2,8 @@ import QtQuick
 import qs.config
 
 // Single-line text input styled like Select's field: `input` border, `ring`
-// while focused. Handle onAccepted (Enter). Set echoMode for passwords.
+// while focused, `destructive` when invalid. Handle onAccepted (Enter).
+// Set echoMode for passwords.
 Item {
     id: root
 
@@ -10,6 +11,8 @@ Item {
     property alias echoMode: input.echoMode
     property string placeholder: ""
     property real fieldWidth: 220
+    // Red border, e.g. for a value that doesn't parse.
+    property bool invalid: false
 
     signal accepted()
 
@@ -24,7 +27,8 @@ Item {
         radius: Look.controlRadius
         color: "transparent"
         border.width: Look.borderWidth
-        border.color: input.activeFocus ? Theme.activePalette.ring : Theme.activePalette.input
+        border.color: root.invalid ? Theme.activePalette.destructive
+                    : input.activeFocus ? Theme.activePalette.ring : Theme.activePalette.input
     }
 
     TextInput {

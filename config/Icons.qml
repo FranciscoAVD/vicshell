@@ -33,4 +33,8 @@ QtObject {
     readonly property string arrowUp: "󰁝"
     readonly property string bell: "󰂚"
     readonly property string bellOff: "󰂛"
+    readonly property string timer: "󰔛"
+    readonly property string trash: "󰩺"
+    readonly property string plus: "󰐕"
+    readonly property string snooze: "󰒲"
 }
