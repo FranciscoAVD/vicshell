@@ -21,6 +21,7 @@ Singleton {
 
     property alias appearance: adapter.appearance
     property alias clock: adapter.clock
+    property alias bar: adapter.bar
 
     FileView {
         path: root.dir + "/settings.json"
@@ -42,6 +43,10 @@ Singleton {
                 property bool use24h: true
                 // Qt date format string, see DateFormatSelect for the presets
                 property string dateFormat: "ddd MMM dd"
+            }
+            property JsonObject bar: JsonObject {
+                property string position: "bottom"  // top | bottom | left | right
+                property bool floating: true        // false: flush with the screen edge
             }
         }
     }

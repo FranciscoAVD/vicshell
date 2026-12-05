@@ -4,35 +4,56 @@ import qs.components
 import qs.config
 import qs.modules.bar.components
 
+// The bar, on the screen edge set in Settings.bar.position (top, bottom,
+// left or right). Floating: a gap to the screen edges, rounded corners and
+// a full border. Stuck: flush with the edge, square, with a border only on
+// the side facing the windows. On left/right the groups stack vertically.
 PanelWindow {
     id: bar
 
     signal openSettings()
 
+    readonly property string position:
+        ["top", "bottom", "left", "right"].includes(Settings.bar.position)
+            ? Settings.bar.position : "bottom"
+    readonly property bool vertical: position === "left" || position === "right"
+    readonly property bool floating: Settings.bar.floating
+    readonly property int thickness: 42
+
+    // The bar's own edge plus the two perpendicular ones.
     anchors {
-        bottom: true
-        left: true
-        right: true
+        top: position !== "bottom"
+        bottom: position !== "top"
+        left: position !== "right"
+        right: position !== "left"
     }
     color: "transparent"
 
+    // Quickshell counts these in the space Hyprland reserves for the bar.
+    readonly property int gap: floating ? Look.screenMargin : 0
     margins {
-        left: Look.screenMargin
-        right: Look.screenMargin
-        bottom: Look.screenMargin
+        top: anchors.top ? gap : 0
+        bottom: anchors.bottom ? gap : 0
+        left: anchors.left ? gap : 0
+        right: anchors.right ? gap : 0
     }
 
-    implicitHeight: 42
+    implicitHeight: vertical ? 0 : thickness
+    implicitWidth: vertical ? thickness : 0
 
     Box {
         id: barBox
         anchors.fill: parent
-        border.width: Look.borderWidth
+        radius: bar.floating ? Look.borderRadius : 0
+        border.width: bar.floating ? Look.borderWidth : 0
         border.color: Theme.activePalette.border
 
-        FlexRow {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
+        FlexStack {
+            vertical: bar.vertical
+            anchors.left: bar.vertical ? undefined : parent.left
+            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
+            anchors.top: bar.vertical ? parent.top : undefined
+            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
             gap: Look.gap.group
 
             Icon {
@@ -40,32 +61,37 @@ PanelWindow {
                 size: "lg"
                 color: Theme.activePalette.primary
             }
-            Workspaces {}
+            Workspaces { vertical: bar.vertical }
         }
 
-        // Anchored rather than in the side FlexRows so it stays centred on
-        // the bar regardless of how wide Workspaces gets.
-        FlexRow {
+        // Anchored rather than in the side groups so it stays centred on
+        // the bar regardless of how long Workspaces gets.
+        FlexStack {
+            vertical: bar.vertical
             anchors.centerIn: parent
             gap: Look.gap.group
 
-            CurrentDate {}
-            Clock {}
+            CurrentDate { vertical: bar.vertical }
+            Clock { vertical: bar.vertical }
             ClockIcons {
+                vertical: bar.vertical
                 onCalendarClicked: bar.togglePopup(calendar)
             }
         }
 
-        FlexRow {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
+        FlexStack {
+            vertical: bar.vertical
+            anchors.right: bar.vertical ? undefined : parent.right
+            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
+            anchors.bottom: bar.vertical ? parent.bottom : undefined
+            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
             gap: Look.gap.group
 
             IconButton {
                 icon: Icons.gear
                 onClicked: bar.openSettings()
             }
-            // Far right
+            // At the end of the bar
             IconButton {
                 icon: Icons.power
                 // Material glyph, drawn smaller than the others at the same size
@@ -75,6 +101,16 @@ PanelWindow {
         }
     }
 
+    // Stuck: a border only on the side facing the windows.
+    Rectangle {
+        visible: !bar.floating
+        color: Theme.activePalette.border
+        width: bar.vertical ? Look.borderWidth : parent.width
+        height: bar.vertical ? parent.height : Look.borderWidth
+        x: bar.position === "left" ? parent.width - width : 0
+        y: bar.position === "top" ? parent.height - height : 0
+    }
+
     // Only one bar popup open at a time.
     function togglePopup(popup) {
         for (const p of [calendar, powerMenu])
@@ -82,17 +118,19 @@ PanelWindow {
         popup.toggle()
     }
 
-    // Anchored to the bar (not the button) so it opens just above the
-    // bar's top edge, centred on the bar.
+    // Popups anchor to the bar (not the button) and open on the side away
+    // from its screen edge: the calendar centred along the bar, the power
+    // menu lined up with its end, by the power button.
     Calendar {
         id: calendar
         anchorItem: barBox
+        edge: bar.position
     }
 
-    // Right-aligned with the bar, so it opens above the power button.
     PowerMenu {
         id: powerMenu
         anchorItem: barBox
-        alignRight: true
+        edge: bar.position
+        alignEnd: true
     }
 }

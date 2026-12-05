@@ -3,7 +3,8 @@ import Quickshell.Hyprland
 import qs.components
 import qs.config
 
-FlexRow {
+// Workspace dots; a row, or a column on a vertical bar.
+FlexStack {
     gap: Look.gap.list
 
     Repeater {

@@ -4,16 +4,19 @@ import qs.components
 import qs.config
 
 // Base for popups opened from the bar: a themed, bordered Box that opens
-// just above anchorItem, horizontally centred on it (or right-aligned to it
-// with alignRight). Clicking anywhere
+// next to anchorItem on the side away from the bar's screen edge, centred
+// along the bar (or lined up with its end with alignEnd). Clicking anywhere
 // outside the popup closes it. Children go inside the Box.
 PopupWindow {
     id: root
 
     default property alias content: box.content
     required property Item anchorItem
-    // Line the popup's right edge up with anchorItem's instead of centring.
-    property bool alignRight: false
+    // The screen edge the bar is on: top, bottom, left or right.
+    property string edge: "bottom"
+    // Line up with the bar's end (right, or bottom on a vertical bar)
+    // instead of centring on it.
+    property bool alignEnd: false
     // When the popup last closed (ms). See toggle().
     property real closedAt: 0
 
@@ -35,15 +38,29 @@ PopupWindow {
     implicitHeight: box.implicitHeight
 
     anchor.item: anchorItem
-    // Full-size rect shifted up by a small gap. Edges.Top anchors to its
-    // top-centre point and Gravity.Top grows the popup upward from there;
-    // with alignRight it anchors to the top-right corner and grows up-left.
-    anchor.rect.x: 0
-    anchor.rect.y: -Look.popupOffset
+    // A full-size rect shifted away from the screen edge by popupOffset.
+    anchor.rect.x: edge === "left" ? Look.popupOffset : edge === "right" ? -Look.popupOffset : 0
+    anchor.rect.y: edge === "top" ? Look.popupOffset : edge === "bottom" ? -Look.popupOffset : 0
     anchor.rect.width: anchorItem.width
     anchor.rect.height: anchorItem.height
-    anchor.edges: alignRight ? Edges.Top | Edges.Right : Edges.Top
-    anchor.gravity: alignRight ? Edges.Top | Edges.Left : Edges.Top
+    anchor.edges: placement(edge, alignEnd, false)
+    anchor.gravity: placement(edge, alignEnd, true)
+
+    // The popup anchors to the midpoint of the rect's side facing the screen
+    // centre (or that side's end corner with alignEnd), and its gravity grows
+    // it toward the centre (and back along the bar with alignEnd). Computed
+    // from `edge` in one go so a change of edge never yields a mix of old and
+    // new sides (e.g. Left | Right, which the compositor rejects).
+    function placement(edge, alignEnd, gravity) {
+        const vertical = edge === "left" || edge === "right"
+        const toward = ({ bottom: Edges.Top, top: Edges.Bottom, left: Edges.Right, right: Edges.Left })[edge] ?? Edges.Top
+        if (!alignEnd) return toward
+        // Along the bar: the end is right (horizontal) or bottom (vertical);
+        // gravity points back toward the start.
+        const along = gravity ? (vertical ? Edges.Top : Edges.Left)
+                              : (vertical ? Edges.Bottom : Edges.Right)
+        return toward | along
+    }
 
     Box {
         id: box
