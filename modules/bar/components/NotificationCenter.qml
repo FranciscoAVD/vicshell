@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import qs.components
 import qs.components.settings
@@ -92,7 +93,8 @@ BarPopup {
                 gap: Look.gap.items
 
                 Repeater {
-                    model: NotificationStore.list
+                    // Keeps existing cards when notifications come and go.
+                    model: ScriptModel { values: NotificationStore.list }
 
                     NotificationCard {
                         required property var modelData

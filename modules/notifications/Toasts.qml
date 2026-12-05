@@ -114,7 +114,10 @@ PanelWindow {
 
         Repeater {
             id: cards
-            model: root.shown
+            // ScriptModel keeps the cards already on screen when the list
+            // changes; a plain array would rebuild them all, replaying their
+            // slide-in and restarting their timeouts.
+            model: ScriptModel { values: root.shown }
 
             NotificationCard {
                 id: card
