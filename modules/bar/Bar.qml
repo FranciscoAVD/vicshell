@@ -19,7 +19,8 @@ PanelWindow {
             ? Settings.bar.position : "bottom"
     readonly property bool vertical: position === "left" || position === "right"
     readonly property bool floating: Settings.bar.floating
-    readonly property int thickness: 42
+    // Grows with the text size setting, so larger text still fits.
+    readonly property int thickness: Math.round(42 * Theme.textScale)
 
     // The bar's own edge plus the two perpendicular ones.
     anchors {

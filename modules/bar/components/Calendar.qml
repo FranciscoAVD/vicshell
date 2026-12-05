@@ -51,7 +51,7 @@ BarPopup {
                 }
                 reform: Settings.calendar.reform
                 weekStart: Settings.clock.weekStart
-                size: Settings.calendar.textSize
+                size: "base"
                 refreshToken: root.refreshToken
                 showPrevious: index === 0
                 showNext: index === root.offsets.length - 1

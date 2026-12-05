@@ -121,9 +121,14 @@ Singleton {
         Settings.appearance.font = fonts[wrap(i + step, fonts.length)]
     }
 
+    // Text size multipliers for Settings.appearance.textScale.
+    readonly property var textScales: ({ base: 1, md: 1.05, lg: 1.15 })
+    readonly property real textScale: textScales[Settings.appearance.textScale] ?? 1
+
+    // Point sizes by token, scaled by the text size setting.
     readonly property var fontSize: ({
-      sm: 10, base: 12, lg: 14,
+      sm: 10 * textScale, base: 12 * textScale, lg: 14 * textScale,
       // Large readouts, like the alarm and timer times
-      xl: 20, "2xl": 28
+      xl: 20 * textScale, "2xl": 28 * textScale
     })
 }

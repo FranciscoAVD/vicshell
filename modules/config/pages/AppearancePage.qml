@@ -21,6 +21,17 @@ FlexColumn {
             FontSelect {}
         }
         SettingRow {
+            label: "Text size"
+            description: "Scales all text and icons in the shell"
+
+            OptionSelect {
+                options: [{ value: "base", label: "Base (×1.0)" }, { value: "md", label: "Medium (×1.05)" },
+                          { value: "lg", label: "Large (×1.15)" }]
+                value: Settings.appearance.textScale
+                onPicked: value => Settings.appearance.textScale = value
+            }
+        }
+        SettingRow {
             label: "Borders"
             description: "Width of every border and separator"
             BorderSelect {}

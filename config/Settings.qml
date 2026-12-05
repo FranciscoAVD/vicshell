@@ -48,6 +48,8 @@ Singleton {
                 property string palette: "Default Theme"
                 property string font: "JetBrainsMono Nerd Font"
                 property string border: "base"  // base (2px) | thin (1px), see Look.borderWidths
+                // Multiplies every text and icon size: base | md | lg, see Theme.textScales
+                property string textScale: "base"
             }
             property JsonObject clock: JsonObject {
                 property bool use24h: true
@@ -61,7 +63,6 @@ Singleton {
                 property string reform: "1752"     // cal --reform: 1752 | gregorian | julian
                 property bool showPrevious: false  // show the month before alongside
                 property bool showNext: false      // show the month after alongside
-                property string textSize: "lg"     // Theme.fontSize token: sm | base | lg
             }
             property JsonObject notifications: JsonObject {
                 property bool doNotDisturb: false  // hide toasts; notifications still collect

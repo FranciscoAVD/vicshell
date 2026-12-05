@@ -35,7 +35,7 @@ FlexColumn {
 
         SettingRow {
             label: "First day of week"
-            description: "For the calendar, alarm repeat days and the AI widget's week"
+            description: "Affects other widgets"
 
             OptionSelect {
                 options: [{ value: "monday", label: "Monday" }, { value: "sunday", label: "Sunday" }]
@@ -65,15 +65,6 @@ FlexColumn {
             Toggle {
                 checked: Settings.calendar.showNext
                 onToggled: checked => Settings.calendar.showNext = checked
-            }
-        }
-        SettingRow {
-            label: "Text size"
-            description: "Size of the calendar's text"
-
-            TextSizeSelect {
-                value: Settings.calendar.textSize
-                onPicked: value => Settings.calendar.textSize = value
             }
         }
     }
