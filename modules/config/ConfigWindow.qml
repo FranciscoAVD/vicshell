@@ -44,26 +44,26 @@ Scope {
             visible: true
             onClosed: loader.active = false
             title: "vicshell settings"
-            color: Theme.activePalette.background
+            color: Theme.activePalette.sidebar
             implicitWidth: 828
             implicitHeight: 552
 
-            // No outer padding: the sidebar and the page each have their own
-            // margins, so the separator between them runs the full window height.
+            // The window is the sidebar's colour; the settings pages sit on
+            // their own bordered pane, inset from the window's edges.
             Box {
                 anchors.fill: parent
                 padding: Look.spacing.none
                 radius: 0
+                color: Theme.activePalette.sidebar
 
                 RowLayout {
                     anchors.fill: parent
                     spacing: 0
 
-                    // Sidebar: shadcn's sidebar colours, full window height.
-                    Rectangle {
+                    // Sidebar: on the window's sidebar colour, full height.
+                    Item {
                         Layout.fillHeight: true
                         Layout.preferredWidth: 160 + Look.padding.surface * 2
-                        color: Theme.activePalette.sidebar
 
                         FlexColumn {
                             anchors.top: parent.top
@@ -95,32 +95,37 @@ Scope {
                         }
                     }
 
-                    Rectangle {
-                        Layout.fillHeight: true
-                        implicitWidth: 1
-                        color: Theme.activePalette.sidebarBorder
-                    }
-
-                    StackLayout {
+                    // Settings pane: background colour, border and rounded
+                    // corners, inset from the window's top, right and bottom
+                    // edges (the sidebar's own side padding spaces its left).
+                    Box {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.margins: Look.padding.surface
-                        currentIndex: root.currentSection
+                        Layout.topMargin: Look.padding.list
+                        Layout.rightMargin: Look.padding.list
+                        Layout.bottomMargin: Look.padding.list
+                        border.width: Look.borderWidth
+                        border.color: Theme.activePalette.border
 
-                        Repeater {
-                            model: root.sections
+                        StackLayout {
+                            anchors.fill: parent
+                            currentIndex: root.currentSection
 
-                            delegate: Flickable {
-                                required property var modelData
+                            Repeater {
+                                model: root.sections
 
-                                clip: true
-                                contentHeight: page.implicitHeight
-                                boundsBehavior: Flickable.StopAtBounds
+                                delegate: Flickable {
+                                    required property var modelData
 
-                                Loader {
-                                    id: page
-                                    width: parent.width
-                                    source: Qt.resolvedUrl(modelData.page)
+                                    clip: true
+                                    contentHeight: page.implicitHeight
+                                    boundsBehavior: Flickable.StopAtBounds
+
+                                    Loader {
+                                        id: page
+                                        width: parent.width
+                                        source: Qt.resolvedUrl(modelData.page)
+                                    }
                                 }
                             }
                         }
