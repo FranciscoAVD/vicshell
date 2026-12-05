@@ -14,6 +14,8 @@ Item {
     property bool vertical: false
     property real gap: Look.gap.items
     property real padding: Look.spacing.none
+    // Applied to every child; centred by default.
+    property int childAlignment: Qt.AlignCenter
 
     implicitWidth: layout.implicitWidth + padding * 2
     implicitHeight: layout.implicitHeight + padding * 2
@@ -28,9 +30,12 @@ Item {
         columnSpacing: root.gap
 
         // Also catches children added later (e.g. by a Repeater).
-        onChildrenChanged: {
-            for (const child of children)
-                child.Layout.alignment = Qt.AlignCenter
-        }
+        onChildrenChanged: root.align()
+    }
+
+    onChildAlignmentChanged: align()
+    function align() {
+        for (const child of layout.children)
+            child.Layout.alignment = childAlignment
     }
 }

@@ -36,6 +36,9 @@ BarPopup {
     FlexStack {
         vertical: root.edge === "left" || root.edge === "right"
         gap: Look.gap.section
+        // Months have 4-6 week rows: side by side, top-align them so the
+        // titles and first weeks line up; stacked, centre them.
+        childAlignment: vertical ? Qt.AlignHCenter | Qt.AlignTop : Qt.AlignTop
 
         Repeater {
             model: root.offsets
@@ -43,10 +46,6 @@ BarPopup {
             CalendarMonth {
                 required property int modelData
                 required property int index
-
-                // Months have 4-6 week rows; top-align side by side so titles
-                // line up (stacked, FlexStack centres them).
-                Layout.alignment: Qt.AlignTop
 
                 month: {
                     const d = new Date()
