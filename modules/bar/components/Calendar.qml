@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Io
 import qs.components
 import qs.config
@@ -40,6 +41,9 @@ BarPopup {
             CalendarMonth {
                 required property int modelData
                 required property int index
+
+                // Months have 4-6 week rows; top-align so titles line up.
+                Layout.alignment: Qt.AlignTop
 
                 month: {
                     const d = new Date()
