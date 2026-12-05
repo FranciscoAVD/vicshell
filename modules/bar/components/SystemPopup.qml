@@ -68,7 +68,7 @@ BarPopup {
             gap: Look.gap.group
 
             Icon {
-                icon: Icons.cpu
+                icon: Icons.memory
                 size: "lg"
                 color: Theme.activePalette.primary
             }

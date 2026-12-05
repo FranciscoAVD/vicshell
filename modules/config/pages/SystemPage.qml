@@ -7,7 +7,7 @@ FlexColumn {
     gap: Look.gap.section
 
     SettingsGroup {
-        icon: Icons.cpu
+        icon: Icons.memory
         title: "System widget"
 
         SettingRow {
@@ -32,7 +32,7 @@ FlexColumn {
         }
         SettingRow {
             label: "Refresh rate"
-            description: "How often usage updates while the popup is open"
+            description: "How often usage updates"
 
             OptionSelect {
                 options: [1, 2, 5, 10].map(s => ({ value: s, label: s === 1 ? "Every second" : `Every ${s} seconds` }))
