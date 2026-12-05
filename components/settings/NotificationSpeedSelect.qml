@@ -3,7 +3,7 @@ import qs.components
 import qs.config
 
 // Select bound to Settings.notifications.animationSpeed: how fast toasts
-// slide in and out and the stack fans out.
+// slide in and out.
 Select {
     readonly property var options: [
         { name: "Slow", value: "slow" },

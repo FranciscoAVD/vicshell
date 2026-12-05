@@ -134,8 +134,7 @@ PanelWindow {
                 // In the pile, older cards take the front card's height
                 // and only their far edge shows past it.
                 height: behind ? root.frontHeight : implicitHeight
-                // Also while growing back, so text never spills past the card.
-                clip: behind || resize.running
+                clip: behind
                 y: root.atTop ? root.offset(index) : root.height - height - root.offset(index)
                 // Shrink toward the edge that peeks out.
                 scale: behind ? 1 - 0.04 * Math.min(index, root.stackDepth) : 1
@@ -182,9 +181,6 @@ PanelWindow {
                 }
                 beforeRemove: done => leave(done)
 
-                Behavior on y { NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutQuad } }
-                Behavior on height { NumberAnimation { id: resize; duration: 150 * root.durationScale; easing.type: Easing.OutQuad } }
-                Behavior on scale { NumberAnimation { duration: 150 * root.durationScale; easing.type: Easing.OutQuad } }
 
                 Timer {
                     readonly property real timeout: card.notification.expireTimeout > 0

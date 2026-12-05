@@ -32,7 +32,7 @@ FlexColumn {
         }
         SettingRow {
             label: "Animation speed"
-            description: "How fast notifications slide and the stack fans out"
+            description: "How fast notifications slide in and out"
             NotificationSpeedSelect {}
         }
         SettingRow {

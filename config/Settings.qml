@@ -64,7 +64,7 @@ Singleton {
                 // Side toasts slide in from and out to:
                 // auto (nearest screen edge) | left | right | top | bottom | none
                 property string animation: "auto"
-                // Speed of the slide and stack animations: slow | normal | fast
+                // Speed of the slide in/out: slow | normal | fast
                 property string animationSpeed: "normal"
             }
             property JsonObject bar: JsonObject {
