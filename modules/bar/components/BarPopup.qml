@@ -4,13 +4,16 @@ import qs.components
 import qs.config
 
 // Base for popups opened from the bar: a themed, bordered Box that opens
-// just above anchorItem (horizontally centred on it). Clicking anywhere
+// just above anchorItem, horizontally centred on it (or right-aligned to it
+// with alignRight). Clicking anywhere
 // outside the popup closes it. Children go inside the Box.
 PopupWindow {
     id: root
 
     default property alias content: box.content
     required property Item anchorItem
+    // Line the popup's right edge up with anchorItem's instead of centring.
+    property bool alignRight: false
     // When the popup last closed (ms). See toggle().
     property real closedAt: 0
 
@@ -32,14 +35,15 @@ PopupWindow {
     implicitHeight: box.implicitHeight
 
     anchor.item: anchorItem
-    // Full-size rect shifted up by a small gap; Edges.Top anchors to its
-    // top-centre point, and Gravity.Top grows the popup upward from there.
+    // Full-size rect shifted up by a small gap. Edges.Top anchors to its
+    // top-centre point and Gravity.Top grows the popup upward from there;
+    // with alignRight it anchors to the top-right corner and grows up-left.
     anchor.rect.x: 0
     anchor.rect.y: -Look.popupOffset
     anchor.rect.width: anchorItem.width
     anchor.rect.height: anchorItem.height
-    anchor.edges: Edges.Top
-    anchor.gravity: Edges.Top
+    anchor.edges: alignRight ? Edges.Top | Edges.Right : Edges.Top
+    anchor.gravity: alignRight ? Edges.Top | Edges.Left : Edges.Top
 
     Box {
         id: box

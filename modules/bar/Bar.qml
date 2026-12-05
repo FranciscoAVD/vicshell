@@ -65,12 +65,19 @@ PanelWindow {
                 icon: Icons.gear
                 onClicked: bar.openSettings()
             }
+            // Far right
+            IconButton {
+                icon: Icons.power
+                // Material glyph, drawn smaller than the others at the same size
+                size: "lg"
+                onClicked: bar.togglePopup(powerMenu)
+            }
         }
     }
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar])
+        for (const p of [calendar, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -80,5 +87,12 @@ PanelWindow {
     Calendar {
         id: calendar
         anchorItem: barBox
+    }
+
+    // Right-aligned with the bar, so it opens above the power button.
+    PowerMenu {
+        id: powerMenu
+        anchorItem: barBox
+        alignRight: true
     }
 }

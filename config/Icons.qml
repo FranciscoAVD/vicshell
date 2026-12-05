@@ -13,4 +13,7 @@ QtObject {
     readonly property string chevronDown: ""
     readonly property string dot: ""
     readonly property string dotOutline: ""
+    readonly property string power: "󰐥"
+    readonly property string logout: "󰍃"
+    readonly property string restart: "󰜉"
 }
