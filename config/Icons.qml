@@ -40,4 +40,8 @@ QtObject {
     readonly property string play: "󰐊"
     readonly property string pause: "󰏤"
     readonly property string close: "󰅖"
+    readonly property string cpu: "󰻠"
+    readonly property string memory: "󰍛"
+    readonly property string harddisk: "󰋊"
+    readonly property string gpu: "󰢮"
 }
