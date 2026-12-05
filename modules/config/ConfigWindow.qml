@@ -3,6 +3,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.components
+// Unused here, but pages are loaded by URL (see Loader below), so Quickshell
+// only registers modules they import if a statically-reached file imports them too.
+import qs.components.settings
 import qs.config
 
 // Central settings window: a sidebar of sections and the active section's
