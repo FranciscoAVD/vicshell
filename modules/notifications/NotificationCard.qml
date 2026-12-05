@@ -21,7 +21,14 @@ MouseArea {
 
     readonly property bool critical: notification.urgency === NotificationUrgency.Critical
     readonly property var defaultAction: notification.actions.find(a => a.identifier === "default") ?? null
-    readonly property var buttons: notification.actions.filter(a => a.identifier !== "default")
+    // Actions whose label is a single Nerd Font glyph (private use area),
+    // like the alarm's snooze zzz, show as icon buttons beside the text;
+    // the rest as text buttons underneath.
+    function isIcon(action) {
+        return action.text.length <= 2 && action.text.codePointAt(0) >= 0xE000
+    }
+    readonly property var iconButtons: notification.actions.filter(a => a.identifier !== "default" && isIcon(a))
+    readonly property var buttons: notification.actions.filter(a => a.identifier !== "default" && !isIcon(a))
 
     implicitWidth: cardWidth
     implicitHeight: box.implicitHeight
@@ -99,6 +106,21 @@ MouseArea {
                             size: "sm"
                             color: Theme.activePalette.mutedForeground
                             text: NotificationStore.age(root.notification, clock.date.getTime())
+                        }
+
+                        // Icon actions, after the time: no border, a
+                        // background on hover. Tight padding so the row
+                        // keeps its height.
+                        Repeater {
+                            model: root.iconButtons
+
+                            BoxIconButton {
+                                required property var modelData
+                                Layout.alignment: Qt.AlignVCenter
+                                padding: Look.spacing.xs
+                                icon: modelData.text
+                                onClicked: modelData.invoke()
+                            }
                         }
                     }
                     StyledText {

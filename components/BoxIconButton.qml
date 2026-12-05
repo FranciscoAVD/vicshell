@@ -10,6 +10,8 @@ MouseArea {
     property alias icon: glyph.icon
     property alias size: glyph.size
     property alias color: glyph.color
+    // Space around the icon, inside the hover box.
+    property real padding: Look.padding.control
 
     implicitWidth: box.implicitWidth
     implicitHeight: box.implicitHeight
@@ -19,7 +21,7 @@ MouseArea {
     Box {
         id: box
         anchors.fill: parent
-        padding: Look.padding.control
+        padding: root.padding
         radius: Look.controlRadius
         color: root.containsMouse ? Theme.activePalette.accent : "transparent"
         // Square, sized by the icon's larger side
