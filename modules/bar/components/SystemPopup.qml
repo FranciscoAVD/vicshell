@@ -44,62 +44,6 @@ BarPopup {
         }
     }
 
-    // A thin track, filled to `fraction`; red past 90 %.
-    component Gauge: Rectangle {
-        id: track
-        property real fraction: 0
-        property bool vertical: false
-        implicitHeight: vertical ? 32 : 4
-        implicitWidth: vertical ? 6 : 100
-        radius: Math.min(width, height) / 2
-        color: Theme.activePalette.muted
-
-        Rectangle {
-            readonly property real f: Math.max(0, Math.min(1, track.fraction))
-            anchors.left: parent.left
-            anchors.bottom: parent.bottom
-            width: track.vertical ? parent.width : parent.width * f
-            height: track.vertical ? parent.height * f : parent.height
-            radius: track.radius
-            color: f > 0.9 ? Theme.activePalette.destructive : Theme.activePalette.primary
-            Behavior on width { NumberAnimation { duration: 300 } }
-            Behavior on height { NumberAnimation { duration: 300 } }
-        }
-    }
-
-    // icon  Label ............ value
-    //       [=========-------------]
-    component Meter: FlexRow {
-        id: meter
-        property string icon
-        property string label
-        property string value
-        property real fraction: 0
-        Layout.fillWidth: true
-        gap: Look.gap.icon
-
-        Icon {
-            Layout.alignment: Qt.AlignTop
-            icon: meter.icon
-            color: Theme.activePalette.mutedForeground
-        }
-        FlexColumn {
-            Layout.fillWidth: true
-            gap: Look.gap.label
-
-            FlexRow {
-                Layout.fillWidth: true
-                StyledText { Layout.fillWidth: true; text: meter.label }
-                StyledText {
-                    size: "sm"
-                    color: Theme.activePalette.mutedForeground
-                    text: meter.value
-                }
-            }
-            Gauge { Layout.fillWidth: true; fraction: meter.fraction }
-        }
-    }
-
     component SectionTitle: StyledText {
         size: "sm"
         font.bold: true
