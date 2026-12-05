@@ -48,8 +48,9 @@ Scope {
             onClosed: loader.active = false
             title: "vicshell settings"
             color: Theme.activePalette.sidebar
-            implicitWidth: 828
-            implicitHeight: 552
+            // Grows with the text size setting.
+            implicitWidth: Math.round(828 * Theme.textScale)
+            implicitHeight: Math.round(552 * Theme.textScale)
 
             // The window is the sidebar's colour; the settings pages sit on
             // their own bordered pane, inset from the window's edges.
@@ -63,12 +64,15 @@ Scope {
                     anchors.fill: parent
                     spacing: 0
 
-                    // Sidebar: on the window's sidebar colour, full height.
+                    // Sidebar: on the window's sidebar colour, full height,
+                    // as wide as its longest section name needs (so it grows
+                    // with the text size), plus room to breathe.
                     Item {
                         Layout.fillHeight: true
-                        Layout.preferredWidth: 160 + Look.padding.surface * 2
+                        Layout.preferredWidth: sectionList.implicitWidth + Look.padding.list * 2 + Look.padding.surface * 2
 
                         FlexColumn {
+                            id: sectionList
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
