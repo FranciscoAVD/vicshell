@@ -20,8 +20,14 @@ BarPopup {
         function toggle(): void { root.toggle() }
         function clear(): void { NotificationStore.clearAll() }
         function toggleDnd(): bool {
-            Settings.notifications.doNotDisturb = !Settings.notifications.doNotDisturb
-            return Settings.notifications.doNotDisturb
+            const on = !Settings.notifications.doNotDisturb
+            Settings.notifications.doNotDisturb = on
+            // With the center open its switch shows the change; otherwise say so.
+            if (!root.visible)
+                NotificationStore.status(on ? "Do not disturb on" : "Do not disturb off",
+                                         on ? "Notifications won't pop up" : "Notifications will pop up again",
+                                         on ? "notifications-disabled" : "preferences-system-notifications")
+            return on
         }
     }
 

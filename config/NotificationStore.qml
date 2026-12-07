@@ -2,12 +2,15 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // vicshell is the notification daemon: this server owns
 // org.freedesktop.Notifications. Every notification is kept (tracked) for
 // the notification center until dismissed; new ones also show as toasts
-// unless do-not-disturb is on (critical ones always do).
+// unless do-not-disturb is on (critical ones always do, as do vicshell's
+// own status messages, see status()). Transient notifications leave the
+// center once their toast goes.
 // (Not named Notifications, which would clash with the module's types.)
 Singleton {
     id: root
@@ -35,20 +38,41 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true
-            n.closed.connect(() => root.hideToast(n))
+            n.closed.connect(() => root.toasts = root.toasts.filter(t => t !== n))
             // After a config reload the kept notifications arrive here
             // again (lastGeneration): keep them, but don't toast them twice.
             if (n.lastGeneration) return
             root.receivedAt[n.id] = Date.now()
-            if (!root.dnd || n.urgency === NotificationUrgency.Critical)
+            if (!root.dnd || n.urgency === NotificationUrgency.Critical || root.isStatus(n))
                 root.toasts = root.toasts.concat([n])
         }
     }
 
-    // Take a toast off screen; the notification stays in the center.
+    // Take a toast off screen; the notification stays in the center unless
+    // it's transient.
     function hideToast(n) {
         toasts = toasts.filter(t => t !== n)
+        if (n.transient) n.dismiss()
     }
+
+    // A short-lived message from vicshell itself, e.g. "Do not disturb on":
+    // a transient toast that shows even under do not disturb. Sent over
+    // D-Bus like any app's, since the server can't post its own.
+    function status(summary, body, icon) {
+        statusProcess.command = ["gdbus", "call", "--session",
+            "--dest", "org.freedesktop.Notifications",
+            "--object-path", "/org/freedesktop/Notifications",
+            "--method", "org.freedesktop.Notifications.Notify", "--",
+            "vicshell", "0", icon || "", summary, body || "", "[]",
+            '{"transient": <true>, "x-vicshell-status": <true>}', "3000"]
+        statusProcess.running = true
+    }
+
+    function isStatus(n) {
+        return n.appName === "vicshell" && n.transient && !!n.hints["x-vicshell-status"]
+    }
+
+    Process { id: statusProcess }
 
     function clearAll() {
         for (const n of server.trackedNotifications.values.slice())
