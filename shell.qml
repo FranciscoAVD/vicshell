@@ -15,6 +15,7 @@ ShellRoot {
     ConfigWindow {
         id: configWindow
     }
+    PaletteEditor {}
     Toasts {}
 
     // qs ipc -c vicshell call theme <function>

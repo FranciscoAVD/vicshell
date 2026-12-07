@@ -2,7 +2,8 @@ import QtQuick
 import qs.config
 
 // Single-line text input styled like Select's field: `input` border, `ring`
-// while focused, `destructive` when invalid. Handle onAccepted (Enter).
+// while focused, `destructive` when invalid. Handle onAccepted (Enter) or
+// onEditingFinished (Enter or focus loss).
 // Set echoMode for passwords.
 Item {
     id: root
@@ -15,6 +16,8 @@ Item {
     property bool invalid: false
 
     signal accepted()
+    // Enter, or focus leaving the field.
+    signal editingFinished()
 
     function focusInput() { input.forceActiveFocus() }
     function clear() { input.clear() }
@@ -43,6 +46,7 @@ Item {
         selectionColor: Theme.activePalette.primary
         selectedTextColor: Theme.activePalette.primaryForeground
         onAccepted: root.accepted()
+        onEditingFinished: root.editingFinished()
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter

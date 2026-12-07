@@ -24,6 +24,8 @@ Singleton {
     // Components read them camelCased: "card-foreground" -> cardForeground,
     // "chart-1" -> chart1. Hand edits to the file apply live.
     property var palettes: [resolve(fallbackPalette)]
+    // The same palettes as in the file (kebab-case keys), for the editor.
+    property var rawPalettes: [fallbackPalette]
 
     FileView {
         id: file
@@ -35,6 +37,7 @@ Singleton {
         onLoaded: root.palettes = root.load(text())
         onLoadFailed: error => {
             console.warn("Theme: couldn't read palettes.json, using the built-in palette:", FileViewError.toString(error))
+            root.rawPalettes = [root.fallbackPalette]
             root.palettes = [root.resolve(root.fallbackPalette)]
         }
     }
@@ -45,9 +48,11 @@ Singleton {
             const list = JSON.parse(json).palettes
             if (!Array.isArray(list) || list.length === 0)
                 throw new Error("no palettes in the file")
+            rawPalettes = list
             return list.map(resolve)
         } catch (e) {
             console.warn("Theme: palettes.json is invalid, using the built-in palette:", e.message)
+            rawPalettes = [fallbackPalette]
             return [resolve(fallbackPalette)]
         }
     }
@@ -90,10 +95,37 @@ Singleton {
         }
     })
 
+    // Editing (the palette editor) -----------------------------------------
+    // The editor works on a draft: preview() shows it across the shell
+    // without saving; savePalettes() writes it; endPreview() goes back to
+    // what's saved.
+
+    // While previewing, the name of the palette in use within the draft
+    // (it may be renamed there); empty otherwise.
+    property string previewName: ""
+
+    function preview(list, activeName) {
+        palettes = list.map(resolve)
+        previewName = activeName
+    }
+
+    function endPreview() {
+        previewName = ""
+        palettes = rawPalettes.map(resolve)
+    }
+
+    function savePalettes(list) {
+        // Apply now rather than on the reload, so a renamed palette in use
+        // is never briefly missing.
+        rawPalettes = list
+        palettes = list.map(resolve)
+        file.setText(JSON.stringify({ palettes: list }, null, 2) + "\n")
+    }
+
     // The active choice is stored by name in Settings; unknown names (e.g. a
     // palette that was renamed) fall back to the first entry.
     readonly property var activePalette:
-        palettes.find(p => p.name === Settings.appearance.palette) ?? palettes[0]
+        palettes.find(p => p.name === (previewName || Settings.appearance.palette)) ?? palettes[0]
 
     // step: +1 for next, -1 for previous; wraps around both ways.
     function cyclePalette(step = 1) {

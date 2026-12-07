@@ -14,6 +14,10 @@ FlexColumn {
             label: "Theme"
             description: "Colours and wallpaper"
             PaletteSelect {}
+            Button {
+                text: "Edit"
+                onClicked: Ui.paletteEditorOpen = true
+            }
         }
         SettingRow {
             label: "Font"
