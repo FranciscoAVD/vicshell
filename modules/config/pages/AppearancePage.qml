@@ -25,7 +25,7 @@ FlexColumn {
             description: "Scales all text and icons in the shell"
 
             OptionSelect {
-                options: [{ value: "base", label: "Base (12pt)" }, { value: "md", label: "Medium (14pt)" },
+                options: [{ value: "sm", label: "Small (10pt)" }, { value: "base", label: "Base (12pt)" }, { value: "md", label: "Medium (14pt)" },
                           { value: "lg", label: "Large (16pt)" }]
                 value: Settings.appearance.textScale
                 onPicked: value => Settings.appearance.textScale = value

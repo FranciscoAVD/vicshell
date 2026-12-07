@@ -22,6 +22,7 @@ QtObject {
     readonly property int borderWidth: borderWidths[Settings.appearance.border] ?? borderWidths.base
 
     readonly property var spacings: ({
+        sm:   { none: 0, xs: 2, sm: 3, md: 7,  lg: 10, xl: 14 },
         base: { none: 0, xs: 2, sm: 4, md: 8,  lg: 12, xl: 16 },
         md:   { none: 0, xs: 2, sm: 4, md: 9,  lg: 13, xl: 17 },
         lg:   { none: 0, xs: 2, sm: 4, md: 10, lg: 14, xl: 18 },

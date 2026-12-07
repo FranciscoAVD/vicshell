@@ -48,7 +48,7 @@ Singleton {
                 property string palette: "Default Theme"
                 property string font: "JetBrainsMono Nerd Font"
                 property string border: "base"  // base (2px) | thin (1px), see Look.borderWidths
-                // Multiplies every text and icon size: base | md | lg, see Theme.textScales
+                // Text and icon sizes: sm | base | md | lg, see Theme.typeScales
                 property string textScale: "base"
                 // How see-through the shell's backgrounds are (bar, popups,
                 // notifications, settings window); text and borders stay
