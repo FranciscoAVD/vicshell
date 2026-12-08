@@ -35,6 +35,17 @@ MouseArea {
     onClicked: list.visible ? list.visible = false
                             : (Date.now() - list.closedAt > 250 && (list.visible = true))
 
+    // Keyboard: Tab focuses it; Enter, Space or Down opens the list, where
+    // Up / Down (or Tab) move, Enter or Space picks and Esc closes.
+    activeFocusOnTab: true
+    Keys.onPressed: event => {
+        if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space, Qt.Key_Down].includes(event.key)) {
+            list.visible = true
+            event.accepted = true
+        }
+    }
+    FocusRing {}
+
     // One option: optional swatches + label. Used in the field and the list.
     component OptionContent: FlexRow {
         id: option
@@ -102,7 +113,19 @@ MouseArea {
         // When the list last closed (ms): ignore the click that closed it
         // by landing on the field, or it would immediately reopen.
         property real closedAt: 0
-        onVisibleChanged: if (!visible) closedAt = Date.now()
+        // Opened from the keyboard: focus the current option, and return
+        // focus to the field on close.
+        property bool fromKeyboard: false
+        onVisibleChanged: {
+            if (visible) {
+                fromKeyboard = root.activeFocus
+                if (fromKeyboard)
+                    Qt.callLater(() => optionRows.itemAt(Math.max(0, root.currentIndex))?.forceActiveFocus(Qt.TabFocusReason))
+            } else {
+                closedAt = Date.now()
+                if (fromKeyboard) root.forceActiveFocus(Qt.TabFocusReason)
+            }
+        }
 
         grabFocus: true
         color: "transparent"
@@ -139,11 +162,16 @@ MouseArea {
                     gap: Look.gap.list
 
                     Repeater {
+                        id: optionRows
                         model: root.model
 
                         delegate: PickerRow {
                             required property var modelData
                             required property int index
+
+                            Keys.onUpPressed: optionRows.itemAt(Math.max(0, index - 1))?.forceActiveFocus(Qt.TabFocusReason)
+                            Keys.onDownPressed: optionRows.itemAt(Math.min(optionRows.count - 1, index + 1))?.forceActiveFocus(Qt.TabFocusReason)
+                            Keys.onEscapePressed: list.visible = false
 
                             active: index === root.currentIndex
                             onClicked: {

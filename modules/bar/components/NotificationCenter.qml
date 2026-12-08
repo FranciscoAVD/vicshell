@@ -44,22 +44,10 @@ BarPopup {
                 font.bold: true
                 text: "Notifications"
             }
-            MouseArea {
-                id: clear
+            LinkButton {
                 visible: NotificationStore.count > 0
-                implicitWidth: clearLabel.implicitWidth
-                implicitHeight: clearLabel.implicitHeight
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+                text: "Clear all"
                 onClicked: NotificationStore.clearAll()
-
-                StyledText {
-                    id: clearLabel
-                    size: "sm"
-                    font.underline: clear.containsMouse
-                    color: Theme.activePalette.mutedForeground
-                    text: "Clear all"
-                }
             }
         }
 

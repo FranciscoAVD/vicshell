@@ -26,6 +26,14 @@ MouseArea {
     hoverEnabled: true
     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     opacity: enabled ? 1 : 0.6
+    // Keyboard: Tab focuses it, Enter or Space clicks it.
+    activeFocusOnTab: enabled
+    Keys.onPressed: event => {
+        if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+            clicked(null)
+            event.accepted = true
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -36,6 +44,7 @@ MouseArea {
         border.width: root.variant === "outline" ? Look.borderWidth : 0
         border.color: Theme.activePalette.input
     }
+    FocusRing { offset: root.variant === "primary" ? Look.spacing.xs : 0 }
 
     FlexRow {
         id: row

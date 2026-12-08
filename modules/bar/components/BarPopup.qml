@@ -31,7 +31,10 @@ PopupWindow {
     // Compositor-side popup grab: input inside the popup works normally and
     // any click outside it dismisses it.
     grabFocus: true
-    onVisibleChanged: if (!visible) closedAt = Date.now()
+    onVisibleChanged: {
+        if (visible) box.forceActiveFocus()
+        else closedAt = Date.now()
+    }
 
     color: "transparent"
     implicitWidth: box.implicitWidth
@@ -62,9 +65,14 @@ PopupWindow {
         return toward | along
     }
 
+    // Keyboard: the popup has the keyboard while open. Focus starts on the
+    // box (see onVisibleChanged; Tab then goes to the first control, unless
+    // the popup focuses one itself) and Esc closes it.
     Box {
         id: box
         anchors.fill: parent
+        focus: true
+        Keys.onEscapePressed: root.visible = false
         color: Theme.surface(Theme.activePalette.popover)
         border.width: Look.borderWidth
         border.color: Theme.activePalette.border

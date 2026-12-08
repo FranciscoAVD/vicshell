@@ -53,22 +53,10 @@ BarPopup {
                 font.bold: true
                 text: "Clipboard"
             }
-            MouseArea {
-                id: clear
+            LinkButton {
                 visible: Clipboard.entries.length > 0
-                implicitWidth: clearLabel.implicitWidth
-                implicitHeight: clearLabel.implicitHeight
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+                text: "Clear all"
                 onClicked: Clipboard.wipe()
-
-                StyledText {
-                    id: clearLabel
-                    size: "sm"
-                    font.underline: clear.containsMouse
-                    color: Theme.activePalette.mutedForeground
-                    text: "Clear all"
-                }
             }
         }
 
@@ -162,7 +150,7 @@ BarPopup {
                 BoxIconButton {
                     Layout.alignment: Qt.AlignTop
                     Layout.margins: Look.spacing.xs
-                    opacity: entry.containsMouse || containsMouse ? 1 : 0
+                    opacity: entry.containsMouse || containsMouse || entry.activeFocus || activeFocus ? 1 : 0
                     icon: Icons.trash
                     size: "sm"
                     color: Theme.activePalette.mutedForeground

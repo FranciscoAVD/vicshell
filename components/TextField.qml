@@ -45,6 +45,7 @@ Item {
         color: Theme.activePalette.foreground
         selectionColor: Theme.activePalette.primary
         selectedTextColor: Theme.activePalette.primaryForeground
+        activeFocusOnTab: true
         onAccepted: root.accepted()
         onEditingFinished: root.editingFinished()
 

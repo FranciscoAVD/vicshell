@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import qs.config
 
 // A row of mutually exclusive segments on a muted track; the selected one
-// is raised. Fills its layout's width with equal segments.
+// is raised. Fills its layout's width with equal segments. Keyboard: Tab
+// focuses it, Left / Right pick the neighbouring segment.
 //
 //   SegmentedControl {
 //       model: ["Alarms", "Timer"]
@@ -21,6 +22,11 @@ Rectangle {
     implicitHeight: segments.implicitHeight + Look.spacing.xs * 2
     radius: Look.controlRadius
     color: Theme.activePalette.muted
+
+    activeFocusOnTab: true
+    Keys.onLeftPressed: if (currentIndex > 0) activated(currentIndex - 1)
+    Keys.onRightPressed: if (currentIndex < model.length - 1) activated(currentIndex + 1)
+    FocusRing {}
 
     RowLayout {
         id: segments

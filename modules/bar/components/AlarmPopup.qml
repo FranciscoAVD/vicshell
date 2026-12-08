@@ -156,6 +156,15 @@ BarPopup {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.openEditor(alarmRow.modelData)
+                        // Keyboard: Tab focuses it, Enter or Space clicks it.
+                        activeFocusOnTab: true
+                        Keys.onPressed: event => {
+                            if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+                                clicked(null)
+                                event.accepted = true
+                            }
+                        }
+                        FocusRing {}
 
                         Rectangle {
                             anchors.fill: parent
@@ -453,6 +462,15 @@ BarPopup {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Alarms.startTimer(modelData.duration, modelData.label)
+                        // Keyboard: Tab focuses it, Enter or Space clicks it.
+                        activeFocusOnTab: true
+                        Keys.onPressed: event => {
+                            if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+                                clicked(null)
+                                event.accepted = true
+                            }
+                        }
+                        FocusRing {}
 
                         Rectangle {
                             anchors.fill: parent

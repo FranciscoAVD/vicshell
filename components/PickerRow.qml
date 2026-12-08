@@ -36,6 +36,16 @@ MouseArea {
         visible: root.active
     }
 
+    // Keyboard: Tab focuses it, Enter or Space clicks it.
+    activeFocusOnTab: enabled
+    Keys.onPressed: event => {
+        if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+            clicked(null)
+            event.accepted = true
+        }
+    }
+    FocusRing {}
+
     FlexRow {
         id: row
         anchors.fill: parent

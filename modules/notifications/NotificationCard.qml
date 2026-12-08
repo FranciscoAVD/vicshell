@@ -162,6 +162,15 @@ MouseArea {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: modelData.invoke()
+                        // Keyboard: Tab focuses it, Enter or Space clicks it.
+                        activeFocusOnTab: true
+                        Keys.onPressed: event => {
+                            if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+                                clicked(null)
+                                event.accepted = true
+                            }
+                        }
+                        FocusRing {}
 
                         Rectangle {
                             anchors.fill: parent

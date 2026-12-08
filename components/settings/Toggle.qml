@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 
 // On/off switch. Bind `checked` to a setting and write it back in onToggled.
@@ -12,6 +13,15 @@ MouseArea {
     implicitHeight: 20
     cursorShape: Qt.PointingHandCursor
     onClicked: toggled(!checked)
+    // Keyboard: Tab focuses it, Enter or Space clicks it.
+    activeFocusOnTab: enabled
+    Keys.onPressed: event => {
+        if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
+            clicked(null)
+            event.accepted = true
+        }
+    }
+    FocusRing { cornerRadius: root.height / 2; offset: Look.spacing.xs }
 
     Rectangle {
         anchors.fill: parent
