@@ -69,6 +69,35 @@ FlexColumn {
     Separator {}
 
     SettingsGroup {
+        icon: Icons.clipboard
+        title: "Clipboard"
+        switchable: true
+        checked: Settings.bar.widgets.clipboard
+        onToggled: checked => Settings.bar.widgets.clipboard = checked
+        SettingRow {
+            label: "Record history"
+            description: "Keep what you copy, with cliphist"
+
+            Toggle {
+                checked: Settings.clipboard.record
+                onToggled: checked => Settings.clipboard.record = checked
+            }
+        }
+        SettingRow {
+            label: "Keep"
+            description: "Older entries are dropped"
+
+            OptionSelect {
+                options: [100, 250, 500, 1000].map(n => ({ value: n, label: `${n} entries` }))
+                value: Settings.clipboard.maxItems
+                onPicked: value => Settings.clipboard.maxItems = value
+            }
+        }
+    }
+
+    Separator {}
+
+    SettingsGroup {
         icon: Icons.clock
         title: "Alarms"
         switchable: true

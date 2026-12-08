@@ -49,4 +49,6 @@ QtObject {
     readonly property string gpu: "󰢮"
     readonly property string ai: "󰚩"
     readonly property string widgets: "󰜬"
+    readonly property string clipboard: "󱉬"
+    readonly property string search: "󰍉"
 }

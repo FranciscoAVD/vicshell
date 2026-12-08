@@ -25,6 +25,7 @@ Singleton {
     property alias bar: adapter.bar
     property alias notifications: adapter.notifications
     property alias alarms: adapter.alarms
+    property alias clipboard: adapter.clipboard
     property alias system: adapter.system
 
     // Days in week order, Sunday = 0 as in Date.getDay(): [1, ..., 6, 0]
@@ -92,8 +93,15 @@ Singleton {
                     property bool system: true
                     property bool network: true
                     property bool alarms: true
+                    property bool clipboard: true
                     property bool notifications: true
                 }
+            }
+            property JsonObject clipboard: JsonObject {
+                // Record copies with cliphist while the shell runs.
+                property bool record: true
+                // Entries cliphist keeps; older ones are dropped.
+                property int maxItems: 500
             }
             property JsonObject alarms: JsonObject {
                 property int snoozeMinutes: 5
