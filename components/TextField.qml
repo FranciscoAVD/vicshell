@@ -27,7 +27,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.controlRadius
+        radius: Look.radius.control
         color: "transparent"
         border.width: Look.borderWidth
         border.color: root.invalid ? Theme.activePalette.destructive

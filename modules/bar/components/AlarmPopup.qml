@@ -169,7 +169,7 @@ BarPopup {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: -Look.spacing.sm
-                            radius: Look.controlRadius
+                            radius: Look.radius.control
                             color: alarmHit.containsMouse ? Theme.activePalette.accent : "transparent"
                         }
 
@@ -474,7 +474,7 @@ BarPopup {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Look.controlRadius
+                            radius: Look.radius.control
                             color: recent.containsMouse ? Theme.activePalette.accent : "transparent"
                         }
 

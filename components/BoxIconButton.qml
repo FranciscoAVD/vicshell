@@ -22,7 +22,7 @@ MouseArea {
         id: box
         anchors.fill: parent
         padding: root.padding
-        radius: Look.controlRadius
+        radius: Look.radius.control
         color: root.containsMouse ? Theme.activePalette.accent : "transparent"
         // Square, sized by the icon's larger side
         implicitWidth: Math.max(glyph.implicitWidth, glyph.implicitHeight) + padding * 2

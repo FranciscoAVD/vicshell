@@ -52,6 +52,11 @@ Singleton {
                 property string border: "base"  // base (2px) | thin (1px), see Look.borderWidths
                 // Text and icon sizes: sm | base | md | lg, see Theme.typeScales
                 property string textScale: "base"
+                // Corner radius of the bar, popups and windows in px (0, 4,
+                // 8, 12 or 16); see Look.radius. Hyprland reads it from
+                // this file for window rounding (hypr/conf/look-and-feel.lua),
+                // so it stays a plain number.
+                property int cornerRadius: 8
                 // How see-through the shell's backgrounds are (bar, popups,
                 // notifications, settings window); text and borders stay
                 // opaque: solid | subtle | translucent | glass, see

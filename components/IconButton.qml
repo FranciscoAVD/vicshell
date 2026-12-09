@@ -19,7 +19,7 @@ MouseArea {
             event.accepted = true
         }
     }
-    FocusRing { cornerRadius: 2 }
+    FocusRing { cornerRadius: Look.radius.inline }
 
     Icon {
         id: glyph

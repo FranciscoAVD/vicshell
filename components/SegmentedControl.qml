@@ -20,7 +20,7 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: segments.implicitHeight + Look.spacing.xs * 2
-    radius: Look.controlRadius
+    radius: Look.radius.control
     color: Theme.activePalette.muted
 
     activeFocusOnTab: true
@@ -52,7 +52,7 @@ Rectangle {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Look.controlRadius - Look.spacing.xs / 2
+                    radius: Math.max(0, Look.radius.control - Look.spacing.xs / 2)
                     color: segment.selected ? Theme.activePalette.popover : "transparent"
                     border.width: segment.selected ? Look.borderWidth : 0
                     border.color: Theme.activePalette.border

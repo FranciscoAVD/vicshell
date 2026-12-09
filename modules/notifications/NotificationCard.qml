@@ -174,7 +174,7 @@ MouseArea {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Look.controlRadius
+                            radius: Look.radius.control
                             color: button.containsMouse ? Theme.activePalette.accent : "transparent"
                             border.width: Look.borderWidth
                             border.color: Theme.activePalette.input

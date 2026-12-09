@@ -37,7 +37,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.controlRadius
+        radius: Look.radius.control
         color: root.variant === "primary"
             ? (root.containsMouse && root.enabled ? Qt.darker(Theme.activePalette.primary, 1.1) : Theme.activePalette.primary)
             : (root.containsMouse && root.enabled ? Theme.activePalette.accent : "transparent")

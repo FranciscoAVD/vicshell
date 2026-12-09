@@ -22,6 +22,7 @@ ShellRoot {
     PaletteEditor {}
     Toasts {}
     KdeColors {}
+    HyprRounding {}
     Launcher {
         id: launcher
     }

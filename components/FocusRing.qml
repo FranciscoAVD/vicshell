@@ -11,7 +11,7 @@ import qs.config
 // Enter / Space (see Button).
 Rectangle {
     // Corner radius of the parent's own shape.
-    property real cornerRadius: Look.controlRadius
+    property real cornerRadius: Look.radius.control
     // Draw the ring this far outside the parent instead, for controls
     // filled with a colour the ring would vanish into (`ring` is the
     // palette's primary): switched-on toggles, primary buttons.
@@ -19,7 +19,8 @@ Rectangle {
 
     anchors.fill: parent
     anchors.margins: offset > 0 ? -(offset + border.width) : 0
-    radius: offset > 0 ? cornerRadius + offset + border.width : cornerRadius
+    // Outside, it follows the parent's curve; square corners stay square.
+    radius: offset > 0 && cornerRadius > 0 ? cornerRadius + offset + border.width : cornerRadius
     color: "transparent"
     border.width: Math.max(2, Look.borderWidth)
     border.color: Theme.activePalette.ring

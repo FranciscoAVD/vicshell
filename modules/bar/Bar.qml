@@ -54,7 +54,7 @@ PanelWindow {
         id: barBox
         anchors.fill: parent
         color: Theme.surface(Theme.activePalette.background)
-        radius: bar.floating ? Look.borderRadius : 0
+        radius: bar.floating ? Look.radius.surface : 0
         border.width: bar.floating ? Look.borderWidth : 0
         border.color: Theme.activePalette.border
 

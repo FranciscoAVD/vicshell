@@ -51,5 +51,16 @@ FlexColumn {
             description: "Width of every border and separator"
             BorderSelect {}
         }
+        SettingRow {
+            label: "Corners"
+            description: "Rounding of the bar, popups, controls and windows"
+
+            OptionSelect {
+                options: [{ value: 0, label: "None (0px)" }, { value: 4, label: "Small (4px)" }, { value: 8, label: "Base (8px)" },
+                          { value: 12, label: "Medium (12px)" }, { value: 16, label: "Large (16px)" }]
+                value: Settings.appearance.cornerRadius
+                onPicked: value => Settings.appearance.cornerRadius = value
+            }
+        }
     }
 }

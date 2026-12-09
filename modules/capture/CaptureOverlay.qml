@@ -168,7 +168,7 @@ Scope {
                         y: parent.y + parent.height + height + Look.spacing.sm < win.height
                             ? parent.height + Look.spacing.sm : parent.height - height - Look.spacing.sm
                         padding: Look.spacing.xs
-                        radius: Look.controlRadius
+                        radius: Look.radius.control
                         color: Theme.activePalette.popover
                         StyledText {
                             size: "sm"

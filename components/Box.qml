@@ -10,7 +10,7 @@ Rectangle {
     property real padding: Look.padding.surface
 
     color: Theme.activePalette.background
-    radius: Look.borderRadius
+    radius: Look.radius.surface
 
     // Natural size = largest child's natural size + padding. Uses implicit
     // sizes rather than childrenRect, so anchored children don't cause loops.

@@ -8,14 +8,27 @@ import QtQuick
 // place that uses it.
 //
 // Spacing has a table per text size (Settings.appearance.textScale); it
-// grows less than the text. Radii and one-off sizes grow with the text
+// grows less than the text. One-off sizes grow with the text
 // (Theme.textScale), rounded to whole pixels: give a fixed size elsewhere as
-// Look.px(n) to scale it too. Border widths don't scale, so lines stay crisp.
+// Look.px(n) to scale it too. Radii follow Settings.appearance.cornerRadius
+// and don't scale with the text, so they stay the size the setting names
+// (and match Hyprland's windows). Border widths don't scale, so lines stay
+// crisp.
 QtObject {
     readonly property real scale: Theme.textScale
     function px(n) { return Math.round(n * scale) }
 
-    readonly property int borderRadius: px(8)
+    // Corner radii (px) by role, from Settings.appearance.cornerRadius:
+    //   surface  bar, popups, cards, panes (Box); the same as Hyprland's
+    //            window rounding
+    //   control  fields, buttons, list rows: half the surface radius, so
+    //            controls inset in a surface follow its curve
+    //   inline   small marks: colour swatches, focus rings on icons and links
+    // Pills and circles (toggles, gauges, badges) stay round at every setting.
+    readonly property var radius: {
+        const r = Math.max(0, Settings.appearance.cornerRadius)
+        return { surface: r, control: Math.round(r / 2), inline: Math.round(r / 4) }
+    }
     // One border width for every component, chosen in Settings
     // (appearance.border): "base" 2px or "thin" 1px.
     readonly property var borderWidths: ({ base: 2, thin: 1 })
@@ -48,6 +61,4 @@ QtObject {
 
     // Popup and the item it opens from
     readonly property int popupOffset: spacing.md
-    // Smaller corners for controls inside a surface (fields, list rows)
-    readonly property int controlRadius: px(4)
 }

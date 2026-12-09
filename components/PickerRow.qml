@@ -23,13 +23,13 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.controlRadius
+        radius: Look.radius.control
         color: root.highlight
         visible: root.active || root.containsMouse
     }
     Rectangle {
         anchors.fill: parent
-        radius: Look.controlRadius
+        radius: Look.radius.control
         color: "transparent"
         border.width: Look.borderWidth
         border.color: root.outline

@@ -322,7 +322,7 @@ Scope {
                                             Rectangle {
                                                 implicitWidth: Look.px(28)
                                                 implicitHeight: hex.implicitHeight
-                                                radius: Look.controlRadius
+                                                radius: Look.radius.control
                                                 color: row.value
                                                 border.width: Look.borderWidth
                                                 border.color: Theme.activePalette.input

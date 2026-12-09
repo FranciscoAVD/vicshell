@@ -62,7 +62,7 @@ MouseArea {
 
                 implicitWidth: 10
                 implicitHeight: 10
-                radius: 2
+                radius: Look.radius.inline
                 color: modelData
                 border.width: Look.borderWidth
                 border.color: Theme.activePalette.border
@@ -78,7 +78,7 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.controlRadius
+        radius: Look.radius.control
         color: "transparent"
         border.width: Look.borderWidth
         // shadcn input: `input` border, `ring` while hovered or open
