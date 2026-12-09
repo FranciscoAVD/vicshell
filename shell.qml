@@ -9,6 +9,7 @@ import qs.modules.config
 import qs.modules.integration
 import qs.modules.launcher
 import qs.modules.notifications
+import qs.modules.polkit
 
 ShellRoot {
     Background {}
@@ -27,6 +28,7 @@ ShellRoot {
         id: launcher
     }
     CaptureOverlay {}
+    AuthPrompt {}
 
     // qs ipc -c vicshell call theme <function>
     IpcHandler {

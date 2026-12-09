@@ -5,8 +5,8 @@ import qs.config
 
 // Select bound to the *system* timezone (timedatectl), not a vicshell setting:
 // picking one changes it for every app. Setting it needs polkit
-// authentication, so a polkit agent must be running to show the password
-// prompt. `error` holds the last failure message, or "" on success.
+// authentication: vicshell's own agent (AuthPrompt) asks for the password.
+// `error` holds the last failure message, or "" on success.
 Select {
     id: root
 
