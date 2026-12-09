@@ -62,9 +62,9 @@ Singleton {
     }
 
     // Start an app, detached so it outlives a shell restart. Terminal apps
-    // run in Settings.launcher.terminal.
+    // run in the default terminal (see Terminal).
     function launch(entry) {
-        const command = entry.runInTerminal ? [Settings.launcher.terminal, "-e", ...entry.command] : entry.command
+        const command = entry.runInTerminal ? Terminal.wrap(entry.command) : entry.command
         Quickshell.execDetached({ command, workingDirectory: entry.workingDirectory || Quickshell.env("HOME") })
     }
 }

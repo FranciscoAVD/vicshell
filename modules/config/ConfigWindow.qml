@@ -21,6 +21,7 @@ Scope {
 
     readonly property var sections: [
         { name: "Appearance", icon: Icons.palette, page: "pages/AppearancePage.qml" },
+        { name: "Apps", icon: Icons.terminal, page: "pages/AppsPage.qml" },
         { name: "Bar", icon: Icons.bar, page: "pages/BarPage.qml" },
         { name: "Date & Time", icon: Icons.clock, page: "pages/ClockPage.qml" },
         { name: "Notifications", icon: Icons.bell, page: "pages/NotificationsPage.qml" },

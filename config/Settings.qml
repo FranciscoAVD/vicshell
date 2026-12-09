@@ -26,7 +26,6 @@ Singleton {
     property alias notifications: adapter.notifications
     property alias alarms: adapter.alarms
     property alias clipboard: adapter.clipboard
-    property alias launcher: adapter.launcher
     property alias capture: adapter.capture
     property alias system: adapter.system
 
@@ -103,10 +102,6 @@ Singleton {
             property JsonObject capture: JsonObject {
                 // Record desktop audio with screen recordings.
                 property bool recordAudio: false
-            }
-            property JsonObject launcher: JsonObject {
-                // Runs apps marked Terminal=true (same as Hyprland's terminal).
-                property string terminal: "kitty"
             }
             property JsonObject clipboard: JsonObject {
                 // Record copies with cliphist while the shell runs.

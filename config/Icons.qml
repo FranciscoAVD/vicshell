@@ -59,4 +59,5 @@ QtObject {
     readonly property string window: "󰘔"
     readonly property string monitor: "󰍹"
     readonly property string video: "󰯜"
+    readonly property string terminal: "󰆍"
 }
