@@ -53,7 +53,7 @@ FlexColumn {
         }
         SettingRow {
             label: "Corners"
-            description: "Rounding of the bar, popups, controls and windows"
+            description: "Rounding of the bar, widgets and windows"
 
             OptionSelect {
                 options: [{ value: 0, label: "None (0px)" }, { value: 4, label: "Small (4px)" }, { value: 8, label: "Base (8px)" },
