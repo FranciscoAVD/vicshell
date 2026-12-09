@@ -6,6 +6,7 @@ import qs.modules.background
 import qs.modules.bar
 import qs.modules.config
 import qs.modules.integration
+import qs.modules.launcher
 import qs.modules.notifications
 
 ShellRoot {
@@ -19,6 +20,7 @@ ShellRoot {
     PaletteEditor {}
     Toasts {}
     KdeColors {}
+    Launcher {}
 
     // qs ipc -c vicshell call theme <function>
     IpcHandler {

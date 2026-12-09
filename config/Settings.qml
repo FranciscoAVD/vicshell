@@ -26,6 +26,7 @@ Singleton {
     property alias notifications: adapter.notifications
     property alias alarms: adapter.alarms
     property alias clipboard: adapter.clipboard
+    property alias launcher: adapter.launcher
     property alias system: adapter.system
 
     // Days in week order, Sunday = 0 as in Date.getDay(): [1, ..., 6, 0]
@@ -96,6 +97,10 @@ Singleton {
                     property bool clipboard: true
                     property bool notifications: true
                 }
+            }
+            property JsonObject launcher: JsonObject {
+                // Runs apps marked Terminal=true (same as Hyprland's terminal).
+                property string terminal: "kitty"
             }
             property JsonObject clipboard: JsonObject {
                 // Record copies with cliphist while the shell runs.
