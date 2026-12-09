@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""A pinentry for gpg-agent that asks through vicshell's prompt.
+
+Set it as gpg-agent's pinentry-program (~/.gnupg/gpg-agent.conf). It speaks
+the Assuan pinentry protocol with gpg-agent on stdin/stdout, and hands each
+question (GETPIN, CONFIRM, MESSAGE) to vicshell over its IPC
+(modules/auth/Pinentry.qml), then polls for the answer.
+
+When vicshell can't be reached (no Wayland session, e.g. over SSH, or the
+shell isn't running), it runs the system pinentry instead, which picks a
+terminal or graphical one.
+"""
+
+import json
+import os
+import secrets
+import signal
+import subprocess
+import sys
+import time
+
+FALLBACK = "/usr/bin/pinentry"
+POLL = 0.25  # seconds between answer checks
+
+# gpg-error codes, source pinentry (5 << 24)
+ERR_CANCELED = "ERR 83886179 Operation cancelled <Pinentry>"
+ERR_NOT_CONFIRMED = "ERR 83886194 Not confirmed <Pinentry>"
+ERR_TIMEOUT = "ERR 83886142 Timeout <Pinentry>"
+ERR_UNKNOWN = "ERR 536871187 Unknown IPC command <User defined source 1>"
+
+
+def ipc(*args):
+    """Call vicshell's pinentry IPC; None if the shell can't be reached."""
+    try:
+        result = subprocess.run(
+            ["qs", "ipc", "-c", "vicshell", "call", "pinentry", *args],
+            capture_output=True, text=True, timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.rstrip("\n")
+
+
+def vicshell_available():
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        return False
+    try:
+        out = subprocess.run(
+            ["qs", "ipc", "-c", "vicshell", "show"],
+            capture_output=True, text=True, timeout=5,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return "target pinentry" in out
+
+
+def unescape(text):
+    """Assuan percent-decoding (%0A, %25, ...)."""
+    out = bytearray()
+    raw = text.encode()
+    i = 0
+    while i < len(raw):
+        if raw[i] == ord("%") and i + 2 < len(raw):
+            try:
+                out.append(int(raw[i + 1:i + 3], 16))
+                i += 3
+                continue
+            except ValueError:
+                pass
+        out.append(raw[i])
+        i += 1
+    return out.decode(errors="replace")
+
+
+def escape(text):
+    """Assuan percent-encoding for data lines."""
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def send(line):
+    sys.stdout.write(line + "\n")
+    sys.stdout.flush()
+
+
+def ask(state, mode):
+    """Show one question in vicshell; the answer ("P...", "Y" or "C"), or
+    "T" on timeout."""
+    request_id = secrets.token_hex(16)
+    request = {
+        "id": request_id,
+        "mode": mode,
+        "title": state.get("SETTITLE", ""),
+        "description": state.get("SETDESC", ""),
+        "prompt": state.get("SETPROMPT", ""),
+        "error": state.get("SETERROR", ""),
+        "ok": state.get("SETOK", ""),
+        "cancel": state.get("SETCANCEL", ""),
+        "repeat": "SETREPEAT" in state,
+        "repeatError": state.get("SETREPEATERROR", ""),
+    }
+    # The agent's error is for this question only.
+    state.pop("SETERROR", None)
+    if ipc("ask", json.dumps(request)) is None:
+        return "C"
+    try:
+        return wait(request_id, state)
+    except BaseException:
+        # Stopped mid-question (see stop()): close the prompt rather than
+        # leave it on screen.
+        ipc("close", request_id)
+        raise
+
+
+def wait(request_id, state):
+    timeout = int(state.get("SETTIMEOUT", "0") or 0)
+    deadline = time.monotonic() + timeout if timeout > 0 else None
+    while True:
+        answer = ipc("result", request_id)
+        if answer is None:
+            return "C"  # vicshell went away
+        if answer:
+            return answer
+        if deadline and time.monotonic() >= deadline:
+            ipc("close", request_id)
+            return "T"
+        time.sleep(POLL)
+
+
+def main():
+    if not vicshell_available():
+        os.execv(FALLBACK, [FALLBACK, *sys.argv[1:]])
+
+    state = {}
+    send("OK Pleased to meet you")
+    for line in sys.stdin:
+        line = line.rstrip("\r\n")
+        command, _, arg = line.partition(" ")
+        command = command.upper()
+        arg = unescape(arg)
+
+        if command in ("BYE",):
+            send("OK closing connection")
+            return
+        elif command == "RESET":
+            state.clear()
+            send("OK")
+        elif command.startswith("SET") or command == "OPTION":
+            # SETDESC, SETPROMPT, SETTITLE, SETERROR, SETOK, SETCANCEL,
+            # SETREPEAT, SETREPEATERROR, SETTIMEOUT, SETKEYINFO, ...
+            if command != "OPTION":
+                state[command] = arg
+            send("OK")
+        elif command == "GETINFO":
+            info = {"flavor": "vicshell", "version": "1.0", "pid": str(os.getpid())}
+            if arg in info:
+                send("D " + info[arg])
+            send("OK")
+        elif command == "GETPIN":
+            answer = ask(state, "password")
+            if answer.startswith("P"):
+                if "SETREPEAT" in state:
+                    send("S PIN_REPEATED")
+                send("D " + escape(answer[1:]))
+                send("OK")
+            elif answer == "T":
+                send(ERR_TIMEOUT)
+            else:
+                send(ERR_CANCELED)
+        elif command == "CONFIRM":
+            one_button = arg.strip() == "--one-button"
+            answer = ask(state, "message" if one_button else "confirm")
+            if answer == "Y":
+                send("OK")
+            elif answer == "T":
+                send(ERR_TIMEOUT)
+            else:
+                send(ERR_CANCELED if one_button else ERR_NOT_CONFIRMED)
+        elif command == "MESSAGE":
+            ask(state, "message")
+            send("OK")
+        elif command in ("NOP", "CANCEL", "END", "AUTH"):
+            send("OK")
+        else:
+            send(ERR_UNKNOWN)
+
+
+def stop(signum, frame):
+    raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    # gpg-agent stops the pinentry (SIGINT) when the app asking goes away.
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    main()
