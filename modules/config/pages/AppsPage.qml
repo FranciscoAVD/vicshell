@@ -12,7 +12,6 @@ FlexColumn {
 
         SettingRow {
             label: "Terminal"
-            description: "Opens with Super+Return and runs terminal apps from the launcher"
 
             OptionSelect {
                 options: Terminal.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
@@ -22,7 +21,6 @@ FlexColumn {
         }
         SettingRow {
             label: "Browser"
-            description: "Opens web links and HTML files, and with Super+Shift+B"
 
             OptionSelect {
                 options: Browser.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
@@ -32,7 +30,6 @@ FlexColumn {
         }
         SettingRow {
             label: "File manager"
-            description: "Opens folders, and with Super+Shift+E"
 
             OptionSelect {
                 options: DefaultApps.fileManager.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
@@ -42,7 +39,6 @@ FlexColumn {
         }
         SettingRow {
             label: "Text editor"
-            description: "Opens text files"
 
             OptionSelect {
                 options: DefaultApps.textEditor.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
