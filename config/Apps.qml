@@ -61,6 +61,9 @@ Singleton {
         return Math.min(59, 30 + bonus - (t.length - q.length) * 0.1)
     }
 
+    // "kitty" or "kitty.desktop" -> "kitty.desktop"
+    function desktopId(id) { return id.endsWith(".desktop") ? id : id + ".desktop" }
+
     // Start an app, detached so it outlives a shell restart. Terminal apps
     // run in the default terminal (see Terminal).
     function launch(entry) {

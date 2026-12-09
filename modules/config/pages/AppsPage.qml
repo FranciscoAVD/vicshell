@@ -15,9 +15,19 @@ FlexColumn {
             description: "Opens with Super+Return and runs terminal apps from the launcher"
 
             OptionSelect {
-                options: Terminal.list.map(e => ({ value: Terminal.desktopId(e.id), label: e.name }))
+                options: Terminal.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
                 value: Terminal.current || undefined
                 onPicked: value => Terminal.set(value)
+            }
+        }
+        SettingRow {
+            label: "Browser"
+            description: "Opens web links and HTML files, and with Super+Shift+B"
+
+            OptionSelect {
+                options: Browser.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
+                value: Browser.current || undefined
+                onPicked: value => Browser.set(value)
             }
         }
     }

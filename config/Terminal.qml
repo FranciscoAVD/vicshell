@@ -24,15 +24,12 @@ Singleton {
         (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config")
         + "/xdg-terminals.list"
 
-    // "kitty" or "kitty.desktop" -> "kitty.desktop"
-    function desktopId(id) { return id.endsWith(".desktop") ? id : id + ".desktop" }
-
     // Make `id` the default: list it first in xdg-terminals.list, keeping
     // the other lines (fallbacks, comments) below it. A desktop-specific
     // list (e.g. hyprland-xdg-terminals.list) would still win; `current`
     // is read back from xdg-terminal-exec so it shows what really runs.
     function set(id) {
-        id = desktopId(id)
+        id = Apps.desktopId(id)
         const rest = config.text().split("\n").filter(l => l.trim() !== "" && l.trim() !== id)
         config.setText([id, ...rest].join("\n") + "\n")
     }
