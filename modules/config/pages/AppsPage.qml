@@ -35,9 +35,19 @@ FlexColumn {
             description: "Opens folders, and with Super+Shift+E"
 
             OptionSelect {
-                options: FileManager.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
-                value: FileManager.current || undefined
-                onPicked: value => FileManager.set(value)
+                options: DefaultApps.fileManager.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
+                value: DefaultApps.fileManager.current || undefined
+                onPicked: value => DefaultApps.fileManager.set(value)
+            }
+        }
+        SettingRow {
+            label: "Text editor"
+            description: "Opens text files"
+
+            OptionSelect {
+                options: DefaultApps.textEditor.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
+                value: DefaultApps.textEditor.current || undefined
+                onPicked: value => DefaultApps.textEditor.set(value)
             }
         }
     }
