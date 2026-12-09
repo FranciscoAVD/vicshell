@@ -74,6 +74,63 @@ Singleton {
 
     Process { id: statusProcess }
 
+    // A notification from vicshell with actions, e.g. a screenshot's "Open"
+    // and "Show in folder". options: { summary, body, icon, image (file
+    // path, shown as a preview), actions: [[key, label], …] }. onAction(key)
+    // runs when one is clicked. Sent over D-Bus like status().
+    property var actionHandlers: ({})   // notification id -> onAction
+
+    function post(options, onAction) {
+        const actions = [].concat(...(options.actions ?? []))
+        const hints = options.image ? `{"image-path": <${JSON.stringify("file://" + options.image)}>}` : "{}"
+        const proc = poster.createObject(root, {
+            command: ["gdbus", "call", "--session",
+                "--dest", "org.freedesktop.Notifications",
+                "--object-path", "/org/freedesktop/Notifications",
+                "--method", "org.freedesktop.Notifications.Notify", "--",
+                "vicshell", "0", options.icon ?? "", options.summary ?? "", options.body ?? "",
+                JSON.stringify(actions), hints, "-1"],
+            onAction: onAction ?? null,
+        })
+        proc.running = true
+    }
+
+    // One gdbus call per post; destroys itself when done.
+    Component {
+        id: poster
+        Process {
+            id: proc
+            property var onAction
+            stdout: StdioCollector {
+                // "(uint32 42,)"
+                onStreamFinished: {
+                    const id = (this.text.match(/uint32 (\d+)/) ?? [])[1]
+                    if (id && proc.onAction)
+                        root.actionHandlers = Object.assign({}, root.actionHandlers, { [id]: proc.onAction })
+                }
+            }
+            onExited: destroy()
+        }
+    }
+
+    // Clicks and closes of posted notifications, while any await an action.
+    Process {
+        running: Object.keys(root.actionHandlers).length > 0
+        command: ["gdbus", "monitor", "--session", "--dest", "org.freedesktop.Notifications"]
+        stdout: SplitParser {
+            onRead: line => {
+                const action = line.match(/ActionInvoked \(uint32 (\d+), '([^']*)'\)/)
+                if (action && root.actionHandlers[action[1]]) root.actionHandlers[action[1]](action[2])
+                const closed = line.match(/NotificationClosed \(uint32 (\d+),/)
+                if (closed && root.actionHandlers[closed[1]]) {
+                    const h = Object.assign({}, root.actionHandlers)
+                    delete h[closed[1]]
+                    root.actionHandlers = h
+                }
+            }
+        }
+    }
+
     function clearAll() {
         for (const n of server.trackedNotifications.values.slice())
             n.dismiss()

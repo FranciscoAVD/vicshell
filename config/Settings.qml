@@ -27,6 +27,7 @@ Singleton {
     property alias alarms: adapter.alarms
     property alias clipboard: adapter.clipboard
     property alias launcher: adapter.launcher
+    property alias capture: adapter.capture
     property alias system: adapter.system
 
     // Days in week order, Sunday = 0 as in Date.getDay(): [1, ..., 6, 0]
@@ -95,8 +96,13 @@ Singleton {
                     property bool network: true
                     property bool alarms: true
                     property bool clipboard: true
+                    property bool capture: true
                     property bool notifications: true
                 }
+            }
+            property JsonObject capture: JsonObject {
+                // Record desktop audio with screen recordings.
+                property bool recordAudio: false
             }
             property JsonObject launcher: JsonObject {
                 // Runs apps marked Terminal=true (same as Hyprland's terminal).

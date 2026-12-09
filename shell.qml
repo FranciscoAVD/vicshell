@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import qs.config
 import qs.modules.background
+import qs.modules.capture
 import qs.modules.bar
 import qs.modules.config
 import qs.modules.integration
@@ -21,6 +22,7 @@ ShellRoot {
     Toasts {}
     KdeColors {}
     Launcher {}
+    CaptureOverlay {}
 
     // qs ipc -c vicshell call theme <function>
     IpcHandler {

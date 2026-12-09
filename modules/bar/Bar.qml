@@ -115,6 +115,10 @@ PanelWindow {
                     visible: Settings.bar.widgets.network
                     onClicked: bar.togglePopup(network)
                 }
+                CaptureButton {
+                    visible: Settings.bar.widgets.capture
+                    onClicked: bar.togglePopup(capture)
+                }
                 ClipboardButton {
                     visible: Settings.bar.widgets.clipboard
                     onClicked: bar.togglePopup(clipboard)
@@ -167,7 +171,7 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, claude, system, network, clipboard, alarms, notificationCenter, powerMenu])
+        for (const p of [calendar, claude, system, network, capture, clipboard, alarms, notificationCenter, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -197,6 +201,13 @@ PanelWindow {
 
     NetworkPopup {
         id: network
+        anchorItem: barBox
+        edge: bar.position
+        alignEnd: true
+    }
+
+    CapturePopup {
+        id: capture
         anchorItem: barBox
         edge: bar.position
         alignEnd: true

@@ -51,4 +51,12 @@ QtObject {
     readonly property string widgets: "󰜬"
     readonly property string clipboard: "󱉬"
     readonly property string search: "󰍉"
+    readonly property string camera: "󰵝"
+    readonly property string record: "󰻃"
+    readonly property string stop: "󰓛"
+    readonly property string screenshot: "󰹑"
+    readonly property string region: "󰩭"
+    readonly property string window: "󰘔"
+    readonly property string monitor: "󰍹"
+    readonly property string video: "󰯜"
 }

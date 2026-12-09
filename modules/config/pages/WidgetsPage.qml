@@ -69,6 +69,25 @@ FlexColumn {
     Separator {}
 
     SettingsGroup {
+        icon: Icons.camera
+        title: "Screen capture"
+        switchable: true
+        checked: Settings.bar.widgets.capture
+        onToggled: checked => Settings.bar.widgets.capture = checked
+        SettingRow {
+            label: "Record desktop audio"
+            description: "Include what's playing in screen recordings"
+
+            Toggle {
+                checked: Settings.capture.recordAudio
+                onToggled: checked => Settings.capture.recordAudio = checked
+            }
+        }
+    }
+
+    Separator {}
+
+    SettingsGroup {
         icon: Icons.clipboard
         title: "Clipboard"
         switchable: true
