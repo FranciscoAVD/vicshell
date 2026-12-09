@@ -30,5 +30,15 @@ FlexColumn {
                 onPicked: value => Browser.set(value)
             }
         }
+        SettingRow {
+            label: "File manager"
+            description: "Opens folders, and with Super+Shift+E"
+
+            OptionSelect {
+                options: FileManager.list.map(e => ({ value: Apps.desktopId(e.id), label: e.name }))
+                value: FileManager.current || undefined
+                onPicked: value => FileManager.set(value)
+            }
+        }
     }
 }
