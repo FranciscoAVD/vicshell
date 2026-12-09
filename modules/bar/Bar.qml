@@ -14,6 +14,7 @@ PanelWindow {
     id: bar
 
     signal openSettings()
+    signal openLauncher()
 
     readonly property string position:
         ["top", "bottom", "left", "right"].includes(Settings.bar.position)
@@ -67,10 +68,12 @@ PanelWindow {
             y: bar.vertical ? 0 : (parent.height - height) / 2
             gap: Look.gap.group
 
-            Icon {
+            // Opens the app launcher.
+            IconButton {
                 icon: Icons.arch
                 size: "lg"
                 color: Theme.activePalette.primary
+                onClicked: bar.openLauncher()
             }
             Workspaces { vertical: bar.vertical }
         }

@@ -14,6 +14,7 @@ ShellRoot {
     Background {}
     Bar {
         onOpenSettings: configWindow.toggle()
+        onOpenLauncher: launcher.open = true
     }
     ConfigWindow {
         id: configWindow
@@ -21,7 +22,9 @@ ShellRoot {
     PaletteEditor {}
     Toasts {}
     KdeColors {}
-    Launcher {}
+    Launcher {
+        id: launcher
+    }
     CaptureOverlay {}
 
     // qs ipc -c vicshell call theme <function>
