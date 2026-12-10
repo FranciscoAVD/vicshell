@@ -1,0 +1,126 @@
+# vicshell
+
+A desktop shell for [Hyprland](https://hypr.land), built with
+[Quickshell](https://quickshell.org): a bar with popup widgets, an app
+launcher, notifications, screen capture, a password manager front end and the
+session's authentication prompts, all themed from one set of palettes.
+
+My Hyprland config, which binds its keys, lives at
+[FranciscoAVD/hyprland](https://github.com/FranciscoAVD/hyprland).
+
+## Features
+
+- **Bar** on any screen edge, floating or stuck. Starts with the Arch logo
+  (opens the launcher) and the workspaces, has the date and time in the
+  middle, and ends with the widgets, settings and power menu.
+- **Widgets**, each one a bar button with a popup, and each can be turned off
+  in settings:
+  - **AI**: Claude Code's current model and this week's token use, read from
+    local transcripts.
+  - **System**: CPU, memory, disk and GPU use and temperatures.
+  - **Network**: connection, Wi-Fi networks and traffic, through NetworkManager.
+  - **Screen capture**: screenshots of a region, window or screen, and screen
+    recordings.
+  - **Clipboard**: history (cliphist) with search and image thumbnails.
+  - **Passwords**: a front end for [pass](https://www.passwordstore.org).
+    Search, copy a password or username, add (generated or typed), edit in a
+    terminal, rename or move, and delete. Copies skip the clipboard history
+    and clear after a set time. Lock makes gpg-agent forget the passphrase.
+  - **Alarms and timers**.
+  - **Notifications**: a notification center with do not disturb.
+- **App launcher**: search installed apps.
+- **Notifications**: vicshell is the session's notification server.
+- **Authentication prompts**: vicshell is the polkit agent (pkexec, admin
+  actions in apps, mounting drives) and GPG's pinentry. Both share one
+  prompt.
+- **Settings window**: appearance (palette, font, text size, backgrounds,
+  border width, corner radius), bar position, date and time, notifications,
+  widgets, and default apps. Default apps are the terminal, browser, file
+  manager and text editor, set through the freedesktop standards, so other
+  programs use them too.
+- **Theming**: palettes in `palettes.json`, editable in a palette editor.
+  KDE/Qt apps follow the active palette. Hyprland's window rounding follows
+  the corner radius setting.
+
+## Requirements
+
+- Hyprland and Quickshell
+- A Nerd Font (JetBrainsMono Nerd Font by default)
+- `python3`, plus `gdbus` (glib2), which is used for notifications
+- Default apps: `xdg-utils`, `xdg-terminal-exec`, `gtk-launch` (gtk3)
+- Clipboard: `wl-clipboard`, `cliphist`
+- Screen capture: `grim`, `gpu-screen-recorder`
+- Network: NetworkManager (`nmcli`)
+- System: `nvidia-smi` for NVIDIA GPU stats
+- Alarms: `ffplay` (ffmpeg)
+- Passwords: `pass`, `gnupg`
+- Authentication: polkit
+
+A widget whose tools are missing just shows nothing useful. Turn it off in
+Settings › Widgets.
+
+## Install
+
+Clone it where Quickshell looks for configs and start it:
+
+```sh
+git clone https://github.com/FranciscoAVD/vicshell ~/.config/quickshell/vicshell
+qs -c vicshell
+```
+
+In Hyprland, start it at login (`qs -c vicshell`), and don't run another
+notification daemon or polkit agent alongside it.
+
+For GPG passphrase prompts, point gpg-agent at the pinentry and reload it:
+
+```sh
+echo "pinentry-program $HOME/.config/quickshell/vicshell/scripts/pinentry" >> ~/.gnupg/gpg-agent.conf
+gpg-connect-agent reloadagent /bye
+```
+
+Without a Wayland session or a running vicshell, it runs the system pinentry
+instead.
+
+## Keybinds
+
+vicshell binds no keys itself. Its popups and actions are IPC calls that
+Hyprland binds to keys:
+
+```sh
+qs ipc -c vicshell call <target> <function>
+```
+
+| Target | Functions |
+|---|---|
+| `launcher` | `toggle`, `open` |
+| `settings`, `palettes` | `toggle` |
+| `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
+| `pass` | `toggle`, `lock` |
+| `notifications` | `toggle`, `toggleDnd`, `clear` |
+| `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
+| `alarms` | `timer <minutes>`, `ringNow` |
+| `theme` | `cyclePalette`, `prevPalette`, `getPalette`, `cycleFont`, `prevFont`, `getFont` |
+
+`qs ipc -c vicshell show` lists them all.
+
+## Settings
+
+Settings are saved to `$XDG_STATE_HOME/vicshell/settings.json`
+(`~/.local/state` by default), and the repo holds only defaults. Alarms are
+kept next to them.
+
+Palettes are in `palettes.json`. A palette can name a wallpaper, which is
+looked up in the folder set by `wallpaperDir` in `config/Theme.qml`.
+
+## Layout
+
+```
+shell.qml         entry point: the bar, windows and services
+config/           singletons: settings, theme, sizes, and services
+                  (clipboard, pass, network, system, alarms, …)
+components/       shared controls (buttons, fields, selects, …)
+modules/          windows: bar and its popups, launcher, notifications,
+                  capture, settings, auth prompts, integrations
+scripts/          helpers: pinentry, Claude usage, KDE colours, …
+palettes.json     colour palettes
+```
