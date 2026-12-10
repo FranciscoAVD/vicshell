@@ -9,7 +9,8 @@ import qs.config
 // search. Picking one copies its password (or username) to the clipboard
 // and closes; GPG asks for the passphrase if it isn't cached. The copy is
 // cleared after a while (Settings › Widgets › Passwords). Lock makes
-// gpg-agent forget the passphrase.
+// gpg-agent forget the passphrase (the lock button, shown while it's
+// remembered).
 //
 // Each entry's ⋯ (or Right) opens its actions: copy, edit (in a terminal),
 // rename or move, delete. + (Ctrl+N) adds one. Those replace the list
@@ -127,15 +128,12 @@ BarPopup {
                     : root.mode === "new" ? "New password"
                     : root.styledName(root.target)
             }
-            LinkButton {
-                visible: root.mode === "list" && Pass.onClipboard !== null
-                text: "Clear clipboard"
-                onClicked: Pass.clearNow()
-            }
             // Forget the passphrase: the next copy asks for it again.
-            LinkButton {
+            BoxIconButton {
                 visible: root.mode === "list" && Pass.unlocked
-                text: "Lock"
+                icon: Icons.lock
+                size: "sm"
+                padding: Look.spacing.xs
                 onClicked: Pass.lock()
             }
             BoxIconButton {
