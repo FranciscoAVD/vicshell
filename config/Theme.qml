@@ -141,10 +141,19 @@ Singleton {
         return p.genre && p.name.startsWith(p.genre + " ") ? p.name.slice(p.genre.length + 1) : p.name
     }
 
-    // step: +1 for next, -1 for previous; wraps around both ways.
+    // Next palette in the active one's genre. step: +1 for next, -1 for
+    // previous; wraps around both ways.
     function cyclePalette(step = 1) {
-        const i = palettes.indexOf(activePalette)
-        Settings.appearance.palette = palettes[wrap(i + step, palettes.length)].name
+        const list = palettesIn(activePalette.genre ?? "")
+        const i = list.indexOf(activePalette)
+        Settings.appearance.palette = list[wrap(i + step, list.length)].name
+    }
+
+    // First palette of the next genre (in Theme.genres order). step: +1
+    // for next, -1 for previous; wraps around both ways.
+    function cycleGenre(step = 1) {
+        const i = genres.indexOf(activePalette.genre ?? "")
+        Settings.appearance.palette = palettesIn(genres[wrap(i + step, genres.length)])[0].name
     }
 
     function wrap(i, n) {

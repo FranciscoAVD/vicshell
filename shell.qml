@@ -54,6 +54,14 @@ ShellRoot {
             Theme.cyclePalette(-1)
             return Theme.activePalette.name
         }
+        function cycleGenre(): string {
+            Theme.cycleGenre()
+            return Theme.activePalette.genre ?? ""
+        }
+        function prevGenre(): string {
+            Theme.cycleGenre(-1)
+            return Theme.activePalette.genre ?? ""
+        }
         function getPalette(): string {
             return Theme.activePalette.name
         }

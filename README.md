@@ -99,7 +99,7 @@ qs ipc -c vicshell call <target> <function>
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
 | `alarms` | `timer <minutes>`, `ringNow` |
-| `theme` | `cyclePalette`, `prevPalette`, `getPalette`, `cycleFont`, `prevFont`, `getFont` |
+| `theme` | `cyclePalette`, `prevPalette` (within the genre), `cycleGenre`, `prevGenre`, `getPalette`, `cycleFont`, `prevFont`, `getFont` |
 
 `qs ipc -c vicshell show` lists them all.
 
