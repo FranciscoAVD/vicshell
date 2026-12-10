@@ -26,6 +26,7 @@ Singleton {
     property alias notifications: adapter.notifications
     property alias alarms: adapter.alarms
     property alias clipboard: adapter.clipboard
+    property alias pass: adapter.pass
     property alias capture: adapter.capture
     property alias system: adapter.system
 
@@ -100,6 +101,7 @@ Singleton {
                     property bool network: true
                     property bool alarms: true
                     property bool clipboard: true
+                    property bool pass: true
                     property bool capture: true
                     property bool notifications: true
                 }
@@ -113,6 +115,12 @@ Singleton {
                 property bool record: true
                 // Entries cliphist keeps; older ones are dropped.
                 property int maxItems: 500
+            }
+            property JsonObject pass: JsonObject {
+                // Seconds before a copied password or username is cleared
+                // from the clipboard (unless something else was copied
+                // since); 0 keeps it.
+                property int clearSeconds: 45
             }
             property JsonObject alarms: JsonObject {
                 property int snoozeMinutes: 5

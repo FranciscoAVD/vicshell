@@ -117,6 +117,27 @@ FlexColumn {
     Separator {}
 
     SettingsGroup {
+        icon: Icons.key
+        title: "Passwords"
+        switchable: true
+        checked: Settings.bar.widgets.pass
+        onToggled: checked => Settings.bar.widgets.pass = checked
+        SettingRow {
+            label: "Clear clipboard"
+            description: "After copying a password or username"
+
+            OptionSelect {
+                options: [{ value: 15, label: "After 15 seconds" }, { value: 45, label: "After 45 seconds" },
+                          { value: 90, label: "After 90 seconds" }, { value: 0, label: "Never" }]
+                value: Settings.pass.clearSeconds
+                onPicked: value => Settings.pass.clearSeconds = value
+            }
+        }
+    }
+
+    Separator {}
+
+    SettingsGroup {
         icon: Icons.clock
         title: "Alarms"
         switchable: true

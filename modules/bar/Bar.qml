@@ -126,6 +126,11 @@ PanelWindow {
                     visible: Settings.bar.widgets.clipboard
                     onClicked: bar.togglePopup(clipboard)
                 }
+                PassButton {
+                    // Only once there's a store to show.
+                    visible: Settings.bar.widgets.pass && Pass.available
+                    onClicked: bar.togglePopup(pass)
+                }
                 AlarmsButton {
                     visible: Settings.bar.widgets.alarms
                     onClicked: bar.togglePopup(alarms)
@@ -174,7 +179,7 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, claude, system, network, capture, clipboard, alarms, notificationCenter, powerMenu])
+        for (const p of [calendar, claude, system, network, capture, clipboard, pass, alarms, notificationCenter, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -218,6 +223,13 @@ PanelWindow {
 
     ClipboardPopup {
         id: clipboard
+        anchorItem: barBox
+        edge: bar.position
+        alignEnd: true
+    }
+
+    PassPopup {
+        id: pass
         anchorItem: barBox
         edge: bar.position
         alignEnd: true

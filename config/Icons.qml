@@ -32,6 +32,7 @@ QtObject {
     readonly property string wifi3: "󰤥"
     readonly property string wifi4: "󰤨"
     readonly property string lock: "󰌾"
+    readonly property string lockOpen: "󰌿"
     readonly property string arrowDown: "󰁅"
     readonly property string arrowUp: "󰁝"
     readonly property string bell: "󰂚"
@@ -60,4 +61,6 @@ QtObject {
     readonly property string monitor: "󰍹"
     readonly property string video: "󰯜"
     readonly property string terminal: "󰆍"
+    readonly property string key: "󰌆"
+    readonly property string account: "󰀄"
 }
