@@ -2,9 +2,13 @@ import QtQuick
 import qs.components
 import qs.config
 
-// Select bound to the active palette.
+// Select bound to the active palette, among those in its genre (see
+// GenreSelect), named without the genre ("Red" for "Berserk Red").
 Select {
-    model: Theme.palettes
-    currentIndex: Theme.palettes.indexOf(Theme.activePalette)
-    onActivated: index => Settings.appearance.palette = Theme.palettes[index].name
+    readonly property var options: Theme.palettesIn(Theme.activePalette.genre ?? "")
+
+    model: options
+    currentIndex: options.indexOf(Theme.activePalette)
+    labelOf: palette => Theme.shortName(palette)
+    onActivated: index => Settings.appearance.palette = options[index].name
 }

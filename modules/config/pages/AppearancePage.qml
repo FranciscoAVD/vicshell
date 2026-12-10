@@ -11,6 +11,11 @@ FlexColumn {
         title: "Style"
 
         SettingRow {
+            label: "Genre"
+            description: "A set of themes and their wallpapers"
+            GenreSelect {}
+        }
+        SettingRow {
             label: "Theme"
             description: "Colours and wallpaper"
             PaletteSelect {}

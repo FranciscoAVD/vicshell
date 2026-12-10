@@ -133,6 +133,14 @@ Singleton {
     readonly property var activePalette:
         palettes.find(p => p.name === (previewName || Settings.appearance.palette)) ?? palettes[0]
 
+    // Genres in palettes.json order; "" for palettes without one.
+    readonly property var genres: palettes.map(p => p.genre ?? "").filter((g, i, all) => all.indexOf(g) === i)
+    function palettesIn(genre) { return palettes.filter(p => (p.genre ?? "") === genre) }
+    // A palette's name within its genre: "Berserk Red" in Berserk is "Red".
+    function shortName(p) {
+        return p.genre && p.name.startsWith(p.genre + " ") ? p.name.slice(p.genre.length + 1) : p.name
+    }
+
     // step: +1 for next, -1 for previous; wraps around both ways.
     function cyclePalette(step = 1) {
         const i = palettes.indexOf(activePalette)
