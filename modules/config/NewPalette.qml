@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import Quickshell
 import qs.components
 import qs.components.settings
@@ -27,23 +28,32 @@ Scope {
             // The theme in use when the window opened, with every colour
             // filled in (the built-in ones where it leaves them out).
             property var start: Theme.rawPalettes.find(p => p.name === Theme.activePalette.name) ?? Theme.fallbackPalette
-            property string genre: start.genre ?? ""
+            // The genre (every palette has one): a folder picked from the
+            // wallpapers folder, or a new one typed in (whose folder is made on
+            // Save). "/new" in the dropdown (no genre has a slash) is "New
+            // genre…". Starts on the theme in use's genre, else the first
+            // folder, else a new genre.
+            property bool newGenre: false
+            property string pickedGenre: start.genre ?? ""
+            readonly property string genre: newGenre || noGenres ? genreField.text.trim() : (pickedGenre || genreFolders[0] || "")
+            readonly property bool noGenres: !pickedGenre && genreFolders.length === 0
             property string name: ""
             property var colors: Object.assign({}, Theme.fallbackPalette.colors, start.colors ?? {})
             Component.onCompleted: {
                 // Fixed from here on: previewing changes the active palette.
                 start = start
-                genreField.text = genre
                 nameField.focusInput()
             }
 
             readonly property string fullName: Theme.fullName(genre.trim(), name.trim())
             readonly property string problem:
-                Theme.genreProblem(genre.trim())
+                (genre === "" ? (newGenre || noGenres ? "Name the new genre" : "Pick a genre")
+                 : newGenre && genreFolders.includes(genre) ? "That genre exists: pick it from the list"
+                 : Theme.genreProblem(genre))
                 || (name.trim() === "" ? "Give it a name" : Theme.paletteNameProblem(fullName))
             readonly property var palette: {
                 const p = { name: fullName, colors: colors }
-                if (genre.trim()) p.genre = genre.trim()
+                if (genre) p.genre = genre
                 return p
             }
             // After its genre's last palette, or at the end.
@@ -58,6 +68,26 @@ Scope {
             onListChanged: {
                 if (problem === "") Theme.preview(list, fullName)
                 else Theme.endPreview()
+            }
+
+            // The genre folders in the wallpapers folder, plus the genre the
+            // theme in use names if it has no folder yet.
+            FolderListModel {
+                id: folders
+                folder: "file://" + Theme.wallpapersDir
+                showFiles: false
+                showDotAndDotDot: false
+            }
+            readonly property var genreFolders: {
+                const names = []
+                for (let i = 0; i < folders.count; i++) names.push(folders.get(i, "fileName"))
+                return names
+            }
+            readonly property var genreOptions: {
+                const names = genreFolders.slice()
+                if (pickedGenre && !names.includes(pickedGenre)) names.push(pickedGenre)
+                return names.map(g => ({ value: g, label: g }))
+                    .concat([{ value: "/new", label: "New genre…" }])
             }
 
             function save() {
@@ -78,17 +108,30 @@ Scope {
                 SettingRow {
                     label: "Genre"
                     description: "A folder in " + Theme.wallpapersDir.replace(Quickshell.env("HOME"), "~")
+                    OptionSelect {
+                        options: window.genreOptions
+                        value: window.newGenre || window.noGenres ? "/new" : window.genre
+                        onPicked: value => {
+                            window.newGenre = value === "/new"
+                            if (window.newGenre) genreField.focusInput()
+                            else window.pickedGenre = value
+                        }
+                    }
+                }
+                SettingRow {
+                    visible: window.newGenre || window.noGenres
+                    label: "New genre"
+                    description: "Its folder is made on Save"
                     TextField {
                         id: genreField
-                        placeholder: "None"
-                        invalid: Theme.genreProblem(text.trim()) !== ""
-                        onTextChanged: window.genre = text
+                        placeholder: "e.g. Evangelion"
+                        invalid: text.trim() !== "" && Theme.genreProblem(text.trim()) !== ""
                         onAccepted: nameField.focusInput()
                     }
                 }
                 SettingRow {
                     label: "Name"
-                    description: window.genre.trim() ? `Saved as "${window.fullName}"` : ""
+                    description: window.name.trim() ? `Saved as "${window.fullName}"` : ""
                     TextField {
                         id: nameField
                         placeholder: "e.g. Red"

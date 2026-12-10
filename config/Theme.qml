@@ -83,6 +83,7 @@ Singleton {
     // palette leaves out: Catppuccin Mocha in shadcn's variables.
     readonly property var fallbackPalette: ({
         name: "Default Theme",
+        genre: "Default",
         colors: {
             "background": "#1e1e2e", "foreground": "#cdd6f4",
             "card": "#181825", "card-foreground": "#cdd6f4",

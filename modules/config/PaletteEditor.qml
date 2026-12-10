@@ -88,7 +88,7 @@ Scope {
                 change(p => { p.colors = p.colors || {}; p.colors[key] = hex; return p })
             }
 
-            // genre: a folder in Theme.wallpapersDir; empty for none. A new
+            // genre: a folder in Theme.wallpapersDir. A new
             // genre drops the wallpaper, which was a file in the old one.
             function setGenre(genre) {
                 change(p => {
@@ -201,8 +201,8 @@ Scope {
                     label: "Genre"
                     description: "A folder in " + Theme.wallpapersDir.replace(Quickshell.env("HOME"), "~")
                     OptionSelect {
-                        options: [{ value: "", label: "None" }]
-                            .concat(window.genreNames.map(g => ({ value: g, label: g })))
+                        // Every palette is in a genre.
+                        options: window.genreNames.map(g => ({ value: g, label: g }))
                         value: window.palette.genre ?? ""
                         onPicked: value => window.setGenre(value)
                     }
