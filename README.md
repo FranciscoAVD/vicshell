@@ -93,7 +93,8 @@ qs ipc -c vicshell call <target> <function>
 | Target | Functions |
 |---|---|
 | `launcher` | `toggle`, `open` |
-| `settings`, `palettes` | `toggle` |
+| `settings` | `toggle` |
+| `palettes` | `toggle` (editor), `create` (new palette) |
 | `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
@@ -113,6 +114,8 @@ Palettes are in `palettes.json`. Wallpapers are grouped by genre, one
 folder per genre in `~/Pictures/Wallpapers` (for example
 `~/Pictures/Wallpapers/Berserk`). A palette names its `genre` and its
 `wallpaper`, a file in that folder, and the palette editor offers both.
+New palettes (the + by Appearance › Theme) start from the theme in use;
+saving one in a new genre creates its folder.
 
 ## Layout
 

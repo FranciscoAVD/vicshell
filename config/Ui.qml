@@ -7,4 +7,6 @@ import Quickshell
 Singleton {
     // The palette editor window (modules/config/PaletteEditor.qml).
     property bool paletteEditorOpen: false
+    // The new palette window (modules/config/NewPalette.qml).
+    property bool newPaletteOpen: false
 }

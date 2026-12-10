@@ -19,9 +19,16 @@ FlexColumn {
             label: "Theme"
             description: "Colours and wallpaper"
             PaletteSelect {}
-            Button {
-                text: "Edit"
+            // Edit this theme, or make a new one, in the palette editor.
+            BoxIconButton {
+                icon: Icons.pencil
+                padding: Look.spacing.sm
                 onClicked: Ui.paletteEditorOpen = true
+            }
+            BoxIconButton {
+                icon: Icons.plus
+                padding: Look.spacing.sm
+                onClicked: Ui.newPaletteOpen = true
             }
         }
         SettingRow {

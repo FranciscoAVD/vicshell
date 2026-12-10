@@ -120,7 +120,13 @@ Singleton {
         palettes = rawPalettes.map(resolve)
     }
 
+    // The only place palettes reach the disk: creates the folder for each
+    // genre in `list` that hasn't one yet in wallpapersDir, then writes
+    // palettes.json.
     function savePalettes(list) {
+        const genres = list.map(p => p.genre).filter((g, i, all) => g && all.indexOf(g) === i)
+        if (genres.length > 0)
+            Quickshell.execDetached(["mkdir", "-p", "--", ...genres.map(g => wallpapersDir + "/" + g)])
         // Apply now rather than on the reload, so a renamed palette in use
         // is never briefly missing.
         rawPalettes = list
@@ -136,6 +142,37 @@ Singleton {
     // Genres in palettes.json order; "" for palettes without one.
     readonly property var genres: palettes.map(p => p.genre ?? "").filter((g, i, all) => all.indexOf(g) === i)
     function palettesIn(genre) { return palettes.filter(p => (p.genre ?? "") === genre) }
+    // "#rrggbb" or "#rrggbbaa"
+    function isHex(text) { return /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(text.trim()) }
+
+    // WCAG contrast ratio of two colours, e.g. 4.8.
+    function contrast(a, b) {
+        const lum = hex => {
+            const c = Qt.darker(hex, 1)
+            const f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
+        }
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+        return (x + 0.05) / (y + 0.05)
+    }
+
+    // A palette's full name from its genre and short name: "Berserk" and
+    // "Red" make "Berserk Red", so it shows as "Red" within the genre.
+    function fullName(genre, name) { return genre ? `${genre} ${name}` : name }
+
+    // Why a genre or a palette's full name can't be used, or "" if it can.
+    // A genre becomes a folder in wallpapersDir; "" is no genre.
+    function genreProblem(genre) {
+        if (genre.includes("/")) return "No slashes in a genre"
+        if (genre.startsWith(".")) return "A genre can't start with a dot"
+        return ""
+    }
+    function paletteNameProblem(name, palettes = rawPalettes) {
+        if (name.trim() === "") return "Give it a name"
+        if (palettes.some(p => p.name === name)) return "There's already a palette by that name"
+        return ""
+    }
+
     // A palette's name within its genre: "Berserk Red" in Berserk is "Red".
     function shortName(p) {
         return p.genre && p.name.startsWith(p.genre + " ") ? p.name.slice(p.genre.length + 1) : p.name

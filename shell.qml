@@ -21,6 +21,7 @@ ShellRoot {
         id: configWindow
     }
     PaletteEditor {}
+    NewPalette {}
     Toasts {}
     KdeColors {}
     HyprRounding {}
