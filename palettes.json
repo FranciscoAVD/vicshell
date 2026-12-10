@@ -38,6 +38,7 @@
     },
     {
       "name": "Berserk Neon",
+      "genre": "Berserk",
       "wallpaper": "berserk-neon.jpg",
       "colors": {
         "background": "#120326",
@@ -75,6 +76,7 @@
     },
     {
       "name": "Berserk Blue",
+      "genre": "Berserk",
       "wallpaper": "berserk-blue.jpg",
       "colors": {
         "background": "#0d0d0d",
@@ -112,6 +114,7 @@
     },
     {
       "name": "Berserk Green",
+      "genre": "Berserk",
       "wallpaper": "berserk-green.png",
       "colors": {
         "background": "#0d0d0d",
@@ -149,6 +152,7 @@
     },
     {
       "name": "Berserk Pink",
+      "genre": "Berserk",
       "wallpaper": "berserk-pink.jpg",
       "colors": {
         "background": "#0d0d0d",
@@ -186,6 +190,7 @@
     },
     {
       "name": "Berserk Red",
+      "genre": "Berserk",
       "wallpaper": "berserk-red.jpg",
       "colors": {
         "background": "#f8e2dd",

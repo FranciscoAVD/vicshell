@@ -21,9 +21,7 @@ Variants {
         color: Theme.activePalette.background
         Behavior on color { ColorAnimation { duration: 400 } }
 
-        readonly property string source: Theme.activePalette.wallpaper
-            ? Theme.wallpaperDir + Theme.activePalette.wallpaper
-            : ""
+        readonly property string source: Theme.wallpaperUrl(Theme.activePalette)
 
         // Two images: the new one loads in the background and fades in
         // over the old one, then they swap roles.

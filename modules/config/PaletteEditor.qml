@@ -127,7 +127,17 @@ Scope {
                 change(p => { p.colors = p.colors || {}; p.colors[key] = hex; return p })
             }
 
-            // file: a name in wallpaperDir; empty for none.
+            // genre: a folder in Theme.wallpapersDir; empty for none. A new
+            // genre drops the wallpaper, which was a file in the old one.
+            function setGenre(genre) {
+                change(p => {
+                    if (genre === (p.genre ?? "")) return p
+                    if (genre) p.genre = genre; else delete p.genre
+                    delete p.wallpaper
+                    return p
+                })
+            }
+            // file: a name in the palette's genre folder; empty for none.
             function setWallpaper(file) {
                 change(p => { if (file) p.wallpaper = file; else delete p.wallpaper; return p })
             }
@@ -177,10 +187,23 @@ Scope {
                 return palette.colors?.[key] ?? Theme.fallbackPalette.colors[key]
             }
 
-            // Wallpaper files to choose from.
+            // Genres (folders in the wallpapers folder), then the wallpaper
+            // files in the palette's genre.
+            FolderListModel {
+                id: genres
+                folder: "file://" + Theme.wallpapersDir
+                showFiles: false
+                showDotAndDotDot: false
+            }
+            readonly property var genreNames: {
+                const names = []
+                for (let i = 0; i < genres.count; i++) names.push(genres.get(i, "fileName"))
+                return names
+            }
+            readonly property string genreDir: Theme.wallpapersDir + (palette.genre ? "/" + palette.genre : "")
             FolderListModel {
                 id: wallpapers
-                folder: Theme.wallpaperDir
+                folder: "file://" + window.genreDir
                 nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
                 showDirs: false
             }
@@ -244,8 +267,18 @@ Scope {
                                     }
                                 }
                                 SettingRow {
+                                    label: "Genre"
+                                    description: "A folder in " + Theme.wallpapersDir.replace(Quickshell.env("HOME"), "~")
+                                    OptionSelect {
+                                        options: [{ value: "", label: "None" }]
+                                            .concat(window.genreNames.map(g => ({ value: g, label: g })))
+                                        value: window.palette.genre ?? ""
+                                        onPicked: value => window.setGenre(value)
+                                    }
+                                }
+                                SettingRow {
                                     label: "Wallpaper"
-                                    description: "From " + Theme.wallpaperDir.replace("file://", "")
+                                    description: "From " + window.genreDir.replace(Quickshell.env("HOME"), "~")
                                     OptionSelect {
                                         options: [{ value: "", label: "None" }]
                                             .concat(window.wallpaperFiles.map(f => ({ value: f, label: f })))

@@ -7,14 +7,20 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // Wallpapers: each palette may set `wallpaper`, a file in this folder.
-    // Palettes without one get a plain `background` colour.
-    readonly property string wallpaperDir: "file:///home/victoriano/Berserk/"
+    // Wallpapers live in ~/Pictures/Wallpapers, one folder per genre
+    // (e.g. Berserk). A palette names its `genre` and its `wallpaper`, a
+    // file in that genre's folder. Palettes without a wallpaper get a plain
+    // `background` colour.
+    readonly property string wallpapersDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+    function wallpaperUrl(p) {
+        if (!p?.wallpaper) return ""
+        return "file://" + wallpapersDir + "/" + (p.genre ? p.genre + "/" : "") + p.wallpaper
+    }
 
     // Colors
     //
     // Palettes live in palettes.json next to shell.qml, one entry per
-    // palette: { name, wallpaper?, colors: { ... } }. `colors` uses shadcn's
+    // palette: { name, genre?, wallpaper?, colors: { ... } }. `colors` uses shadcn's
     // theme variables with the same names, as hex values:
     //   background, foreground, card(-foreground), popover(-foreground),
     //   primary(-foreground), secondary(-foreground), muted(-foreground),
@@ -57,7 +63,7 @@ Singleton {
         }
     }
 
-    // One flat object per palette: name, wallpaper and every colour under
+    // One flat object per palette: name, genre, wallpaper and every colour under
     // its camelCased name. Variables a palette leaves out take the fallback
     // palette's value, with a warning naming them.
     function resolve(p) {
@@ -66,7 +72,7 @@ Singleton {
         if (missing.length > 0)
             console.warn(`Theme: "${p.name}" doesn't set ${missing.join(", ")}; using the built-in values`)
 
-        const out = { name: p.name, wallpaper: p.wallpaper }
+        const out = { name: p.name, genre: p.genre, wallpaper: p.wallpaper }
         const merged = Object.assign({}, fallbackPalette.colors, colors)
         for (const key in merged)
             out[key.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = merged[key]

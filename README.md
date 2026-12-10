@@ -109,8 +109,10 @@ Settings are saved to `$XDG_STATE_HOME/vicshell/settings.json`
 (`~/.local/state` by default), and the repo holds only defaults. Alarms are
 kept next to them.
 
-Palettes are in `palettes.json`. A palette can name a wallpaper, which is
-looked up in the folder set by `wallpaperDir` in `config/Theme.qml`.
+Palettes are in `palettes.json`. Wallpapers are grouped by genre, one
+folder per genre in `~/Pictures/Wallpapers` (for example
+`~/Pictures/Wallpapers/Berserk`). A palette names its `genre` and its
+`wallpaper`, a file in that folder, and the palette editor offers both.
 
 ## Layout
 
