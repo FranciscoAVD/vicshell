@@ -56,7 +56,7 @@ FlexColumn {
 
         SettingRow {
             label: "Layout"
-            description: "A list with descriptions, or a grid of icons"
+            description: "Choose between a list or grid"
 
             OptionSelect {
                 options: [{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]
