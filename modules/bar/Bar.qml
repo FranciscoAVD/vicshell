@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -93,56 +94,71 @@ PanelWindow {
             Clock { vertical: bar.vertical }
         }
 
-        // End of the bar: right (horizontal) or bottom (vertical). Two groups,
-        // the widgets and settings, then power, with a divider between.
+        // End of the bar: right (horizontal) or bottom (vertical). Three
+        // groups, the widgets, settings, then power, with dividers between.
         FlexStack {
             vertical: bar.vertical
             x: bar.vertical ? (parent.width - width) / 2 : parent.width - width
             y: bar.vertical ? parent.height - height : (parent.height - height) / 2
             gap: Look.gap.section
 
-            // Widgets and settings
+            // Widgets: those on the bar, then the drawer button
             FlexStack {
                 vertical: bar.vertical
                 gap: Look.gap.group
 
                 ClaudeButton {
-                    visible: Settings.bar.widgets.ai
+                    visible: bar.onBar("ai")
                     onClicked: bar.togglePopup(claude)
                 }
                 SystemButton {
-                    visible: Settings.bar.widgets.system
+                    visible: bar.onBar("system")
                     onClicked: bar.togglePopup(system)
                 }
                 NetworkButton {
-                    visible: Settings.bar.widgets.network
+                    visible: bar.onBar("network")
                     onClicked: bar.togglePopup(network)
                 }
                 CaptureButton {
-                    visible: Settings.bar.widgets.capture
+                    visible: bar.onBar("capture")
                     onClicked: bar.togglePopup(capture)
                 }
                 ClipboardButton {
-                    visible: Settings.bar.widgets.clipboard
+                    visible: bar.onBar("clipboard")
                     onClicked: bar.togglePopup(clipboard)
                 }
                 PassButton {
-                    // Only once there's a store to show.
-                    visible: Settings.bar.widgets.pass && Pass.available
+                    visible: bar.onBar("pass")
                     onClicked: bar.togglePopup(pass)
                 }
                 AlarmsButton {
-                    visible: Settings.bar.widgets.alarms
+                    visible: bar.onBar("alarms")
                     onClicked: bar.togglePopup(alarms)
                 }
                 NotificationButton {
-                    visible: Settings.bar.widgets.notifications
+                    visible: bar.onBar("notifications")
                     onClicked: bar.togglePopup(notificationCenter)
                 }
+                // The rest of the widgets, in a popup.
                 IconButton {
-                    icon: Icons.gear
-                    onClicked: bar.openSettings()
+                    visible: bar.drawerCount > 0
+                    icon: Icons.drawer
+                    onClicked: bar.togglePopup(drawer)
                 }
+            }
+
+            Separator {
+                vertical: !bar.vertical
+                Layout.fillWidth: false
+                Layout.fillHeight: false
+                Layout.preferredWidth: bar.vertical ? bar.thickness / 2 : Look.borderWidth
+                Layout.preferredHeight: bar.vertical ? Look.borderWidth : bar.thickness / 2
+            }
+
+            // Settings
+            IconButton {
+                icon: Icons.gear
+                onClicked: bar.openSettings()
             }
 
             // A short divider between the two groups, across the bar
@@ -177,9 +193,22 @@ PanelWindow {
         y: bar.position === "top" ? parent.height - height : 0
     }
 
+    // Where each widget shows: on the bar, in the drawer, or (turned off
+    // in Settings > Widgets) nowhere. A drawer widget that needs attention
+    // (recording, an alarm ringing) comes out onto the bar until it's over.
+    function shown(key) { return Settings.bar.widgets[key] && (key !== "pass" || Pass.available) }
+    function needsAttention(key) {
+        return key === "capture" ? Capture.recording : key === "alarms" ? Alarms.isRinging : false
+    }
+    function onBar(key) { return shown(key) && (!Settings.bar.drawer[key] || needsAttention(key)) }
+    function inDrawer(key) { return shown(key) && !onBar(key) }
+    readonly property int drawerCount:
+        ["ai", "system", "network", "capture", "clipboard", "pass", "alarms", "notifications"]
+            .filter(k => inDrawer(k)).length
+
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, claude, system, network, capture, clipboard, pass, alarms, notificationCenter, powerMenu])
+        for (const p of [calendar, drawer, claude, system, network, capture, clipboard, pass, alarms, notificationCenter, powerMenu])
             if (p !== popup) p.visible = false
         popup.toggle()
     }
@@ -247,6 +276,82 @@ PanelWindow {
         anchorItem: barBox
         edge: bar.position
         alignEnd: true
+    }
+
+    // The drawer: the widgets set to open from it (Settings > Widgets),
+    // one row each, opening that widget's popup.
+    BarPopup {
+        id: drawer
+        anchorItem: barBox
+        edge: bar.position
+        alignEnd: true
+
+        // qs ipc -c vicshell call drawer toggle
+        IpcHandler {
+            target: "drawer"
+            function toggle(): void { bar.togglePopup(drawer) }
+        }
+
+        FlexColumn {
+            gap: Look.gap.list
+
+            PickerRow {
+                visible: bar.inDrawer("ai")
+                onClicked: bar.togglePopup(claude)
+                // The bar button itself, for its state; the row takes the click.
+                ClaudeButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "AI"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("system")
+                onClicked: bar.togglePopup(system)
+                // The bar button itself, for its state; the row takes the click.
+                SystemButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "System"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("network")
+                onClicked: bar.togglePopup(network)
+                // The bar button itself, for its state; the row takes the click.
+                NetworkButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "Network"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("capture")
+                onClicked: bar.togglePopup(capture)
+                // The bar button itself, for its state; the row takes the click.
+                CaptureButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "Screen capture"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("clipboard")
+                onClicked: bar.togglePopup(clipboard)
+                // The bar button itself, for its state; the row takes the click.
+                ClipboardButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "Clipboard"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("pass")
+                onClicked: bar.togglePopup(pass)
+                // The bar button itself, for its state; the row takes the click.
+                PassButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "Passwords"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("alarms")
+                onClicked: bar.togglePopup(alarms)
+                // The bar button itself, for its state; the row takes the click.
+                AlarmsButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "Alarms"; color: Theme.activePalette.popoverForeground }
+            }
+            PickerRow {
+                visible: bar.inDrawer("notifications")
+                onClicked: bar.togglePopup(notificationCenter)
+                // The bar button itself, for its state; the row takes the click.
+                NotificationButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
+                StyledText { Layout.fillWidth: true; text: "Notifications"; color: Theme.activePalette.popoverForeground }
+            }
+        }
     }
 
     PowerMenu {

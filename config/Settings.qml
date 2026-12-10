@@ -105,6 +105,18 @@ Singleton {
                     property bool capture: true
                     property bool notifications: true
                 }
+                // Which of those open from the bar's drawer button rather
+                // than sitting on the bar: tools in, status out.
+                property JsonObject drawer: JsonObject {
+                    property bool ai: true
+                    property bool system: false
+                    property bool network: false
+                    property bool alarms: true
+                    property bool clipboard: true
+                    property bool pass: true
+                    property bool capture: true
+                    property bool notifications: false
+                }
             }
             property JsonObject capture: JsonObject {
                 // Record desktop audio with screen recordings.

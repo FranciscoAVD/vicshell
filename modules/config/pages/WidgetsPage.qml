@@ -4,7 +4,8 @@ import qs.components.settings
 import qs.config
 
 // One group per bar widget, in the bar's order. The switch in each
-// heading shows or hides the widget in the bar; its settings follow.
+// heading turns the widget on or off; "In the drawer" puts it behind the
+// bar's drawer button instead of on the bar; its settings follow.
 FlexColumn {
     gap: Look.gap.section
 
@@ -14,6 +15,15 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.ai
         onToggled: checked => Settings.bar.widgets.ai = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Open it from the bar's drawer button"
+
+            Toggle {
+                checked: Settings.bar.drawer.ai
+                onToggled: checked => Settings.bar.drawer.ai = checked
+            }
+        }
     }
 
     Separator {}
@@ -24,6 +34,15 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.system
         onToggled: checked => Settings.bar.widgets.system = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Open it from the bar's drawer button"
+
+            Toggle {
+                checked: Settings.bar.drawer.system
+                onToggled: checked => Settings.bar.drawer.system = checked
+            }
+        }
         SettingRow {
             label: "Temperature unit"
             description: "For the CPU and GPU temperatures"
@@ -64,6 +83,15 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.network
         onToggled: checked => Settings.bar.widgets.network = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Open it from the bar's drawer button"
+
+            Toggle {
+                checked: Settings.bar.drawer.network
+                onToggled: checked => Settings.bar.drawer.network = checked
+            }
+        }
     }
 
     Separator {}
@@ -74,6 +102,15 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.capture
         onToggled: checked => Settings.bar.widgets.capture = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Comes out onto the bar while recording"
+
+            Toggle {
+                checked: Settings.bar.drawer.capture
+                onToggled: checked => Settings.bar.drawer.capture = checked
+            }
+        }
         SettingRow {
             label: "Record desktop audio"
             description: "Include what's playing in screen recordings"
@@ -93,6 +130,15 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.clipboard
         onToggled: checked => Settings.bar.widgets.clipboard = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Open it from the bar's drawer button"
+
+            Toggle {
+                checked: Settings.bar.drawer.clipboard
+                onToggled: checked => Settings.bar.drawer.clipboard = checked
+            }
+        }
         SettingRow {
             label: "Record history"
             description: "Keep what you copy, with cliphist"
@@ -123,6 +169,15 @@ FlexColumn {
         checked: Settings.bar.widgets.pass
         onToggled: checked => Settings.bar.widgets.pass = checked
         SettingRow {
+            label: "In the drawer"
+            description: "Open it from the bar's drawer button"
+
+            Toggle {
+                checked: Settings.bar.drawer.pass
+                onToggled: checked => Settings.bar.drawer.pass = checked
+            }
+        }
+        SettingRow {
             label: "Clear clipboard"
             description: "After copying a password or username"
 
@@ -143,6 +198,15 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.alarms
         onToggled: checked => Settings.bar.widgets.alarms = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Comes out onto the bar while one rings"
+
+            Toggle {
+                checked: Settings.bar.drawer.alarms
+                onToggled: checked => Settings.bar.drawer.alarms = checked
+            }
+        }
         SettingRow {
             label: "Snooze"
             description: "Snooze duration for alarm"
@@ -179,5 +243,14 @@ FlexColumn {
         switchable: true
         checked: Settings.bar.widgets.notifications
         onToggled: checked => Settings.bar.widgets.notifications = checked
+        SettingRow {
+            label: "In the drawer"
+            description: "Open it from the bar's drawer button"
+
+            Toggle {
+                checked: Settings.bar.drawer.notifications
+                onToggled: checked => Settings.bar.drawer.notifications = checked
+            }
+        }
     }
 }

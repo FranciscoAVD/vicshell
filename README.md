@@ -12,9 +12,12 @@ My Hyprland config, which binds its keys, lives at
 
 - **Bar** on any screen edge, floating or stuck. Starts with the Arch logo
   (opens the launcher) and the workspaces, has the date and time in the
-  middle, and ends with the widgets, settings and power menu.
-- **Widgets**, each one a bar button with a popup, and each can be turned off
-  in settings:
+  middle, and ends with the widgets, the drawer, settings and power menu.
+- **Widgets**, each a button with a popup, either on the bar or in the
+  drawer (a button that lists the rest). By default status widgets (system,
+  network, notifications) sit on the bar and tools are in the drawer; a
+  recording or a ringing alarm brings its widget out onto the bar. Each can
+  be moved or turned off in Settings › Widgets:
   - **AI**: Claude Code's current model and this week's token use, read from
     local transcripts.
   - **System**: CPU, memory, disk and GPU use and temperatures.
@@ -95,7 +98,7 @@ qs ipc -c vicshell call <target> <function>
 | `launcher` | `toggle`, `open` |
 | `settings` | `toggle` |
 | `palettes` | `toggle` (editor), `create` (new palette) |
-| `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
+| `calendar`, `drawer`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |

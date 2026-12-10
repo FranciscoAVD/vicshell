@@ -64,6 +64,7 @@ QtObject {
     readonly property string terminal: "󰆍"
     readonly property string key: "󰌆"
     readonly property string account: "󰀄"
+    readonly property string drawer: "󰕰"
     readonly property string dots: "󰇘"
     readonly property string pencil: "󰏫"
     readonly property string rename: "󰑕"
