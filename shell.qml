@@ -28,6 +28,7 @@ ShellRoot {
     Launcher {
         id: launcher
     }
+    WidgetLauncher {}
     CaptureOverlay {}
     PolkitPrompt {}
     Pinentry {}

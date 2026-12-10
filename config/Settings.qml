@@ -94,29 +94,11 @@ Singleton {
             property JsonObject bar: JsonObject {
                 property string position: "bottom"  // top | bottom | left | right
                 property bool floating: true        // false: flush with the screen edge
-                // Which widgets show in the bar (settings and power always do)
-                property JsonObject widgets: JsonObject {
-                    property bool ai: true
-                    property bool system: true
-                    property bool network: true
-                    property bool alarms: true
-                    property bool clipboard: true
-                    property bool pass: true
-                    property bool capture: true
-                    property bool notifications: true
-                }
-                // Which of those open from the bar's drawer button rather
-                // than sitting on the bar: tools in, status out.
-                property JsonObject drawer: JsonObject {
-                    property bool ai: true
-                    property bool system: false
-                    property bool network: false
-                    property bool alarms: true
-                    property bool clipboard: true
-                    property bool pass: true
-                    property bool capture: true
-                    property bool notifications: false
-                }
+                // Per widget, by key (see modules/bar/BarWidgets.qml, which
+                // has the defaults): whether it's on, and whether it lives in
+                // the drawer rather than on the bar.
+                property var widgets: ({})
+                property var drawer: ({})
             }
             property JsonObject capture: JsonObject {
                 // Record desktop audio with screen recordings.

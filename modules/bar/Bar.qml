@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -88,7 +87,7 @@ PanelWindow {
 
             ClockIcons {
                 vertical: bar.vertical
-                onCalendarClicked: bar.togglePopup(calendar)
+                onCalendarClicked: bar.togglePopup(bar.popups.calendar)
             }
             CurrentDate { vertical: bar.vertical }
             Clock { vertical: bar.vertical }
@@ -102,48 +101,33 @@ PanelWindow {
             y: bar.vertical ? parent.height - height : (parent.height - height) / 2
             gap: Look.gap.section
 
-            // Widgets: those on the bar, then the drawer button
+            // Widgets: those on the bar, then the widgets button
             FlexStack {
                 vertical: bar.vertical
                 gap: Look.gap.group
 
-                ClaudeButton {
-                    visible: bar.onBar("ai")
-                    onClicked: bar.togglePopup(claude)
+                // Each widget's button, from BarWidgets, unless it's in
+                // the drawer (or turned off).
+                Repeater {
+                    model: BarWidgets.all
+
+                    Loader {
+                        required property BarWidget modelData
+                        active: !modelData.fixed
+                        visible: BarWidgets.onBar(modelData)
+                        sourceComponent: modelData.button
+                        onLoaded: item.clicked.connect(() => bar.togglePopup(bar.popups[modelData.key]))
+                    }
                 }
-                SystemButton {
-                    visible: bar.onBar("system")
-                    onClicked: bar.togglePopup(system)
-                }
-                NetworkButton {
-                    visible: bar.onBar("network")
-                    onClicked: bar.togglePopup(network)
-                }
-                CaptureButton {
-                    visible: bar.onBar("capture")
-                    onClicked: bar.togglePopup(capture)
-                }
-                ClipboardButton {
-                    visible: bar.onBar("clipboard")
-                    onClicked: bar.togglePopup(clipboard)
-                }
-                PassButton {
-                    visible: bar.onBar("pass")
-                    onClicked: bar.togglePopup(pass)
-                }
-                AlarmsButton {
-                    visible: bar.onBar("alarms")
-                    onClicked: bar.togglePopup(alarms)
-                }
-                NotificationButton {
-                    visible: bar.onBar("notifications")
-                    onClicked: bar.togglePopup(notificationCenter)
-                }
-                // The rest of the widgets, in a popup.
+                // Opens the widget launcher, which lists every widget,
+                // including those in the drawer (not on the bar).
                 IconButton {
-                    visible: bar.drawerCount > 0
+                    visible: BarWidgets.drawerCount > 0
                     icon: Icons.drawer
-                    onClicked: bar.togglePopup(drawer)
+                    onClicked: {
+                        bar.togglePopup(null)
+                        Ui.widgetLauncherOpen = true
+                    }
                 }
             }
 
@@ -193,165 +177,37 @@ PanelWindow {
         y: bar.position === "top" ? parent.height - height : 0
     }
 
-    // Where each widget shows: on the bar, in the drawer, or (turned off
-    // in Settings > Widgets) nowhere. A drawer widget that needs attention
-    // (recording, an alarm ringing) comes out onto the bar until it's over.
-    function shown(key) { return Settings.bar.widgets[key] && (key !== "pass" || Pass.available) }
-    function needsAttention(key) {
-        return key === "capture" ? Capture.recording : key === "alarms" ? Alarms.isRinging : false
+    // Each widget's popup, by key, made from BarWidgets. They anchor to the
+    // bar (not the button) and open on the side away from its screen edge:
+    // the calendar centred along the bar, the others (and the power menu)
+    // lined up with its end.
+    property var popups: ({})
+    Component.onCompleted: {
+        const made = {}
+        for (const w of BarWidgets.all) {
+            // Parented to barBox: a popup parented to the bar window itself
+            // crashes Quickshell on load.
+            const p = w.popup.createObject(barBox, { anchorItem: barBox, alignEnd: !w.fixed })
+            p.edge = Qt.binding(() => bar.position)
+            made[w.key] = p
+        }
+        popups = made
     }
-    function onBar(key) { return shown(key) && (!Settings.bar.drawer[key] || needsAttention(key)) }
-    function inDrawer(key) { return shown(key) && !onBar(key) }
-    readonly property int drawerCount:
-        ["ai", "system", "network", "capture", "clipboard", "pass", "alarms", "notifications"]
-            .filter(k => inDrawer(k)).length
+
+    // Ui.openWidget(key): open (not toggle) that widget's popup.
+    Connections {
+        target: Ui
+        function onOpenWidget(key) {
+            const popup = bar.popups[key]
+            if (popup && !popup.visible) bar.togglePopup(popup)
+        }
+    }
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of [calendar, drawer, claude, system, network, capture, clipboard, pass, alarms, notificationCenter, powerMenu])
+        for (const p of Object.values(popups).concat([powerMenu]))
             if (p !== popup) p.visible = false
-        popup.toggle()
-    }
-
-    // Popups anchor to the bar (not the button) and open on the side away
-    // from its screen edge: the calendar centred along the bar, the power
-    // menu lined up with its end, by the power button.
-    Calendar {
-        id: calendar
-        anchorItem: barBox
-        edge: bar.position
-    }
-
-    ClaudePopup {
-        id: claude
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    SystemPopup {
-        id: system
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    NetworkPopup {
-        id: network
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    CapturePopup {
-        id: capture
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    ClipboardPopup {
-        id: clipboard
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    PassPopup {
-        id: pass
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    AlarmPopup {
-        id: alarms
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    NotificationCenter {
-        id: notificationCenter
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-    }
-
-    // The drawer: the widgets set to open from it (Settings > Widgets),
-    // one row each, opening that widget's popup.
-    BarPopup {
-        id: drawer
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
-
-        // qs ipc -c vicshell call drawer toggle
-        IpcHandler {
-            target: "drawer"
-            function toggle(): void { bar.togglePopup(drawer) }
-        }
-
-        FlexColumn {
-            gap: Look.gap.list
-
-            PickerRow {
-                visible: bar.inDrawer("ai")
-                onClicked: bar.togglePopup(claude)
-                // The bar button itself, for its state; the row takes the click.
-                ClaudeButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "AI"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("system")
-                onClicked: bar.togglePopup(system)
-                // The bar button itself, for its state; the row takes the click.
-                SystemButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "System"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("network")
-                onClicked: bar.togglePopup(network)
-                // The bar button itself, for its state; the row takes the click.
-                NetworkButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "Network"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("capture")
-                onClicked: bar.togglePopup(capture)
-                // The bar button itself, for its state; the row takes the click.
-                CaptureButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "Screen capture"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("clipboard")
-                onClicked: bar.togglePopup(clipboard)
-                // The bar button itself, for its state; the row takes the click.
-                ClipboardButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "Clipboard"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("pass")
-                onClicked: bar.togglePopup(pass)
-                // The bar button itself, for its state; the row takes the click.
-                PassButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "Passwords"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("alarms")
-                onClicked: bar.togglePopup(alarms)
-                // The bar button itself, for its state; the row takes the click.
-                AlarmsButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "Alarms"; color: Theme.activePalette.popoverForeground }
-            }
-            PickerRow {
-                visible: bar.inDrawer("notifications")
-                onClicked: bar.togglePopup(notificationCenter)
-                // The bar button itself, for its state; the row takes the click.
-                NotificationButton { enabled: false; Layout.preferredWidth: Math.round(24 * Theme.textScale) }
-                StyledText { Layout.fillWidth: true; text: "Notifications"; color: Theme.activePalette.popoverForeground }
-            }
-        }
+        popup?.toggle()
     }
 
     PowerMenu {

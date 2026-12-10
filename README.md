@@ -12,9 +12,11 @@ My Hyprland config, which binds its keys, lives at
 
 - **Bar** on any screen edge, floating or stuck. Starts with the Arch logo
   (opens the launcher) and the workspaces, has the date and time in the
-  middle, and ends with the widgets, the drawer, settings and power menu.
+  middle, and ends with the widgets, the widgets button, settings and power
+  menu.
 - **Widgets**, each a button with a popup, either on the bar or in the
-  drawer (a button that lists the rest). By default status widgets (system,
+  drawer: left off the bar, and opened from the widget launcher (the widgets
+  button, or Super+W). By default status widgets (system,
   network, notifications) sit on the bar and tools are in the drawer; a
   recording or a ringing alarm brings its widget out onto the bar. Each can
   be moved or turned off in Settings › Widgets:
@@ -32,6 +34,8 @@ My Hyprland config, which binds its keys, lives at
   - **Alarms and timers**.
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps.
+- **Widget launcher** (Super+W, or the bar's widgets button): search the
+  bar's widgets, on the bar or in the drawer, and open one.
 - **Notifications**: vicshell is the session's notification server.
 - **Authentication prompts**: vicshell is the polkit agent (pkexec, admin
   actions in apps, mounting drives) and GPG's pinentry. Both share one
@@ -97,8 +101,9 @@ qs ipc -c vicshell call <target> <function>
 |---|---|
 | `launcher` | `toggle`, `open` |
 | `settings` | `toggle` |
+| `widgets` | `toggle`, `open` (the widget launcher), `popup <widget>` (open a widget's popup) |
 | `palettes` | `toggle` (editor), `create` (new palette) |
-| `calendar`, `drawer`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
+| `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
@@ -132,3 +137,17 @@ modules/          windows: bar and its popups, launcher, notifications,
 scripts/          helpers: pinentry, Claude usage, KDE colours, …
 palettes.json     colour palettes
 ```
+
+### Adding a bar widget
+
+Every bar widget is listed once, in `modules/bar/BarWidgets.qml`. The bar,
+the widget launcher and Settings › Widgets are all built from that list. To
+add one:
+
+1. In `modules/bar/components/`, write its button (`<Name>Button.qml`, an
+   `IconButton`) and its popup (`<Name>Popup.qml`, a `BarPopup`). If it has
+   settings, also write `<Name>Settings.qml`, holding its `SettingRow`s.
+2. Add a `BarWidget` to `BarWidgets.all`, where it should appear. Give it a
+   `key`, `name`, `detail` and `icon`, its `button`, `popup` and `settings`
+   components, and whether it starts in the `drawer`. Set `available` and
+   `attention` if it needs them; they're live bindings.
