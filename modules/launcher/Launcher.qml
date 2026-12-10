@@ -9,9 +9,9 @@ import qs.components
 import qs.config
 
 // App launcher: a search box in the middle of the focused screen with the
-// matching apps below (all apps A–Z before typing). Type to filter;
-// Up/Down (or Ctrl+P / Ctrl+N) move, Enter launches, Esc or a click
-// outside closes.
+// matching apps below (all apps A–Z before typing), as a list or a grid
+// (Settings > Apps). Type to filter; arrows (or Ctrl+P / Ctrl+N) move,
+// Enter launches, Esc or a click outside closes.
 Scope {
     id: root
 
@@ -45,9 +45,6 @@ Scope {
                 if (!entry) return
                 Apps.launch(entry)
                 root.open = false
-            }
-            function move(step) {
-                list.currentIndex = Math.max(0, Math.min(results.length - 1, list.currentIndex + step))
             }
 
             // Click outside the box: close
@@ -88,17 +85,22 @@ Scope {
                             Layout.fillWidth: true
                             fieldWidth: 0
                             placeholder: "Search apps"
-                            onTextChanged: list.currentIndex = 0
-                            onAccepted: window.launch(window.results[list.currentIndex])
+                            onAccepted: window.launch(resultsView.current)
                             Component.onCompleted: focusInput()
 
-                            Keys.onUpPressed: window.move(-1)
-                            Keys.onDownPressed: window.move(1)
+                            Keys.onUpPressed: resultsView.moveRow(-1)
+                            Keys.onDownPressed: resultsView.moveRow(1)
+                            // In the grid, Left/Right move between results.
+                            onKeyPressed: event => {
+                                if (!resultsView.grid) return
+                                if (event.key === Qt.Key_Left) { resultsView.move(-1); event.accepted = true }
+                                else if (event.key === Qt.Key_Right) { resultsView.move(1); event.accepted = true }
+                            }
                             Keys.onEscapePressed: root.open = false
                             Keys.onPressed: event => {
                                 if (event.modifiers & Qt.ControlModifier) {
-                                    if (event.key === Qt.Key_N) { window.move(1); event.accepted = true }
-                                    else if (event.key === Qt.Key_P) { window.move(-1); event.accepted = true }
+                                    if (event.key === Qt.Key_N) { resultsView.move(1); event.accepted = true }
+                                    else if (event.key === Qt.Key_P) { resultsView.move(-1); event.accepted = true }
                                 }
                             }
                         }
@@ -114,60 +116,30 @@ Scope {
                         text: "No apps match"
                     }
 
-                    ListView {
-                        id: list
+                    LauncherResults {
+                        id: resultsView
                         visible: window.results.length > 0
-                        Layout.fillWidth: true
-                        // Up to 8 rows, then scroll
-                        Layout.preferredHeight: Math.min(contentHeight, 8 * (rowHeight + spacing) - spacing)
-                        readonly property real rowHeight: Look.px(32) + Look.padding.control * 2
-                        clip: true
-                        spacing: Look.gap.list
-                        boundsBehavior: Flickable.StopAtBounds
-                        highlightMoveDuration: 0
+                        layout: Settings.launcher.apps
                         model: window.results
-
-                        delegate: PickerRow {
-                            id: row
-                            required property var modelData
-                            required property int index
-                            width: ListView.view.width
-                            // Arrows drive the list from the search field.
-                            activeFocusOnTab: false
-                            active: index === list.currentIndex
-                            onContainsMouseChanged: if (containsMouse) list.currentIndex = index
-                            onClicked: window.launch(modelData)
-
-                            IconImage {
-                                id: appIcon
-                                implicitSize: Look.px(32)
-                                source: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, true) : ""
-                                visible: status === Image.Ready
-                            }
-                            // No icon: a placeholder glyph in the same space
-                            Icon {
-                                visible: !appIcon.visible
-                                Layout.preferredWidth: Look.px(32)
-                                horizontalAlignment: Text.AlignHCenter
-                                icon: Icons.widgets
-                                color: Theme.activePalette.mutedForeground
-                            }
-                            FlexColumn {
-                                Layout.fillWidth: true
-                                gap: 0
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    text: row.modelData.name
+                        detailOf: entry => entry.genericName || entry.comment || ""
+                        onChosen: entry => window.launch(entry)
+                        // The app's icon, or a placeholder glyph.
+                        icon: Component {
+                            Item {
+                                property var entry
+                                property bool large
+                                IconImage {
+                                    id: appIcon
+                                    anchors.fill: parent
+                                    source: parent.entry?.icon ? Quickshell.iconPath(parent.entry.icon, true) : ""
+                                    visible: status === Image.Ready
                                 }
-                                StyledText {
-                                    readonly property string detail: row.modelData.genericName || row.modelData.comment
-                                    visible: detail !== ""
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    size: "sm"
+                                Icon {
+                                    visible: !appIcon.visible
+                                    anchors.centerIn: parent
+                                    size: parent.large ? "2xl" : "base"
+                                    icon: Icons.widgets
                                     color: Theme.activePalette.mutedForeground
-                                    text: detail
                                 }
                             }
                         }

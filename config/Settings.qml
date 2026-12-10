@@ -29,6 +29,7 @@ Singleton {
     property alias pass: adapter.pass
     property alias capture: adapter.capture
     property alias system: adapter.system
+    property alias launcher: adapter.launcher
 
     // Days in week order, Sunday = 0 as in Date.getDay(): [1, ..., 6, 0]
     // when weeks start on Monday, [0, ..., 6] when on Sunday.
@@ -99,6 +100,11 @@ Singleton {
                 // the drawer rather than on the bar.
                 property var widgets: ({})
                 property var drawer: ({})
+            }
+            // How the launchers show their results: list | grid.
+            property JsonObject launcher: JsonObject {
+                property string apps: "list"
+                property string widgets: "list"
             }
             property JsonObject capture: JsonObject {
                 // Record desktop audio with screen recordings.

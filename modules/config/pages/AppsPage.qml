@@ -47,4 +47,22 @@ FlexColumn {
             }
         }
     }
+
+    Separator {}
+
+    SettingsGroup {
+        icon: Icons.search
+        title: "App launcher"
+
+        SettingRow {
+            label: "Layout"
+            description: "A list with descriptions, or a grid of icons"
+
+            OptionSelect {
+                options: [{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]
+                value: Settings.launcher.apps
+                onPicked: value => Settings.launcher.apps = value
+            }
+        }
+    }
 }

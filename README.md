@@ -33,9 +33,11 @@ My Hyprland config, which binds its keys, lives at
     and clear after a set time. Lock makes gpg-agent forget the passphrase.
   - **Alarms and timers**.
   - **Notifications**: a notification center with do not disturb.
-- **App launcher**: search installed apps.
+- **App launcher**: search installed apps. Results show as a list or a
+  4-column grid (Settings › Apps).
 - **Widget launcher** (Super+W, or the bar's widgets button): search the
-  bar's widgets, on the bar or in the drawer, and open one.
+  bar's widgets, on the bar or in the drawer, and open one. List or grid
+  (Settings › Widgets).
 - **Notifications**: vicshell is the session's notification server.
 - **Authentication prompts**: vicshell is the polkit agent (pkexec, admin
   actions in apps, mounting drives) and GPG's pinentry. Both share one

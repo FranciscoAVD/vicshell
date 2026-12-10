@@ -12,7 +12,8 @@ import qs.modules.bar
 // launcher, but for the bar's widgets. A
 // search box in the middle of the focused screen with the widgets in
 // BarWidgets that are turned on, whether on the bar or in the drawer.
-// Type to filter; Up/Down (or Ctrl+P / Ctrl+N) move, Enter opens the
+// As a list or a grid (Settings > Widgets). Type to filter; arrows (or
+// Ctrl+P / Ctrl+N) move, Enter opens the
 // widget's popup by the bar, Esc or a click outside closes.
 Scope {
     id: root
@@ -56,9 +57,6 @@ Scope {
                 Ui.widgetLauncherOpen = false
                 Qt.callLater(() => Ui.openWidget(widget.key))
             }
-            function move(step) {
-                list.currentIndex = Math.max(0, Math.min(results.length - 1, list.currentIndex + step))
-            }
 
             // Click outside the box: close
             MouseArea {
@@ -97,17 +95,22 @@ Scope {
                             Layout.fillWidth: true
                             fieldWidth: 0
                             placeholder: "Search widgets"
-                            onTextChanged: list.currentIndex = 0
-                            onAccepted: window.choose(window.results[list.currentIndex])
+                            onAccepted: window.choose(resultsView.current)
                             Component.onCompleted: focusInput()
 
-                            Keys.onUpPressed: window.move(-1)
-                            Keys.onDownPressed: window.move(1)
+                            Keys.onUpPressed: resultsView.moveRow(-1)
+                            Keys.onDownPressed: resultsView.moveRow(1)
+                            // In the grid, Left/Right move between results.
+                            onKeyPressed: event => {
+                                if (!resultsView.grid) return
+                                if (event.key === Qt.Key_Left) { resultsView.move(-1); event.accepted = true }
+                                else if (event.key === Qt.Key_Right) { resultsView.move(1); event.accepted = true }
+                            }
                             Keys.onEscapePressed: Ui.widgetLauncherOpen = false
                             Keys.onPressed: event => {
                                 if (event.modifiers & Qt.ControlModifier) {
-                                    if (event.key === Qt.Key_N) { window.move(1); event.accepted = true }
-                                    else if (event.key === Qt.Key_P) { window.move(-1); event.accepted = true }
+                                    if (event.key === Qt.Key_N) { resultsView.move(1); event.accepted = true }
+                                    else if (event.key === Qt.Key_P) { resultsView.move(-1); event.accepted = true }
                                 }
                             }
                         }
@@ -123,47 +126,27 @@ Scope {
                         text: "No widgets match"
                     }
 
-                    ListView {
-                        id: list
+                    LauncherResults {
+                        id: resultsView
                         visible: window.results.length > 0
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: contentHeight
-                        spacing: Look.gap.list
-                        interactive: false
-                        highlightMoveDuration: 0
+                        layout: Settings.launcher.widgets
                         model: window.results
-
-                        delegate: PickerRow {
-                            id: row
-                            required property var modelData
-                            required property int index
-                            width: ListView.view.width
-                            // Arrows drive the list from the search field.
-                            activeFocusOnTab: false
-                            active: index === list.currentIndex
-                            onContainsMouseChanged: if (containsMouse) list.currentIndex = index
-                            onClicked: window.choose(modelData)
-
-                            // The bar button, for its state; the row takes the click.
-                            Loader {
-                                Layout.preferredWidth: Look.px(32)
-                                sourceComponent: row.modelData.button
-                                onLoaded: item.enabled = false
-                            }
-                            FlexColumn {
-                                Layout.fillWidth: true
-                                gap: 0
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    text: row.modelData.name
-                                }
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    size: "sm"
-                                    color: Theme.activePalette.mutedForeground
-                                    text: row.modelData.detail
+                        detailOf: widget => widget.detail
+                        onChosen: widget => window.choose(widget)
+                        // The widget's bar button, for its live icon (not
+                        // clickable: the result takes the click).
+                        icon: Component {
+                            Item {
+                                id: holder
+                                property var entry
+                                property bool large
+                                Loader {
+                                    anchors.centerIn: parent
+                                    sourceComponent: holder.entry?.button ?? null
+                                    onLoaded: {
+                                        item.enabled = false
+                                        item.size = Qt.binding(() => holder.large ? "2xl" : "base")
+                                    }
                                 }
                             }
                         }

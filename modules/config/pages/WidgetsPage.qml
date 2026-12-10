@@ -11,6 +11,22 @@ import qs.modules.bar
 FlexColumn {
     gap: Look.gap.section
 
+    SettingsGroup {
+        icon: Icons.search
+        title: "Widget launcher"
+
+        SettingRow {
+            label: "Layout"
+            description: "A list with descriptions, or a grid of icons"
+
+            OptionSelect {
+                options: [{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]
+                value: Settings.launcher.widgets
+                onPicked: value => Settings.launcher.widgets = value
+            }
+        }
+    }
+
     Repeater {
         model: BarWidgets.all.filter(w => !w.fixed)
 
@@ -21,7 +37,7 @@ FlexColumn {
             Layout.fillWidth: true
             gap: Look.gap.section
 
-            Separator { visible: entry.index > 0 }
+            Separator {}
 
             SettingsGroup {
                 icon: entry.modelData.icon
