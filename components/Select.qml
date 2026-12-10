@@ -99,8 +99,11 @@ MouseArea {
     // press outside the list closes it. (The popup's compositor grab doesn't
     // reliably dismiss on clicks in the parent window.) The press is
     // swallowed, so clicking the field itself just closes the list.
+    // Moved into the window only while open: moving it while the window is
+    // still being set up (a Select in a popup that's opening) or torn down
+    // crashes Qt.
     MouseArea {
-        parent: root.QsWindow.contentItem
+        parent: list.visible ? root.QsWindow.contentItem : root
         anchors.fill: parent
         z: 10000
         visible: list.visible
