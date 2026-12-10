@@ -18,6 +18,11 @@ Item {
     signal accepted()
     // Enter, or focus leaving the field.
     signal editingFinished()
+    // Every key, before the field acts on it: accept the event to keep it
+    // from the field, for shortcuts the field would otherwise take (Delete,
+    // Ctrl+E). Keys the field doesn't use (Up, Down, Esc, Enter after
+    // accepted) reach this item's own Keys handlers afterwards instead.
+    signal keyPressed(var event)
 
     function focusInput() { input.forceActiveFocus() }
     function clear() { input.clear() }
@@ -48,6 +53,8 @@ Item {
         activeFocusOnTab: true
         onAccepted: root.accepted()
         onEditingFinished: root.editingFinished()
+        Keys.priority: Keys.BeforeItem
+        Keys.onPressed: event => root.keyPressed(event)
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter

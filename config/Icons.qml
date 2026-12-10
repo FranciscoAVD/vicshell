@@ -35,6 +35,7 @@ QtObject {
     readonly property string lockOpen: "󰌿"
     readonly property string arrowDown: "󰁅"
     readonly property string arrowUp: "󰁝"
+    readonly property string arrowLeft: "󰁍"
     readonly property string bell: "󰂚"
     readonly property string bellOff: "󰂛"
     readonly property string timer: "󰔛"
@@ -63,4 +64,7 @@ QtObject {
     readonly property string terminal: "󰆍"
     readonly property string key: "󰌆"
     readonly property string account: "󰀄"
+    readonly property string dots: "󰇘"
+    readonly property string pencil: "󰏫"
+    readonly property string rename: "󰑕"
 }

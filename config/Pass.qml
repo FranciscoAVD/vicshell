@@ -164,6 +164,128 @@ Singleton {
         }
     }
 
+    // Changing the store ------------------------------------------------
+    //
+    // pass commits each change to the store's git repo (not pushed).
+
+    // Folders in the store ("home", "home/router").
+    readonly property var folders: {
+        const set = new Set()
+        for (const name of entries) {
+            const parts = name.split("/")
+            for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("/"))
+        }
+        return Array.from(set)
+    }
+
+    // Why `name` can't be a new entry's name, or "" if it can.
+    function nameProblem(name) {
+        if (name === "") return "Give it a name"
+        if (/[\n\r\t]/.test(name)) return "No tabs or line breaks"
+        if (name.startsWith("/") || name.endsWith("/") || name.includes("//")) return "No slash at the start or end, or two in a row"
+        if (name.split("/").some(part => part.startsWith("."))) return "No part can start with a dot"
+        if (entries.includes(name)) return "There's already an entry by that name"
+        if (folders.includes(name)) return "There's already a folder by that name"
+        if (entries.some(e => name.startsWith(e + "/"))) return "An entry can't also be a folder"
+        return ""
+    }
+
+    // New entry: the password (typed, or generated: `length` characters,
+    // letters and digits, plus punctuation with `symbols`), then a
+    // "user:" line if `user` isn't empty. With `copyAfter` its password
+    // is copied once saved.
+    function add(name, user, typed, length, symbols, copyAfter) {
+        if (nameProblem(name) !== "") return
+        // The typed password goes to the script on stdin, never on its
+        // command line; for a generated one stdin is just empty.
+        run("add", name, addScript, [name, user, typed === null ? String(length) : "",
+                                     symbols ? "1" : ""], (typed ?? "") + "\n",
+            copyAfter ? () => root.copy(name, "password") : null)
+    }
+    readonly property string addScript: '
+        set -o pipefail
+        name=$1 user=$2 length=$3 symbols=$4
+        IFS= read -r value
+        if [ -n "$length" ]; then
+            chars="[:alnum:]"; [ -n "$symbols" ] && chars="[:punct:][:alnum:]"
+            value=$(LC_ALL=C tr -dc "$chars" < /dev/urandom | head -c "$length")
+        fi
+        [ -n "$value" ] || { echo "No password" >&2; exit 3; }
+        { printf "%s\\n" "$value"; if [ -n "$user" ]; then printf "user: %s\\n" "$user"; fi; } |
+            pass insert --multiline --force -- "$name" > /dev/null'
+
+    // Rename or move (a "/" in the new name puts it in that folder).
+    function rename(name, newName) {
+        if (!entries.includes(name) || nameProblem(newName) !== "") return
+        run("rename", name, 'pass mv -- "$1" "$2" > /dev/null', [name, newName], "", null, newName)
+    }
+
+    // Delete from the store (it stays in the git history).
+    function remove(name) {
+        if (!entries.includes(name)) return
+        run("delete", name, 'pass rm --force -- "$1" > /dev/null', [name], "", null)
+    }
+
+    // Edit the whole entry in a terminal: pass decrypts it to a private
+    // file in /dev/shm and removes it after. Uses $VISUAL / $EDITOR, or
+    // Helix ("helix" on Arch, "hx" elsewhere).
+    function edit(name) {
+        if (!entries.includes(name)) return
+        Quickshell.execDetached(Terminal.wrap(["bash", "-c", '
+            export EDITOR="${VISUAL:-${EDITOR:-$(command -v helix || command -v hx || echo vi)}}"
+            pass edit -- "$1" || { echo; read -rp "Press Enter to close"; }', "bash", name]))
+    }
+
+    // One store change at a time: { action, name, script, args, input,
+    // then, newName }
+    property var ops: []
+    function run(action, name, script, args, input, then, newName) {
+        ops = ops.concat([{ action, name, script, args, input, then, newName }])
+        if (!op.running) nextOp()
+    }
+    function nextOp() {
+        if (ops.length === 0) return
+        const [next, ...rest] = ops
+        ops = rest
+        op.current = next
+        op.command = ["bash", "-c", next.script, "bash", ...next.args]
+        op.running = true
+    }
+    Process {
+        id: op
+        property var current
+        stdinEnabled: true
+        stderr: StdioCollector { id: opErr }
+        onStarted: {
+            write(current.input)
+            // Close stdin so the script's read (and pass) see the end.
+            stdinEnabled = false
+        }
+        onExited: code => {
+            stdinEnabled = true
+            const done = current
+            current = null
+            root.refresh()
+            if (code === 0) {
+                root.changed(done.action, done.name, done.newName ?? "")
+                if (done.then) done.then()
+            } else {
+                root.changeFailed(done.action, done.name, opErr.text.trim().split("\n").pop() ?? "")
+            }
+            root.nextOp()
+        }
+    }
+
+    // After add, rename or delete (newName only for rename).
+    signal changed(string action, string name, string newName)
+    signal changeFailed(string action, string name, string error)
+
+    onChanged: (action, name, newName) =>
+        notify(action === "add" ? "Saved" : action === "rename" ? "Renamed" : "Deleted",
+               action === "rename" ? `${name} → ${newName}` : name)
+    onChangeFailed: (action, name, error) =>
+        notify(`Couldn't ${action === "add" ? "save" : action} ${name}`, error)
+
     // A short notification for each copy or failure, since the popup has
     // closed by then.
     onCopied: (name, field) => notify(`Copied ${field}`,
