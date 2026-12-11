@@ -7,7 +7,7 @@ import qs.components.settings
 import qs.config
 
 // New palette window, opened from Appearance > Theme (the +): a genre, a
-// name and every colour, starting from the theme in use. Previewed across
+// name, a wallpaper and every colour, starting from the theme in use. Previewed across
 // the shell while open. Save adds it to palettes.json (and gives a new
 // genre its wallpaper folder) and switches to it; Cancel or closing the
 // window discards it.
@@ -38,6 +38,12 @@ Scope {
             readonly property string genre: newGenre || noGenres ? genreField.text.trim() : (pickedGenre || genreFolders[0] || "")
             readonly property bool noGenres: !pickedGenre && genreFolders.length === 0
             property string name: ""
+            // A file in the genre's folder, or "" for none. Kept with the
+            // genre it was picked in, so changing genre drops it. Starts on
+            // the theme in use's wallpaper.
+            property string pickedWallpaper: start.wallpaper ?? ""
+            property string wallpaperGenre: start.genre ?? ""
+            readonly property string wallpaper: !newGenre && wallpaperGenre === genre ? pickedWallpaper : ""
             property var colors: Object.assign({}, Theme.fallbackPalette.colors, start.colors ?? {})
             Component.onCompleted: {
                 // Fixed from here on: previewing changes the active palette.
@@ -54,6 +60,7 @@ Scope {
             readonly property var palette: {
                 const p = { name: fullName, colors: colors }
                 if (genre) p.genre = genre
+                if (wallpaper) p.wallpaper = wallpaper
                 return p
             }
             // After its genre's last palette, or at the end.
@@ -88,6 +95,21 @@ Scope {
                 if (pickedGenre && !names.includes(pickedGenre)) names.push(pickedGenre)
                 return names.map(g => ({ value: g, label: g }))
                     .concat([{ value: "/new", label: "New genre…" }])
+            }
+
+            // The wallpaper files in the picked genre's folder (a new genre
+            // has none yet).
+            readonly property string genreDir: Theme.wallpapersDir + "/" + genre
+            FolderListModel {
+                id: wallpapers
+                folder: window.genre && !window.newGenre ? "file://" + window.genreDir : ""
+                nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
+                showDirs: false
+            }
+            readonly property var wallpaperFiles: {
+                const files = []
+                for (let i = 0; i < wallpapers.count; i++) files.push(wallpapers.get(i, "fileName"))
+                return files
             }
 
             function save() {
@@ -127,6 +149,20 @@ Scope {
                         placeholder: "e.g. Evangelion"
                         invalid: text.trim() !== "" && Theme.genreProblem(text.trim()) !== ""
                         onAccepted: nameField.focusInput()
+                    }
+                }
+                SettingRow {
+                    visible: !window.newGenre && !window.noGenres
+                    label: "Wallpaper"
+                    description: "From " + window.genreDir.replace(Quickshell.env("HOME"), "~")
+                    OptionSelect {
+                        options: [{ value: "", label: "None" }]
+                            .concat(window.wallpaperFiles.map(f => ({ value: f, label: f })))
+                        value: window.wallpaper
+                        onPicked: value => {
+                            window.pickedWallpaper = value
+                            window.wallpaperGenre = window.genre
+                        }
                     }
                 }
                 SettingRow {
