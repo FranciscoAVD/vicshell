@@ -165,6 +165,9 @@ Scope {
                         }
                     }
                 }
+                WallpaperPreview {
+                    source: Theme.wallpaperUrl(window.palette)
+                }
                 SettingRow {
                     label: "Name"
                     description: window.name.trim() ? `Saved as "${window.fullName}"` : ""

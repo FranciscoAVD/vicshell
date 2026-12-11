@@ -217,6 +217,9 @@ Scope {
                         onPicked: value => window.setWallpaper(value)
                     }
                 }
+                WallpaperPreview {
+                    source: Theme.wallpaperUrl(window.palette)
+                }
                 FlexRow {
                     Layout.alignment: Qt.AlignRight
                     gap: Look.gap.items
