@@ -5,13 +5,12 @@ import qs.components
 import qs.config
 
 // A wallpaper shown full width at 16:9, under the setting that picks it.
-// `source` is its file URL (Theme.wallpaperUrl); hidden when empty.
+// `source` is its file URL (Theme.wallpaperUrl); empty shows a placeholder.
 ClippingRectangle {
     id: root
 
     property string source
 
-    visible: source !== ""
     Layout.fillWidth: true
     Layout.preferredHeight: visible ? Math.round(width * 9 / 16) : 0
     radius: Look.radius.control
@@ -30,11 +29,23 @@ ClippingRectangle {
         source: root.source
     }
 
-    StyledText {
+    // No wallpaper, or one that won't load.
+    FlexColumn {
         anchors.centerIn: parent
-        visible: image.status === Image.Error
-        text: "Can't load the wallpaper"
-        size: "sm"
-        color: Theme.activePalette.mutedForeground
+        visible: root.source === "" || image.status === Image.Error
+        gap: Look.gap.label
+
+        Icon {
+            Layout.alignment: Qt.AlignHCenter
+            icon: Icons.image
+            size: "2xl"
+            color: Theme.activePalette.mutedForeground
+        }
+        StyledText {
+            Layout.alignment: Qt.AlignHCenter
+            text: root.source === "" ? "No wallpaper" : "Can't load the wallpaper"
+            size: "sm"
+            color: Theme.activePalette.mutedForeground
+        }
     }
 }

@@ -10,6 +10,7 @@ QtObject {
     readonly property string arch: ""
     readonly property string font: "󰛖"
     readonly property string palette: "󰏘"
+    readonly property string image: "󰋩"
     readonly property string calendar: "󰃭"
     readonly property string clock: "󰅐"
     readonly property string gear: "󰒓"

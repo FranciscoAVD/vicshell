@@ -166,6 +166,7 @@ Scope {
                     }
                 }
                 WallpaperPreview {
+                    visible: !window.newGenre && !window.noGenres
                     source: Theme.wallpaperUrl(window.palette)
                 }
                 SettingRow {
