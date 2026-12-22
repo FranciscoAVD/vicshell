@@ -68,7 +68,7 @@ My Hyprland config, which binds its keys, lives at
 - Alarms: `ffplay` (ffmpeg)
 - Passwords: `pass`, `gnupg`
 - Authentication: polkit
-- Login screen: `greetd`, `rsync`
+- Login screen: `greetd`
 
 A widget whose tools are missing just shows nothing useful. Turn it off in
 Settings › Widgets.
@@ -133,8 +133,9 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 own. It lists the users with a login shell (UID 1000 and up) and remembers
 who logged in last. Logging in starts Hyprland.
 
-greetd runs it as its own `greeter` user, who can't read your home, so it
-needs installing:
+greetd runs it as its own `greeter` user, straight from the repo, which is
+why the repo lives in `/usr/local/share/vicshell` rather than in your home.
+To set it up:
 
 ```sh
 sudo pacman -S greetd
@@ -142,9 +143,11 @@ sudo /usr/local/share/vicshell/scripts/install-greeter
 sudo systemctl enable greetd   # replaces your current login (tty or other manager)
 ```
 
-The script copies vicshell to `/usr/local/share/vicshell` (run it again
-after changing vicshell), and writes `/etc/greetd/config.toml` (keeping the
-old one as `config.toml.bak`) and `/etc/greetd/hyprland.lua`. It also makes
+The script checks that the `greeter` user can read the repo, and writes
+`/etc/greetd/config.toml` (keeping the old one as `config.toml.bak`) and
+`/etc/greetd/hyprland.lua`, which runs the repo's `greeter.qml`. Since the
+login screen runs the repo as it is, changes reach it at its next start,
+finished or not. The script also makes
 `/var/lib/vicshell-greeter`, owned by you, where the running vicshell copies
 your palette, wallpaper and settings whenever they change, so the login
 screen matches.

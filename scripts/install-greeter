@@ -2,11 +2,12 @@
 # Installs vicshell's login screen (greeter.qml) as greetd's greeter.
 # Run it with sudo, from the account whose look the login screen takes:
 #
-#   sudo ~/.config/vicshell/scripts/install-greeter
+#   sudo /usr/local/share/vicshell/scripts/install-greeter
 #
-# greetd's user can't read your home, so this
-#   - copies vicshell to /usr/local/share/vicshell (run it again after
-#     changing vicshell, to update the login screen),
+# The login screen runs from this repo as it is (no copy), as greetd's
+# `greeter` user: so the repo must be somewhere that user can read, like
+# /usr/local/share/vicshell, not in a home folder. Changes to the repo
+# reach the login screen at its next start, finished or not. This
 #   - makes /var/lib/vicshell-greeter, yours, where the running vicshell
 #     keeps a copy of your palette, wallpaper and settings (GreeterSync),
 #   - makes /var/cache/vicshell-greeter, greetd's, where the login screen
@@ -25,16 +26,20 @@ command -v greetd >/dev/null || die "greetd isn't installed: sudo pacman -S gree
 getent passwd greeter >/dev/null || die "there's no greeter user (greetd's package makes it)"
 command -v qs >/dev/null || die "quickshell isn't installed"
 
-src=$(cd "$(dirname "$0")/.." && pwd)
+# The repo this script is in, with symlinks resolved.
+src=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd -P)
 [ -f "$src/greeter.qml" ] || die "can't find greeter.qml in $src"
-share=/usr/local/share/vicshell
 state=/var/lib/vicshell-greeter
 cache=/var/cache/vicshell-greeter
 
-echo "Copying $src to $share"
-mkdir -p "$share"
-rsync -a --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --exclude .git "$src/" "$share/"
-chmod 755 "$share/scripts/"* 2>/dev/null || true
+# The greeter user must be able to read every file of the shell (not .git).
+runuser -u greeter -- test -r "$src/greeter.qml" ||
+    die "the greeter user can't read $src: move the repo somewhere others can read, like /usr/local/share/vicshell"
+unreadable=$(runuser -u greeter -- find "$src" -path "$src/.git" -prune -o ! -readable -print 2>/dev/null | head -n 5)
+[ -z "$unreadable" ] ||
+    die "the greeter user can't read these (and maybe more), make them readable (chmod o+r, o+rx for folders):
+$unreadable"
+echo "Using $src in place"
 
 echo "Making $state and $cache"
 install -d -m 755 -o "$user" -g "$(id -gn "$user")" "$state"
@@ -68,7 +73,7 @@ hl.config({
 hl.animation({ leaf = "global", enabled = false })
 
 hl.on("hyprland.start", function ()
-    hl.exec_cmd("qs -p $share/greeter.qml")
+    hl.exec_cmd("qs -p $src/greeter.qml")
 end)
 LUA
 
