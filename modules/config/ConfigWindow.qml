@@ -34,7 +34,7 @@ Scope {
         loader.active = !loader.active
     }
 
-    // qs ipc -c vicshell call settings toggle
+    // qs ipc -p /usr/local/share/vicshell call settings toggle
     IpcHandler {
         target: "settings"
         function toggle(): void { root.toggle() }

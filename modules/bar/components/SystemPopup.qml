@@ -14,7 +14,7 @@ BarPopup {
 
     onVisibleChanged: SystemInfo.active = visible
 
-    // qs ipc -c vicshell call system toggle
+    // qs ipc -p /usr/local/share/vicshell call system toggle
     IpcHandler {
         target: "system"
         function toggle(): void { root.toggle() }

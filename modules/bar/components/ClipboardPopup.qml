@@ -15,7 +15,7 @@ BarPopup {
 
     readonly property real listWidth: Look.px(380)
 
-    // qs ipc -c vicshell call clipboard toggle
+    // qs ipc -p /usr/local/share/vicshell call clipboard toggle
     IpcHandler {
         target: "clipboard"
         function toggle(): void { root.toggle() }

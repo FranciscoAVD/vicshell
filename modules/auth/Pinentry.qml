@@ -6,11 +6,11 @@ import Quickshell.Io
 // scripts/pinentry (gpg-agent's pinentry-program), which passes each
 // question here and polls for the answer:
 //
-//   qs ipc -c vicshell call pinentry ask '<json request>'
-//   qs ipc -c vicshell call pinentry result <id>   "" while pending, then
+//   qs ipc -p /usr/local/share/vicshell call pinentry ask '<json request>'
+//   qs ipc -p /usr/local/share/vicshell call pinentry result <id>   "" while pending, then
 //                                                  "P<passphrase>", "Y"
 //                                                  (confirmed) or "C"
-//   qs ipc -c vicshell call pinentry close <id>    the script gave up
+//   qs ipc -p /usr/local/share/vicshell call pinentry close <id>    the script gave up
 //
 // The script makes up each request's random id; an answer is handed out
 // once, then forgotten.

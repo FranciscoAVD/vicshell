@@ -30,7 +30,7 @@ BarPopup {
         if (wifi) wifi.scannerEnabled = visible
     }
 
-    // qs ipc -c vicshell call network toggle
+    // qs ipc -p /usr/local/share/vicshell call network toggle
     IpcHandler {
         target: "network"
         function toggle(): void { root.toggle() }

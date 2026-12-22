@@ -70,20 +70,25 @@ Settings › Widgets.
 
 ## Install
 
-Clone it where Quickshell looks for configs and start it:
+Clone it to `/usr/local/share/vicshell`, owned by you, and start it by its path:
 
 ```sh
-git clone https://github.com/FranciscoAVD/vicshell ~/.config/quickshell/vicshell
-qs -c vicshell
+sudo install -d -o "$USER" -g "$(id -gn)" /usr/local/share/vicshell
+git clone https://github.com/FranciscoAVD/vicshell /usr/local/share/vicshell
+qs -p /usr/local/share/vicshell
 ```
 
-In Hyprland, start it at login (`qs -c vicshell`), and don't run another
-notification daemon or polkit agent alongside it.
+In Hyprland, start it at login (`qs -p /usr/local/share/vicshell`), and
+don't run another notification daemon or polkit agent alongside it.
+
+Your own files stay in your home: settings and alarms in
+`~/.local/state/vicshell`, palettes in `~/.config/vicshell/palettes.json`,
+wallpapers in `~/Pictures/Wallpapers`.
 
 For GPG passphrase prompts, point gpg-agent at the pinentry and reload it:
 
 ```sh
-echo "pinentry-program $HOME/.config/quickshell/vicshell/scripts/pinentry" >> ~/.gnupg/gpg-agent.conf
+echo "pinentry-program /usr/local/share/vicshell/scripts/pinentry" >> ~/.gnupg/gpg-agent.conf
 gpg-connect-agent reloadagent /bye
 ```
 
@@ -96,7 +101,7 @@ vicshell binds no keys itself. Its popups and actions are IPC calls that
 Hyprland binds to keys:
 
 ```sh
-qs ipc -c vicshell call <target> <function>
+qs ipc -p /usr/local/share/vicshell call <target> <function>
 ```
 
 | Target | Functions |
@@ -112,7 +117,7 @@ qs ipc -c vicshell call <target> <function>
 | `alarms` | `timer <minutes>`, `ringNow` |
 | `theme` | `cyclePalette`, `prevPalette` (within the genre), `cycleGenre`, `prevGenre`, `getPalette`, `cycleFont`, `prevFont`, `getFont` |
 
-`qs ipc -c vicshell show` lists them all.
+`qs ipc -p /usr/local/share/vicshell show` lists them all.
 
 ## Settings
 
@@ -120,7 +125,10 @@ Settings are saved to `$XDG_STATE_HOME/vicshell/settings.json`
 (`~/.local/state` by default), and the repo holds only defaults. Alarms are
 kept next to them.
 
-Palettes are in `palettes.json`. Wallpapers are grouped by genre, one
+Your palettes are in `~/.config/vicshell/palettes.json`. Until you save
+one, the defaults in the repo's `palettes.json` are used; the first save
+copies them all to your file, which from then on is the only one read.
+Delete it to go back to the defaults. Wallpapers are grouped by genre, one
 folder per genre in `~/Pictures/Wallpapers` (for example
 `~/Pictures/Wallpapers/Berserk`). A palette names its `genre` and its
 `wallpaper`, a file in that folder, and the palette editor offers both.
@@ -137,7 +145,7 @@ components/       shared controls (buttons, fields, selects, …)
 modules/          windows: bar and its popups, launcher, notifications,
                   capture, settings, auth prompts, integrations
 scripts/          helpers: pinentry, Claude usage, KDE colours, …
-palettes.json     colour palettes
+palettes.json     default colour palettes
 ```
 
 ### Adding a bar widget

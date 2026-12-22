@@ -36,7 +36,7 @@ BarPopup {
         onTriggered: root.now = Date.now()
     }
 
-    // qs ipc -c vicshell call alarms <function>
+    // qs ipc -p /usr/local/share/vicshell call alarms <function>
     IpcHandler {
         target: "alarms"
         function toggle(): void { root.toggle() }

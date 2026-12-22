@@ -27,7 +27,7 @@ BarPopup {
         refreshToken++
     }
 
-    // qs ipc -c vicshell call calendar toggle
+    // qs ipc -p /usr/local/share/vicshell call calendar toggle
     IpcHandler {
         target: "calendar"
         function toggle(): void { root.toggle() }

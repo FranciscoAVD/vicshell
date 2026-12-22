@@ -16,7 +16,7 @@ import qs.config
 Scope {
     id: root
 
-    // qs ipc -c vicshell call palettes toggle | create
+    // qs ipc -p /usr/local/share/vicshell call palettes toggle | create
     IpcHandler {
         target: "palettes"
         function toggle(): void { Ui.paletteEditorOpen = !Ui.paletteEditorOpen }

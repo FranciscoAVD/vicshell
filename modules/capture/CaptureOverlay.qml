@@ -27,7 +27,7 @@ Scope {
     // Screens by name: { x, y, width, height }
     property var screenRects: ({})
 
-    // qs ipc -c vicshell call capture <screenshot|screen|record|stop>
+    // qs ipc -p /usr/local/share/vicshell call capture <screenshot|screen|record|stop>
     IpcHandler {
         target: "capture"
         function screenshot(): void { Capture.pick("screenshot") }

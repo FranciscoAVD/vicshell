@@ -26,7 +26,7 @@ BarPopup {
         onTriggered: root.now = Date.now()
     }
 
-    // qs ipc -c vicshell call claude toggle
+    // qs ipc -p /usr/local/share/vicshell call claude toggle
     IpcHandler {
         target: "claude"
         function toggle(): void { root.toggle() }

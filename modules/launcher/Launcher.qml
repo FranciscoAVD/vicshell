@@ -17,7 +17,7 @@ Scope {
 
     property bool open: false
 
-    // qs ipc -c vicshell call launcher <toggle|open>
+    // qs ipc -p /usr/local/share/vicshell call launcher <toggle|open>
     IpcHandler {
         target: "launcher"
         function toggle(): void { root.open = !root.open }

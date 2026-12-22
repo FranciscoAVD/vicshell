@@ -14,7 +14,7 @@ BarPopup {
 
     readonly property real listWidth: Look.px(380)
 
-    // qs ipc -c vicshell call notifications <function>
+    // qs ipc -p /usr/local/share/vicshell call notifications <function>
     IpcHandler {
         target: "notifications"
         function toggle(): void { root.toggle() }

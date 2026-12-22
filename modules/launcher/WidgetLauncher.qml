@@ -18,7 +18,7 @@ import qs.modules.bar
 Scope {
     id: root
 
-    // qs ipc -c vicshell call widgets <toggle|open|popup KEY>
+    // qs ipc -p /usr/local/share/vicshell call widgets <toggle|open|popup KEY>
     IpcHandler {
         target: "widgets"
         function toggle(): void { Ui.widgetLauncherOpen = !Ui.widgetLauncherOpen }

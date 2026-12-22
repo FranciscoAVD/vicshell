@@ -33,7 +33,7 @@ ShellRoot {
     PolkitPrompt {}
     Pinentry {}
 
-    // qs ipc -c vicshell call theme <function>
+    // qs ipc -p /usr/local/share/vicshell call theme <function>
     IpcHandler {
         target: "theme"
 

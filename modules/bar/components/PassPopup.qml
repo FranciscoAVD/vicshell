@@ -29,11 +29,11 @@ BarPopup {
     // The entry the actions or forms are for.
     property string target: ""
 
-    // qs ipc -c vicshell call pass toggle
+    // qs ipc -p /usr/local/share/vicshell call pass toggle
     IpcHandler {
         target: "pass"
         function toggle(): void { root.toggle() }
-        // qs ipc -c vicshell call pass lock
+        // qs ipc -p /usr/local/share/vicshell call pass lock
         function lock(): void { Pass.lock() }
     }
 
