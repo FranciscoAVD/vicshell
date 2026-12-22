@@ -4,8 +4,10 @@ import qs.components
 import qs.config
 
 // One palette colour: its variable name, the contrast against the colour it
-// sits on (for text colours), a swatch and a hex field. Emits edited() with
-// a valid hex that differs from `value`; anything else snaps back.
+// sits on (for text colours), a swatch and a hex field. Emits edited() as
+// it's typed, whenever the field holds a valid hex that differs from
+// `value`, so previews follow along; anything left invalid snaps back when
+// the field is left.
 FlexRow {
     id: root
 
@@ -18,8 +20,11 @@ FlexRow {
 
     readonly property real ratio: baseValue ? Theme.contrast(value, baseValue) : 0
 
-    // Typing breaks the field's binding; keep it in step.
-    onValueChanged: hex.text = value
+    // Typing breaks the field's binding; keep it in step. Not while it
+    // already says the same (an edit coming back): that would move the
+    // cursor mid-typing.
+    onValueChanged: if (root.normalized(hex.text) !== value) hex.text = value
+    function normalized(text) { return text.trim().toLowerCase() }
 
     Layout.fillWidth: true
     gap: Look.gap.group
@@ -44,10 +49,10 @@ FlexRow {
         fieldWidth: Look.px(100)
         text: root.value
         invalid: !Theme.isHex(text)
-        onEditingFinished: {
-            const t = text.trim().toLowerCase()
+        onTextChanged: {
+            const t = root.normalized(text)
             if (Theme.isHex(t) && t !== root.value) root.edited(t)
-            else text = root.value
         }
+        onEditingFinished: if (!Theme.isHex(root.normalized(text))) text = root.value
     }
 }
