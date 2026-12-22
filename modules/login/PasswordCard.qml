@@ -86,8 +86,10 @@ Box {
                 Component.onCompleted: focusInput()
             }
 
+            // Always there, a line high even when empty, so the card keeps
+            // its size as messages come and go. A long one (PAM's lockout
+            // notice) wraps onto more lines.
             StyledText {
-                visible: text !== ""
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 size: "sm"
