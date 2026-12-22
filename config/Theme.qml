@@ -10,8 +10,11 @@ Singleton {
     // Wallpapers live in ~/Pictures/Wallpapers, one folder per genre
     // (e.g. Berserk). A palette names its `genre` and its `wallpaper`, a
     // file in that genre's folder. Palettes without a wallpaper get a plain
-    // `background` colour.
-    readonly property string wallpapersDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+    // `background` colour. $VICSHELL_WALLPAPERS and $VICSHELL_PALETTES
+    // replace the folder and palettes.json, as the login screen does to read
+    // copies (see GreeterSync).
+    readonly property string wallpapersDir:
+        Quickshell.env("VICSHELL_WALLPAPERS") || Quickshell.env("HOME") + "/Pictures/Wallpapers"
     function wallpaperUrl(p) {
         if (!p?.wallpaper) return ""
         return "file://" + wallpapersDir + "/" + (p.genre ? p.genre + "/" : "") + p.wallpaper
@@ -51,7 +54,7 @@ Singleton {
     // editor: { name (full), genre, wallpaper?, colors }.
     property var rawPalettes: [fallbackPalette]
 
-    readonly property string userPalettesPath:
+    readonly property string userPalettesPath: Quickshell.env("VICSHELL_PALETTES") ||
         (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/vicshell/palettes.json"
     // Whether your palettes file exists (and is read instead of the defaults).
     property bool hasUserPalettes: false

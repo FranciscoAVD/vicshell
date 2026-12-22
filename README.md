@@ -42,6 +42,10 @@ My Hyprland config, which binds its keys, lives at
 - **Authentication prompts**: vicshell is the polkit agent (pkexec, admin
   actions in apps, mounting drives) and GPG's pinentry. Both share one
   prompt.
+- **Login screen**: a greetd greeter in the shell's look: the time, your
+  users, a password field and suspend, restart and shut down, over the active
+  palette's wallpaper. It follows your palette, font and sizes. See
+  [Login screen](#login-screen).
 - **Settings window**: appearance (palette, font, text size, backgrounds,
   border width, corner radius), bar position, date and time, notifications,
   widgets, and default apps. Default apps are the terminal, browser, file
@@ -64,13 +68,15 @@ My Hyprland config, which binds its keys, lives at
 - Alarms: `ffplay` (ffmpeg)
 - Passwords: `pass`, `gnupg`
 - Authentication: polkit
+- Login screen: `greetd`, `rsync`
 
 A widget whose tools are missing just shows nothing useful. Turn it off in
 Settings › Widgets.
 
 ## Install
 
-Clone it to `/usr/local/share/vicshell`, owned by you, and start it by its path:
+Clone it to `/usr/local/share/vicshell`, owned by you, where other users
+(the login screen's) can read it, and start it by its path:
 
 ```sh
 sudo install -d -o "$USER" -g "$(id -gn)" /usr/local/share/vicshell
@@ -115,9 +121,40 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
 | `alarms` | `timer <minutes>`, `ringNow` |
+| `greeter` | `sync` (copy the palette, wallpaper and settings for the login screen now) |
 | `theme` | `cyclePalette`, `prevPalette` (within the genre), `cycleGenre`, `prevGenre`, `getPalette`, `cycleFont`, `prevFont`, `getFont` |
 
 `qs ipc -p /usr/local/share/vicshell show` lists them all.
+
+## Login screen
+
+`greeter.qml` is a second entry point: a login screen for
+[greetd](https://sr.ht/~kennylevinsen/greetd/), run in a Hyprland of its
+own. It lists the users with a login shell (UID 1000 and up) and remembers
+who logged in last. Logging in starts Hyprland.
+
+greetd runs it as its own `greeter` user, who can't read your home, so it
+needs installing:
+
+```sh
+sudo pacman -S greetd
+sudo /usr/local/share/vicshell/scripts/install-greeter
+sudo systemctl enable greetd   # replaces your current login (tty or other manager)
+```
+
+The script copies vicshell to `/usr/local/share/vicshell` (run it again
+after changing vicshell), and writes `/etc/greetd/config.toml` (keeping the
+old one as `config.toml.bak`) and `/etc/greetd/hyprland.lua`. It also makes
+`/var/lib/vicshell-greeter`, owned by you, where the running vicshell copies
+your palette, wallpaper and settings whenever they change, so the login
+screen matches.
+
+To try it before enabling it, switch to a spare console (Ctrl+Alt+F3), log
+in and run `sudo systemctl start greetd`. If it goes wrong, from a console:
+`sudo systemctl disable --now greetd`.
+
+To preview it inside your session, run `qs -p /usr/local/share/vicshell/greeter.qml`:
+without greetd every password is wrong, and Esc quits.
 
 ## Settings
 
@@ -159,12 +196,15 @@ saving one in a new genre creates its folder.
 
 ```
 shell.qml         entry point: the bar, windows and services
+greeter.qml       entry point of the login screen (greetd)
 config/           singletons: settings, theme, sizes, and services
                   (clipboard, pass, network, system, alarms, …)
 components/       shared controls (buttons, fields, selects, …)
 modules/          windows: bar and its popups, launcher, notifications,
-                  capture, settings, auth prompts, integrations
-scripts/          helpers: pinentry, Claude usage, KDE colours, …
+                  capture, settings, auth prompts, login screen,
+                  integrations
+scripts/          helpers: pinentry, Claude usage, KDE colours,
+                  install-greeter, …
 palettes.json     default colour palettes
 ```
 

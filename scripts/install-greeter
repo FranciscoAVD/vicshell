@@ -1,0 +1,106 @@
+#!/bin/sh
+# Installs vicshell's login screen (greeter.qml) as greetd's greeter.
+# Run it with sudo, from the account whose look the login screen takes:
+#
+#   sudo ~/.config/vicshell/scripts/install-greeter
+#
+# greetd's user can't read your home, so this
+#   - copies vicshell to /usr/local/share/vicshell (run it again after
+#     changing vicshell, to update the login screen),
+#   - makes /var/lib/vicshell-greeter, yours, where the running vicshell
+#     keeps a copy of your palette, wallpaper and settings (GreeterSync),
+#   - makes /var/cache/vicshell-greeter, greetd's, where the login screen
+#     remembers who logged in last,
+#   - writes /etc/greetd/hyprland.lua, the Hyprland the login screen runs in,
+#     and /etc/greetd/config.toml (the old one is kept as config.toml.bak).
+# It doesn't enable greetd: it prints how.
+set -eu
+
+die() { echo "install-greeter: $*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "run it with sudo"
+user=${SUDO_USER:-}
+[ -n "$user" ] && [ "$user" != root ] || die "run it with sudo from your own account"
+command -v greetd >/dev/null || die "greetd isn't installed: sudo pacman -S greetd"
+getent passwd greeter >/dev/null || die "there's no greeter user (greetd's package makes it)"
+command -v qs >/dev/null || die "quickshell isn't installed"
+
+src=$(cd "$(dirname "$0")/.." && pwd)
+[ -f "$src/greeter.qml" ] || die "can't find greeter.qml in $src"
+share=/usr/local/share/vicshell
+state=/var/lib/vicshell-greeter
+cache=/var/cache/vicshell-greeter
+
+echo "Copying $src to $share"
+mkdir -p "$share"
+rsync -a --delete --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r --exclude .git "$src/" "$share/"
+chmod 755 "$share/scripts/"* 2>/dev/null || true
+
+echo "Making $state and $cache"
+install -d -m 755 -o "$user" -g "$(id -gn "$user")" "$state"
+install -d -m 755 -o greeter -g greeter "$cache"
+
+echo "Writing /etc/greetd/hyprland.lua"
+cat > /etc/greetd/hyprland.lua <<LUA
+-- Hyprland for vicshell's login screen; written by vicshell's
+-- scripts/install-greeter (running it again overwrites this).
+
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+hl.env("VICSHELL_STATE_DIR", "$state")
+hl.env("VICSHELL_PALETTES", "$state/palettes.json")
+hl.env("VICSHELL_WALLPAPERS", "$state/wallpapers")
+hl.env("VICSHELL_GREETER_CACHE", "$cache")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+hl.config({
+    input = { kb_layout = "us" },
+    -- No welcome app, update news or donation screen over the login screen.
+    ecosystem = { no_update_news = true, no_donation_nag = true },
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        disable_splash_rendering = true,
+    },
+})
+
+hl.animation({ leaf = "global", enabled = false })
+
+hl.on("hyprland.start", function ()
+    hl.exec_cmd("qs -p $share/greeter.qml")
+end)
+LUA
+
+if [ -f /etc/greetd/config.toml ] && ! grep -q vicshell /etc/greetd/config.toml; then
+    echo "Keeping the old /etc/greetd/config.toml as config.toml.bak"
+    cp /etc/greetd/config.toml /etc/greetd/config.toml.bak
+fi
+echo "Writing /etc/greetd/config.toml"
+cat > /etc/greetd/config.toml <<TOML
+# Written by vicshell's scripts/install-greeter: the login screen is
+# vicshell's greeter.qml, in its own Hyprland (/etc/greetd/hyprland.lua).
+[terminal]
+vt = 1
+
+[default_session]
+command = "start-hyprland -- -c /etc/greetd/hyprland.lua"
+user = "greeter"
+TOML
+
+# Copy the palette, wallpaper and settings now, if vicshell is running.
+uid=$(id -u "$user")
+if sudo -u "$user" XDG_RUNTIME_DIR="/run/user/$uid" qs ipc -p "$src" call greeter sync >/dev/null 2>&1; then
+    echo "Synced your palette and wallpaper to $state"
+else
+    echo "vicshell isn't running: it syncs your palette and wallpaper when it next starts"
+fi
+
+cat <<DONE
+
+Done. To use the login screen at boot:
+  sudo systemctl enable greetd
+To try it first, switch to a spare console (Ctrl+Alt+F3), log in, and run
+  sudo systemctl start greetd
+If it goes wrong, from a console: sudo systemctl disable --now greetd
+DONE

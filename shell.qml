@@ -25,6 +25,7 @@ ShellRoot {
     Toasts {}
     KdeColors {}
     HyprRounding {}
+    GreeterSync {}
     Launcher {
         id: launcher
     }

@@ -22,6 +22,7 @@ QtObject {
     readonly property string power: "󰐥"
     readonly property string logout: "󰍃"
     readonly property string restart: "󰜉"
+    readonly property string sleep: "󰤄"
     readonly property string bar: "󱂩"
     readonly property string globe: "󰇧"
     readonly property string ethernet: "󰈀"

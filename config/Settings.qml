@@ -5,8 +5,9 @@ import Quickshell
 import Quickshell.Io
 
 // The user's choices, persisted to $XDG_STATE_HOME/vicshell/settings.json
-// (~/.local/state by default). This is the only place that owns them: UI and
-// IPC write here, everything else binds to it.
+// (~/.local/state by default; $VICSHELL_STATE_DIR replaces the folder, as
+// the login screen does to read a copy, see GreeterSync). This is the only
+// place that owns them: UI and IPC write here, everything else binds to it.
 //
 // The JsonAdapter's properties are the schema: defaults live here, the file
 // only holds overrides. To add an option, add a property to the right
@@ -15,7 +16,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string dir:
+    readonly property string dir: Quickshell.env("VICSHELL_STATE_DIR") ||
         (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
         + "/vicshell"
 
