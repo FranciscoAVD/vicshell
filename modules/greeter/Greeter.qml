@@ -7,6 +7,7 @@ import Quickshell.Services.Greetd
 import Quickshell.Wayland
 import qs.components
 import qs.config
+import qs.modules.login
 
 // The login screen, run by greetd (see greeter.qml and
 // scripts/install-greeter): the time, the users, a password field and the
@@ -60,12 +61,10 @@ PanelWindow {
 
     // Sessions ---------------------------------------------------------------
 
-    // Submit the field (or `text`): a new attempt with the password, or the
+    // Submit `text` from the field: a new attempt with the password, or the
     // answer to greetd's further prompt.
-    function submit(text) {
+    function submit(response) {
         if (busy || picker.user === "") return
-        const response = text ?? field.text
-        field.clear()
         error = ""
         info = ""
         if (preview) {
@@ -92,8 +91,8 @@ PanelWindow {
         prompt = "Password"
         echo = false
         error = message
-        if (shake) shaker.restart()
-        field.focusInput()
+        if (shake) card.shake()
+        card.focusField()
     }
 
     // A new user picked: drop any attempt in progress for the last one.
@@ -124,7 +123,7 @@ PanelWindow {
                     root.echo = echoResponse
                     root.awaiting = true
                     root.busy = false
-                    field.focusInput()
+                    card.focusField()
                 }
             } else if (isError) {
                 // PAM's own words, e.g. "The account is locked…": readable.
@@ -165,140 +164,63 @@ PanelWindow {
 
     // Layout ----------------------------------------------------------------
 
-    // Its own wallpaper rather than Background's, so the preview, over
-    // other windows, looks the same.
-    Image {
-        anchors.fill: parent
-        source: Theme.wallpaperUrl(Theme.activePalette)
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        sourceSize.width: root.width
-        sourceSize.height: root.height
-    }
-    // Dim it into the palette's background colour (so it suits light themes
-    // too), for the clock's and the card's sake.
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.activePalette.background
-        opacity: 0.9
-    }
+    Backdrop { anchors.fill: parent }
 
     // Clicks anywhere go back to the field.
-    MouseArea { anchors.fill: parent; onClicked: field.focusInput() }
+    MouseArea { anchors.fill: parent; onClicked: card.focusField() }
 
     Item {
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: root.preview ? Qt.quit() : field.clear()
+        Keys.onEscapePressed: root.preview ? Qt.quit() : card.clear()
         Keys.onLeftPressed: picker.cycle(-1)
         Keys.onRightPressed: picker.cycle(1)
 
-        SystemClock {
-            id: clock
-            precision: SystemClock.Minutes
-        }
-
-        FlexColumn {
+        Clock {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: parent.height * 0.12
-            gap: Look.gap.items
-
-            StyledText {
-                Layout.alignment: Qt.AlignHCenter
-                font.pointSize: Look.px(72)
-                font.bold: true
-                text: Qt.formatDateTime(clock.date, Settings.clock.use24h ? "HH:mm" : "h:mm AP")
-            }
-            StyledText {
-                Layout.alignment: Qt.AlignHCenter
-                size: "xl"
-                text: Qt.formatDateTime(clock.date, Settings.clock.dateFormat)
-            }
         }
 
-        Box {
+        PasswordCard {
+            id: card
             anchors.centerIn: parent
             anchors.verticalCenterOffset: parent.height * 0.08
-            width: Look.px(420)
-            height: column.implicitHeight + padding * 2
-            color: Theme.surface(Theme.activePalette.popover)
-            border.width: Look.borderWidth
-            border.color: Theme.activePalette.border
 
-            // A short shake on a wrong password.
-            transform: Translate { id: shake }
-            SequentialAnimation {
-                id: shaker
-                loops: 1
-                NumberAnimation { target: shake; property: "x"; to: Look.px(-10); duration: 50 }
-                NumberAnimation { target: shake; property: "x"; to: Look.px(10); duration: 70 }
-                NumberAnimation { target: shake; property: "x"; to: Look.px(-6); duration: 60 }
-                NumberAnimation { target: shake; property: "x"; to: Look.px(4); duration: 50 }
-                NumberAnimation { target: shake; property: "x"; to: 0; duration: 40 }
+            prompt: root.prompt
+            echo: root.echo
+            error: root.error
+            info: root.info
+            busy: root.busy
+            awaiting: root.awaiting
+            ready: picker.user !== ""
+            onSubmitted: text => root.submit(text)
+            onEdited: root.error = ""
+
+            StyledText {
+                visible: root.preview
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                size: "sm"
+                color: Theme.activePalette.mutedForeground
+                text: "Preview: greetd isn't running. Esc quits."
             }
 
-            FlexColumn {
-                id: column
-                width: parent.width
-                gap: Look.gap.section
-
-                StyledText {
-                    visible: root.preview
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    size: "sm"
-                    color: Theme.activePalette.mutedForeground
-                    text: "Preview: greetd isn't running. Esc quits."
+            UserPicker {
+                id: picker
+                Layout.alignment: Qt.AlignHCenter
+                onPicked: {
+                    card.clear()
+                    root.reset()
+                    card.focusField()
                 }
-
-                UserPicker {
-                    id: picker
-                    Layout.alignment: Qt.AlignHCenter
-                    onPicked: {
-                        field.clear()
-                        root.reset()
-                        field.focusInput()
-                    }
-                }
-                StyledText {
-                    visible: picker.users.length === 0
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.activePalette.destructive
-                    text: "No users to log in as"
-                }
-
-                FlexColumn {
-                    Layout.fillWidth: true
-                    gap: Look.gap.items
-
-                    TextField {
-                        id: field
-                        Layout.fillWidth: true
-                        fieldWidth: 0
-                        enabled: !root.busy && picker.user !== ""
-                        placeholder: root.prompt
-                        echoMode: root.echo ? TextInput.Normal : TextInput.Password
-                        invalid: root.error !== ""
-                        onTextChanged: if (text !== "") root.error = ""
-                        onAccepted: root.submit()
-                        Component.onCompleted: focusInput()
-                    }
-
-                    StyledText {
-                        visible: text !== ""
-                        Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        size: "sm"
-                        color: root.error !== "" ? Theme.activePalette.destructive : Theme.activePalette.mutedForeground
-                        // "Checking…" right away on submit, as PAM can take a
-                        // few seconds; greetd's further question while it
-                        // waits on one (the field's placeholder hides when
-                        // focused).
-                        text: root.error || (root.busy ? "Checking…" : root.awaiting ? root.prompt : root.info)
-                    }
-                }
+            }
+            StyledText {
+                visible: picker.users.length === 0
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                color: Theme.activePalette.destructive
+                text: "No users to log in as"
             }
         }
 

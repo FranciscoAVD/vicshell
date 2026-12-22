@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import qs.components
 import qs.config
+import qs.modules.login
 
 // The login screen's users: everyone in /etc/passwd with a UID of
 // 1000–59999 and a login shell (not nologin or false), each a round avatar
@@ -57,57 +58,25 @@ FlexRow {
         pick(users[Theme.wrap(i + step, users.length)].name)
     }
 
-    function initials(name) {
-        const words = name.trim().split(/\s+/)
-        return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : name.slice(0, 2)).toUpperCase()
-    }
-
     Repeater {
         model: root.users
 
         delegate: MouseArea {
             id: item
             required property var modelData
-            readonly property bool selected: modelData.name === root.user
 
-            implicitWidth: Math.max(avatar.width, label.implicitWidth)
-            implicitHeight: column.implicitHeight
+            implicitWidth: avatar.implicitWidth
+            implicitHeight: avatar.implicitHeight
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.pick(modelData.name)
 
-            FlexColumn {
-                id: column
+            Avatar {
+                id: avatar
                 anchors.horizontalCenter: parent.horizontalCenter
-                gap: Look.gap.items
-
-                Rectangle {
-                    id: avatar
-                    Layout.alignment: Qt.AlignHCenter
-                    width: Look.px(72)
-                    height: width
-                    radius: width / 2
-                    color: item.selected ? Theme.activePalette.primary : Theme.activePalette.muted
-                    border.width: Look.borderWidth
-                    border.color: item.selected || item.containsMouse
-                        ? Theme.activePalette.ring : Theme.activePalette.border
-                    opacity: item.selected || item.containsMouse ? 1 : 0.7
-
-                    StyledText {
-                        anchors.centerIn: parent
-                        size: "xl"
-                        font.bold: true
-                        color: item.selected ? Theme.activePalette.primaryForeground : Theme.activePalette.mutedForeground
-                        text: root.initials(item.modelData.displayName)
-                    }
-                }
-                StyledText {
-                    id: label
-                    Layout.alignment: Qt.AlignHCenter
-                    font.bold: item.selected
-                    color: item.selected ? Theme.activePalette.foreground : Theme.activePalette.mutedForeground
-                    text: item.modelData.displayName
-                }
+                name: item.modelData.displayName
+                selected: item.modelData.name === root.user
+                hovered: item.containsMouse
             }
         }
     }
