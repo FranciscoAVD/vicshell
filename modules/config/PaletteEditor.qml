@@ -8,7 +8,7 @@ import qs.components.settings
 import qs.config
 
 // Palette editor window, opened from Appearance > Theme (the pencil). Edits
-// any palette in palettes.json (starting on the one in use, without
+// any of your palettes (see Theme; starting on the one in use, without
 // switching the shell to the others): name, genre, wallpaper and every
 // colour, plus duplicate and delete. Edits go to a draft, previewed across
 // the shell; Save writes it, Cancel or closing the window discards it.
@@ -36,7 +36,7 @@ Scope {
             onClosed: Ui.paletteEditorOpen = false
 
             // A draft of every palette: edits change only this, previewed
-            // across the shell, until Save writes it to palettes.json. Cancel
+            // across the shell, until Save writes it to your palettes.json. Cancel
             // or closing the window throws it away.
             // Follows the file until the first edit (assigning ends the binding).
             property var draft: JSON.parse(JSON.stringify(Theme.rawPalettes))

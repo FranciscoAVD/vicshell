@@ -19,32 +19,71 @@ Singleton {
 
     // Colors
     //
-    // Palettes live in palettes.json next to shell.qml, one entry per
-    // palette: { name, genre?, wallpaper?, colors: { ... } }. `colors` uses shadcn's
-    // theme variables with the same names, as hex values:
+    // Palettes are yours, like wallpapers: they live in
+    // ~/.config/vicshell/palettes.json ($XDG_CONFIG_HOME). Until you save one
+    // there (from the palette editor), the defaults that come with vicshell
+    // are used: palettes.json next to shell.qml. Once your file exists it's
+    // the only one read; delete it to go back to the defaults.
+    //
+    // One entry per palette: { name, genre?, wallpaper?, colors: { ... } }.
+    // `colors` uses shadcn's theme variables with the same names, as hex
+    // values:
     //   background, foreground, card(-foreground), popover(-foreground),
     //   primary(-foreground), secondary(-foreground), muted(-foreground),
     //   accent(-foreground), destructive, border, input, ring, chart-1..5,
     //   sidebar(-foreground), sidebar-primary(-foreground),
     //   sidebar-accent(-foreground), sidebar-border, sidebar-ring
     // Components read them camelCased: "card-foreground" -> cardForeground,
-    // "chart-1" -> chart1. Hand edits to the file apply live.
+    // "chart-1" -> chart1. Hand edits to either file apply live.
     property var palettes: [resolve(fallbackPalette)]
     // The same palettes as in the file (kebab-case keys), for the editor.
     property var rawPalettes: [fallbackPalette]
 
+    readonly property string userPalettesPath:
+        (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/vicshell/palettes.json"
+    // Whether your palettes file exists (and is read instead of the defaults).
+    property bool hasUserPalettes: false
+
     FileView {
-        id: file
-        path: Quickshell.shellPath("palettes.json")
+        id: userFile
+        path: root.userPalettesPath
         // Load before anything renders, so the fallback never flashes.
         blockLoading: true
         watchChanges: true
+        printErrors: false
         onFileChanged: reload()
-        onLoaded: root.palettes = root.load(text())
+        onLoaded: {
+            root.hasUserPalettes = true
+            root.palettes = root.load(text())
+        }
         onLoadFailed: error => {
-            console.warn("Theme: couldn't read palettes.json, using the built-in palette:", FileViewError.toString(error))
-            root.rawPalettes = [root.fallbackPalette]
-            root.palettes = [root.resolve(root.fallbackPalette)]
+            if (error !== FileViewError.FileNotFound)
+                console.warn(`Theme: couldn't read ${path}, using the default palettes:`, FileViewError.toString(error))
+            root.hasUserPalettes = false
+            root.useDefaults()
+        }
+    }
+    FileView {
+        id: defaultsFile
+        path: Quickshell.shellPath("palettes.json")
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: if (!root.hasUserPalettes) root.useDefaults()
+        onLoadFailed: error => {
+            console.warn("Theme: couldn't read the default palettes.json:", FileViewError.toString(error))
+            if (!root.hasUserPalettes) root.useDefaults()
+        }
+    }
+
+    // The defaults, or the built-in palette if they can't be read.
+    function useDefaults() {
+        const text = defaultsFile.loaded ? defaultsFile.text() : ""
+        if (text) {
+            palettes = load(text)
+        } else {
+            rawPalettes = [fallbackPalette]
+            palettes = [resolve(fallbackPalette)]
         }
     }
 
@@ -122,8 +161,9 @@ Singleton {
     }
 
     // The only place palettes reach the disk: creates the folder for each
-    // genre in `list` that hasn't one yet in wallpapersDir, then writes
-    // palettes.json.
+    // genre in `list` that hasn't one yet in wallpapersDir, then writes your
+    // palettes.json (the whole list, so the first save turns the defaults
+    // into your own file).
     function savePalettes(list) {
         const genres = list.map(p => p.genre).filter((g, i, all) => g && all.indexOf(g) === i)
         if (genres.length > 0)
@@ -132,7 +172,8 @@ Singleton {
         // is never briefly missing.
         rawPalettes = list
         palettes = list.map(resolve)
-        file.setText(JSON.stringify({ palettes: list }, null, 2) + "\n")
+        hasUserPalettes = true
+        userFile.setText(JSON.stringify({ palettes: list }, null, 2) + "\n")
     }
 
     // The active choice is stored by name in Settings; unknown names (e.g. a

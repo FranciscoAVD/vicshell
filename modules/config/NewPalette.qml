@@ -8,7 +8,7 @@ import qs.config
 
 // New palette window, opened from Appearance > Theme (the +): a genre, a
 // name, a wallpaper and every colour, starting from the theme in use. Previewed across
-// the shell while open. Save adds it to palettes.json (and gives a new
+// the shell while open. Save adds it to your palettes.json (and gives a new
 // genre its wallpaper folder) and switches to it; Cancel or closing the
 // window discards it.
 Scope {
