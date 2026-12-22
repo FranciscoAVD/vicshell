@@ -46,6 +46,12 @@ My Hyprland config, which binds its keys, lives at
   users, a password field and suspend, restart and shut down, over the active
   palette's wallpaper. It follows your palette, font and sizes. See
   [Login screen](#login-screen).
+- **Lock screen**: the login screen's look over the session, unlocked with
+  your password (PAM's `login` service). It uses Wayland's session lock, so
+  the screen stays covered even if the shell dies. Lock from the power menu
+  or over IPC; with [hypridle](https://wiki.hypr.land/Hypr-Ecosystem/hypridle/)
+  it also locks when idle and before suspend (`lock_cmd = qs ipc -p
+  /usr/local/share/vicshell call lock lock`).
 - **Settings window**: appearance (palette, font, text size, backgrounds,
   border width, corner radius), bar position, date and time, notifications,
   widgets, and default apps. Default apps are the terminal, browser, file
@@ -69,6 +75,7 @@ My Hyprland config, which binds its keys, lives at
 - Passwords: `pass`, `gnupg`
 - Authentication: polkit
 - Login screen: `greetd`
+- Locking when idle and before suspend: `hypridle`
 
 A widget whose tools are missing just shows nothing useful. Turn it off in
 Settings › Widgets.
@@ -118,6 +125,7 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `palettes` | `toggle` (editor), `create` (new palette) |
 | `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
 | `pass` | `toggle`, `lock` |
+| `lock` | `lock` (the lock screen; only the password unlocks), `isLocked` |
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
 | `alarms` | `timer <minutes>`, `ringNow` |
@@ -204,8 +212,8 @@ config/           singletons: settings, theme, sizes, and services
                   (clipboard, pass, network, system, alarms, …)
 components/       shared controls (buttons, fields, selects, …)
 modules/          windows: bar and its popups, launcher, notifications,
-                  capture, settings, auth prompts, login screen,
-                  integrations
+                  capture, settings, auth prompts, login and lock
+                  screens (sharing modules/login), integrations
 scripts/          helpers: pinentry, Claude usage, KDE colours,
                   install-greeter, …
 palettes.json     default colour palettes

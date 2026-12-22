@@ -10,6 +10,7 @@ import qs.modules.integration
 import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.auth
+import qs.modules.lock
 
 ShellRoot {
     Background {}
@@ -33,6 +34,7 @@ ShellRoot {
     CaptureOverlay {}
     PolkitPrompt {}
     Pinentry {}
+    Lock {}
 
     // qs ipc -p /usr/local/share/vicshell call theme <function>
     IpcHandler {

@@ -3,13 +3,15 @@ import Quickshell
 import qs.components
 import qs.config
 
-// Popup from the bar's power button: log out, restart, shut down.
+// Popup from the bar's power button: lock, log out, restart, shut down.
 // An action runs as soon as it's clicked; opening the menu is the
 // confirmation step.
 BarPopup {
     id: root
 
     readonly property var actions: [
+        // The lock screen (modules/lock), like Super+L.
+        { label: "Lock", icon: Icons.lock, lock: true },
         // Same as the SUPER + M bind in ~/.config/hypr/conf/keybinds.lua
         { label: "Log out", icon: Icons.logout,
           command: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
@@ -34,7 +36,8 @@ BarPopup {
 
                 onClicked: {
                     root.visible = false
-                    Quickshell.execDetached(modelData.command)
+                    if (modelData.lock) Ui.locked = true
+                    else Quickshell.execDetached(modelData.command)
                 }
 
                 Icon { icon: modelData.icon; color: item.textColor }
