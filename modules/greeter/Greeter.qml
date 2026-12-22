@@ -175,8 +175,13 @@ PanelWindow {
         sourceSize.width: root.width
         sourceSize.height: root.height
     }
-    // Dim it a little, for the clock's sake.
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.25) }
+    // Dim it into the palette's background colour (so it suits light themes
+    // too), for the clock's and the card's sake.
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.activePalette.background
+        opacity: 0.9
+    }
 
     // Clicks anywhere go back to the field.
     MouseArea { anchors.fill: parent; onClicked: field.focusInput() }
