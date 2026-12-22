@@ -10,8 +10,10 @@ import qs.config
 // Palette editor window, opened from Appearance > Theme (the pencil). Edits
 // any of your palettes (see Theme; starting on the one in use, without
 // switching the shell to the others): name, genre, wallpaper and every
-// colour, plus duplicate and delete. Edits go to a draft, previewed across
-// the shell; Save writes it, Cancel or closing the window discards it.
+// colour, plus duplicate and delete. Edits go to a draft, shown as a
+// miniature bar and popup on the palette's wallpaper (ThemePreview) while
+// the shell keeps the theme in use; Save writes it, Cancel or closing the
+// window discards it.
 // New palettes have their own window (NewPalette).
 Scope {
     id: root
@@ -29,21 +31,20 @@ Scope {
         PaletteWindow {
             id: window
             title: "vicshell palettes"
-            status: dirty ? "Unsaved changes (previewing)" : "No changes"
+            status: dirty ? "Unsaved changes" : "No changes"
             canSave: dirty
             onSaved: save()
             onCancelled: cancel()
             onClosed: Ui.paletteEditorOpen = false
 
-            // A draft of every palette: edits change only this, previewed
-            // across the shell, until Save writes it to your palettes.json. Cancel
-            // or closing the window throws it away.
+            // A draft of every palette: edits change only this until Save
+            // writes it to your palettes.json. Cancel or closing the window
+            // throws it away.
             // Follows the file until the first edit (assigning ends the binding).
             property var draft: JSON.parse(JSON.stringify(Theme.rawPalettes))
             // The palette in use and the one being edited, by their names in
-            // the draft. Choosing one to edit doesn't switch the shell to it.
-            // Bound to the saved choice, not Theme.activePalette, which
-            // previewing changes.
+            // the draft. Neither switches the shell until Save: "Use" picks
+            // the one Save switches to.
             property string inUse: savedInUse
             property string editing: savedInUse
 
@@ -58,11 +59,6 @@ Scope {
             readonly property bool dirty:
                 inUse !== savedInUse || JSON.stringify(draft) !== JSON.stringify(Theme.rawPalettes)
 
-            function preview() { if (draft.length > 0) Theme.preview(draft, inUse) }
-            onDraftChanged: preview()
-            onInUseChanged: preview()
-            Component.onDestruction: Theme.endPreview()
-
             onPaletteNameChanged: {
                 nameField.text = shortName
                 deleteButton.confirming = false
@@ -75,7 +71,6 @@ Scope {
             }
 
             function cancel() {
-                Theme.endPreview()
                 Ui.paletteEditorOpen = false
             }
 
@@ -230,7 +225,11 @@ Scope {
                         onPicked: value => window.setWallpaper(value)
                     }
                 }
-                WallpaperPreview {
+                ThemePreview {
+                    colors: Theme.resolve(window.palette)
+                    source: Theme.wallpaperUrl(window.palette)
+                }
+                WallpaperColors {
                     source: Theme.wallpaperUrl(window.palette)
                 }
                 FlexRow {

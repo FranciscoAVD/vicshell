@@ -49,8 +49,6 @@ Scope {
     Component.onCompleted: settle.restart()
 
     function apply() {
-        // Not the palette editor's live preview: ending it syncs again.
-        if (Theme.previewName !== "") return
         if (writer.running) { settle.restart(); return }
         const s = JSON.parse(snapshot)
         const src = s.wallpaper.replace(/^file:\/\//, "")
