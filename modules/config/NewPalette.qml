@@ -7,8 +7,9 @@ import qs.components.settings
 import qs.config
 
 // New palette window, opened from Appearance > Theme (the +): a genre, a
-// name, a wallpaper and every colour, starting from the theme in use. Previewed across
-// the shell while open. Save adds it to your palettes.json (and gives a new
+// name, a wallpaper and every colour, starting from the theme in use. Shown
+// as a miniature bar and popup on its wallpaper (ThemePreview), leaving the
+// theme in use alone until it's saved. Save adds it to your palettes.json (and gives a new
 // genre its wallpaper folder) and switches to it; Cancel or closing the
 // window discards it.
 Scope {
@@ -18,12 +19,11 @@ Scope {
         PaletteWindow {
             id: window
             title: "vicshell new palette"
-            status: problem || "Previewing"
+            status: problem || "Not saved yet"
             canSave: problem === ""
             onSaved: save()
             onCancelled: discard()
             onClosed: Ui.newPaletteOpen = false
-            Component.onDestruction: Theme.endPreview()
 
             // The theme in use when the window opened, with every colour
             // filled in (the built-in ones where it leaves them out).
@@ -46,7 +46,7 @@ Scope {
             readonly property string wallpaper: !newGenre && wallpaperGenre === genre ? pickedWallpaper : ""
             property var colors: Object.assign({}, Theme.fallbackPalette.colors, start.colors ?? {})
             Component.onCompleted: {
-                // Fixed from here on: previewing changes the active palette.
+                // Fixed from here on: the theme the new one started from.
                 start = start
                 nameField.focusInput()
             }
@@ -69,12 +69,6 @@ Scope {
                 const last = list.map(p => p.genre ?? "").lastIndexOf(palette.genre ?? "")
                 list.splice(last >= 0 ? last + 1 : list.length, 0, palette)
                 return list
-            }
-
-            // Preview while it's valid; otherwise show what's saved.
-            onListChanged: {
-                if (problem === "") Theme.preview(list, fullName)
-                else Theme.endPreview()
             }
 
             // The genre folders in the wallpapers folder, plus the genre the
@@ -119,7 +113,6 @@ Scope {
                 Ui.newPaletteOpen = false
             }
             function discard() {
-                Theme.endPreview()
                 Ui.newPaletteOpen = false
             }
 
@@ -165,8 +158,8 @@ Scope {
                         }
                     }
                 }
-                WallpaperPreview {
-                    visible: !window.newGenre && !window.noGenres
+                ThemePreview {
+                    colors: Theme.resolve(window.palette)
                     source: Theme.wallpaperUrl(window.palette)
                 }
                 SettingRow {
