@@ -49,9 +49,10 @@ My Hyprland config, which binds its keys, lives at
 - **Lock screen**: the login screen's look over the session, unlocked with
   your password (PAM's `login` service). It uses Wayland's session lock, so
   the screen stays covered even if the shell dies. Lock from the power menu
-  or over IPC; with [hypridle](https://wiki.hypr.land/Hypr-Ecosystem/hypridle/)
-  it also locks when idle and before suspend (`lock_cmd = qs ipc -p
-  /usr/local/share/vicshell call lock lock`).
+  or over IPC. With [hypridle](https://wiki.hypr.land/Hypr-Ecosystem/hypridle/)
+  installed it also locks when idle and before suspend, as set on the
+  settings window's Lock page: vicshell runs hypridle itself, with a config it
+  writes to `~/.local/state/vicshell/hypridle.conf` (don't start another).
 - **Settings window**: appearance (palette, font, text size, backgrounds,
   border width, corner radius), bar position, date and time, notifications,
   widgets, and default apps. Default apps are the terminal, browser, file

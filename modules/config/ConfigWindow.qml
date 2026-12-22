@@ -24,6 +24,7 @@ Scope {
         { name: "Apps", icon: Icons.terminal, page: "pages/AppsPage.qml" },
         { name: "Bar", icon: Icons.bar, page: "pages/BarPage.qml" },
         { name: "Date & Time", icon: Icons.clock, page: "pages/ClockPage.qml" },
+        { name: "Lock", icon: Icons.lock, page: "pages/LockPage.qml" },
         { name: "Notifications", icon: Icons.bell, page: "pages/NotificationsPage.qml" },
         { name: "Widgets", icon: Icons.widgets, page: "pages/WidgetsPage.qml" },
     ]

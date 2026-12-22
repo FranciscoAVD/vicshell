@@ -31,6 +31,7 @@ Singleton {
     property alias capture: adapter.capture
     property alias system: adapter.system
     property alias launcher: adapter.launcher
+    property alias idle: adapter.idle
 
     // Days in week order, Sunday = 0 as in Date.getDay(): [1, ..., 6, 0]
     // when weeks start on Monday, [0, ..., 6] when on Sunday.
@@ -106,6 +107,15 @@ Singleton {
             property JsonObject launcher: JsonObject {
                 property string apps: "list"
                 property string widgets: "list"
+            }
+            // Locking (modules/lock) when idle and before suspend, through
+            // hypridle (see modules/integration/Idle.qml).
+            property JsonObject idle: JsonObject {
+                // Minutes without input before locking; 0 never locks.
+                // The screens turn off a minute after.
+                property int lockMinutes: 10
+                // Lock before suspending, so it wakes up locked.
+                property bool lockBeforeSleep: true
             }
             property JsonObject capture: JsonObject {
                 // Record desktop audio with screen recordings.
