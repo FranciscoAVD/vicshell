@@ -128,10 +128,30 @@ kept next to them.
 Your palettes are in `~/.config/vicshell/palettes.json`. Until you save
 one, the defaults in the repo's `palettes.json` are used; the first save
 copies them all to your file, which from then on is the only one read.
-Delete it to go back to the defaults. Wallpapers are grouped by genre, one
+Delete it to go back to the defaults.
+
+Palettes are grouped by genre, which is also how wallpapers are kept: one
 folder per genre in `~/Pictures/Wallpapers` (for example
-`~/Pictures/Wallpapers/Berserk`). A palette names its `genre` and its
-`wallpaper`, a file in that folder, and the palette editor offers both.
+`~/Pictures/Wallpapers/Berserk`). In the file each genre lists its
+palettes, in the order they cycle; a palette's `wallpaper` is a file in its
+genre's folder:
+
+```json
+{
+  "genres": [
+    {
+      "name": "Berserk",
+      "palettes": [
+        { "name": "Red", "wallpaper": "berserk-red.jpg", "colors": { "background": "#0d0d0d", … } }
+      ]
+    }
+  ]
+}
+```
+
+A palette's name is unique within its genre; elsewhere (Settings, `theme
+getPalette`) it goes by its full name, "Berserk Red". `colors` are shadcn's
+theme variables (see `config/Theme.qml`). The palette editor edits all of it.
 New palettes (the + by Appearance › Theme) start from the theme in use;
 saving one in a new genre creates its folder.
 

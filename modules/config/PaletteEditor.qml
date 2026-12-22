@@ -48,7 +48,9 @@ Scope {
             property string editing: savedInUse
 
             readonly property var palette: draft.find(p => p.name === editing) ?? draft[0]
+            // Its full name ("Berserk Red"), and its name within its genre ("Red").
             readonly property string paletteName: palette.name
+            readonly property string shortName: Theme.shortName(palette)
 
             // The saved palette in use, as Theme picks it.
             readonly property string savedInUse:
@@ -62,7 +64,7 @@ Scope {
             Component.onDestruction: Theme.endPreview()
 
             onPaletteNameChanged: {
-                nameField.text = paletteName
+                nameField.text = shortName
                 deleteButton.confirming = false
             }
 
@@ -89,29 +91,40 @@ Scope {
             }
 
             // genre: a folder in Theme.wallpapersDir. A new
-            // genre drops the wallpaper, which was a file in the old one.
+            // genre drops the wallpaper, which was a file in the old one, and
+            // renames the palette into it ("Berserk Red" to "Nature Red"), with
+            // a number if that genre has a palette by its name already.
             function setGenre(genre) {
+                if (genre === "" || genre === palette.genre) return
+                const old = paletteName
+                let name = Theme.fullName(genre, shortName)
+                for (let n = 2; draft.some(p => p.name === name); n++)
+                    name = Theme.fullName(genre, `${shortName} ${n}`)
                 change(p => {
-                    if (genre === (p.genre ?? "")) return p
-                    if (genre) p.genre = genre; else delete p.genre
+                    p.genre = genre
+                    p.name = name
                     delete p.wallpaper
                     return p
                 })
+                if (inUse === old) inUse = name
+                editing = name
             }
             // file: a name in the palette's genre folder; empty for none.
             function setWallpaper(file) {
                 change(p => { if (file) p.wallpaper = file; else delete p.wallpaper; return p })
             }
 
-            function canRename(newName) {
-                newName = newName.trim()
+            // newShort: the name within the genre, e.g. "Red".
+            function canRename(newShort) {
+                if (newShort.trim() === "") return false
+                const newName = Theme.fullName(palette.genre, newShort.trim())
                 return newName === paletteName || Theme.paletteNameProblem(newName, draft) === ""
             }
 
-            function rename(newName) {
-                newName = newName.trim()
+            function rename(newShort) {
+                const newName = Theme.fullName(palette.genre, newShort.trim())
                 const old = paletteName
-                if (newName === old || !canRename(newName)) return
+                if (newName === old || !canRename(newShort)) return
                 change(p => { p.name = newName; return p })
                 if (inUse === old) inUse = newName
                 editing = newName
@@ -189,11 +202,11 @@ Scope {
                     label: "Name"
                     TextField {
                         id: nameField
-                        text: window.paletteName
+                        text: window.shortName
                         invalid: !window.canRename(text)
                         onEditingFinished: {
                             if (window.canRename(text)) window.rename(text)
-                            else text = window.paletteName
+                            else text = window.shortName
                         }
                     }
                 }

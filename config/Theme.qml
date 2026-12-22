@@ -25,7 +25,15 @@ Singleton {
     // are used: palettes.json next to shell.qml. Once your file exists it's
     // the only one read; delete it to go back to the defaults.
     //
-    // One entry per palette: { name, genre?, wallpaper?, colors: { ... } }.
+    // Palettes are grouped by genre, in the order they cycle and are listed:
+    //   { "genres": [ { "name": "Berserk", "palettes": [
+    //       { "name": "Red", "wallpaper"?: "berserk-red.jpg", "colors": { ... } },
+    //       ... ] }, ... ] }
+    // Every palette is in a genre, and its name is short, unique within the
+    // genre: the shell knows it by its full name, genre and name ("Berserk
+    // Red", see fullName), which is what Settings stores. A genre is also a
+    // folder of wallpapers in wallpapersDir; `wallpaper` is a file there.
+    //
     // `colors` uses shadcn's theme variables with the same names, as hex
     // values:
     //   background, foreground, card(-foreground), popover(-foreground),
@@ -35,8 +43,12 @@ Singleton {
     //   sidebar-accent(-foreground), sidebar-border, sidebar-ring
     // Components read them camelCased: "card-foreground" -> cardForeground,
     // "chart-1" -> chart1. Hand edits to either file apply live.
+    //
+    // In the shell, palettes are one flat list in file order, each with its
+    // `genre` and full `name`:
     property var palettes: [resolve(fallbackPalette)]
-    // The same palettes as in the file (kebab-case keys), for the editor.
+    // The same palettes with the file's (kebab-case) colour keys, for the
+    // editor: { name (full), genre, wallpaper?, colors }.
     property var rawPalettes: [fallbackPalette]
 
     readonly property string userPalettesPath:
@@ -87,12 +99,11 @@ Singleton {
         }
     }
 
-    // Parse palettes.json; on any problem keep the built-in palette.
+    // Parse palettes.json into the flat list; on any problem keep the
+    // built-in palette.
     function load(json) {
         try {
-            const list = JSON.parse(json).palettes
-            if (!Array.isArray(list) || list.length === 0)
-                throw new Error("no palettes in the file")
+            const list = fromFile(JSON.parse(json))
             rawPalettes = list
             return list.map(resolve)
         } catch (e) {
@@ -100,6 +111,43 @@ Singleton {
             rawPalettes = [fallbackPalette]
             return [resolve(fallbackPalette)]
         }
+    }
+
+    // The file's genres -> the flat list: { name (full), genre, wallpaper?, colors }.
+    function fromFile(data) {
+        if (!Array.isArray(data?.genres))
+            throw new Error('no "genres" list')
+        const list = []
+        for (const g of data.genres) {
+            if (typeof g?.name !== "string" || g.name.trim() === "")
+                throw new Error("a genre without a name")
+            for (const p of g.palettes ?? []) {
+                if (typeof p?.name !== "string" || p.name.trim() === "")
+                    throw new Error(`a palette in "${g.name}" without a name`)
+                const out = { name: fullName(g.name, p.name), genre: g.name }
+                if (p.wallpaper) out.wallpaper = p.wallpaper
+                out.colors = p.colors ?? {}
+                list.push(out)
+            }
+        }
+        if (list.length === 0)
+            throw new Error("no palettes in the file")
+        return list
+    }
+
+    // The flat list -> the file's genres, in the order each genre first
+    // appears.
+    function toFile(list) {
+        const genres = []
+        for (const p of list) {
+            let g = genres.find(g => g.name === p.genre)
+            if (!g) genres.push(g = { name: p.genre, palettes: [] })
+            const out = { name: shortName(p) }
+            if (p.wallpaper) out.wallpaper = p.wallpaper
+            out.colors = p.colors ?? {}
+            g.palettes.push(out)
+        }
+        return { genres: genres }
     }
 
     // One flat object per palette: name, genre, wallpaper and every colour under
@@ -121,7 +169,7 @@ Singleton {
     // Used when palettes.json is missing or broken, and for variables a
     // palette leaves out: Catppuccin Mocha in shadcn's variables.
     readonly property var fallbackPalette: ({
-        name: "Default Theme",
+        name: "Default Dark",
         genre: "Default",
         colors: {
             "background": "#1e1e2e", "foreground": "#cdd6f4",
@@ -173,7 +221,7 @@ Singleton {
         rawPalettes = list
         palettes = list.map(resolve)
         hasUserPalettes = true
-        userFile.setText(JSON.stringify({ palettes: list }, null, 2) + "\n")
+        userFile.setText(JSON.stringify(toFile(list), null, 2) + "\n")
     }
 
     // The active choice is stored by name in Settings; unknown names (e.g. a
@@ -181,7 +229,7 @@ Singleton {
     readonly property var activePalette:
         palettes.find(p => p.name === (previewName || Settings.appearance.palette)) ?? palettes[0]
 
-    // Genres in palettes.json order; "" for palettes without one.
+    // Genres in palettes.json order.
     readonly property var genres: palettes.map(p => p.genre ?? "").filter((g, i, all) => all.indexOf(g) === i)
     function palettesIn(genre) { return palettes.filter(p => (p.genre ?? "") === genre) }
     // "#rrggbb" or "#rrggbbaa"
@@ -199,7 +247,7 @@ Singleton {
     }
 
     // A palette's full name from its genre and short name: "Berserk" and
-    // "Red" make "Berserk Red", so it shows as "Red" within the genre.
+    // "Red" make "Berserk Red". The file stores the short name.
     function fullName(genre, name) { return genre ? `${genre} ${name}` : name }
 
     // Why a genre or a palette's full name can't be used, or "" if it can.
@@ -215,7 +263,8 @@ Singleton {
         return ""
     }
 
-    // A palette's name within its genre: "Berserk Red" in Berserk is "Red".
+    // A palette's short name, within its genre: "Berserk Red" in Berserk is
+    // "Red". The inverse of fullName.
     function shortName(p) {
         return p.genre && p.name.startsWith(p.genre + " ") ? p.name.slice(p.genre.length + 1) : p.name
     }

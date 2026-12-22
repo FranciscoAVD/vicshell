@@ -49,7 +49,7 @@ Singleton {
             id: adapter
 
             property JsonObject appearance: JsonObject {
-                property string palette: "Default Theme"
+                property string palette: "Default Dark"
                 property string font: "JetBrainsMono Nerd Font"
                 property string border: "base"  // base (2px) | thin (1px), see Look.borderWidths
                 // Text and icon sizes: sm | base | md | lg, see Theme.typeScales
