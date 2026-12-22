@@ -18,7 +18,6 @@ FlexColumn {
     property var colors: []
     // The last one copied, shown until another is.
     property string copied: ""
-    property string hovered: ""
 
     Layout.fillWidth: true
     gap: Look.gap.label
@@ -134,7 +133,6 @@ FlexColumn {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.copy(modelData)
-                onContainsMouseChanged: root.hovered = containsMouse ? modelData : (root.hovered === modelData ? "" : root.hovered)
                 activeFocusOnTab: true
                 Keys.onPressed: event => {
                     if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) {
@@ -155,9 +153,7 @@ FlexColumn {
     }
     StyledText {
         visible: root.shown
-        text: root.hovered ? root.hovered + (root.hovered === root.copied ? " · copied" : " · click to copy")
-            : root.copied ? `Copied ${root.copied}`
-            : "Colours in the wallpaper: click one to copy its hex"
+        text: root.copied ? `Copied ${root.copied}` : "Click to copy"
         size: "sm"
         color: Theme.activePalette.mutedForeground
     }
