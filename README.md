@@ -14,6 +14,8 @@ My Hyprland config, which binds its keys, lives at
   (opens the launcher) and the workspaces, has the date and time in the
   middle, and ends with the widgets, the widgets button, settings and power
   menu.
+- **Power menu**: lock, log out, restart and shut down, in an overlay over
+  the whole screen. Mouse, or arrows and Enter; Esc closes it.
 - **Widgets**, each a button with a popup, either on the bar or in the
   drawer: left off the bar, and opened from the widget launcher (the widgets
   button, or Super+W). By default status widgets (system,
@@ -126,6 +128,7 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `palettes` | `toggle` (editor), `create` (new palette) |
 | `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
 | `pass` | `toggle`, `lock` |
+| `power` | `toggle`, `open` (the power menu) |
 | `lock` | `lock` (the lock screen; only the password unlocks), `isLocked` |
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
@@ -213,7 +216,7 @@ config/           singletons: settings, theme, sizes, and services
                   (clipboard, pass, network, system, alarms, …)
 components/       shared controls (buttons, fields, selects, …)
 modules/          windows: bar and its popups, launcher, notifications,
-                  capture, settings, auth prompts, login and lock
+                  power menu, capture, settings, auth prompts, login and lock
                   screens (sharing modules/login), integrations
 scripts/          helpers: pinentry, Claude usage, KDE colours,
                   install-greeter, …

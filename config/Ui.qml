@@ -13,6 +13,9 @@ Singleton {
     // The widget launcher (modules/launcher/WidgetLauncher.qml).
     property bool widgetLauncherOpen: false
 
+    // The power menu (modules/power/PowerOverlay.qml).
+    property bool powerMenuOpen: false
+
     // The lock screen (modules/lock/Lock.qml). Anything may lock; only the
     // lock screen unlocks, on the right password.
     property bool locked: false

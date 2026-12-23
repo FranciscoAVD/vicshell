@@ -161,7 +161,10 @@ PanelWindow {
 
                 IconButton {
                     icon: Icons.power
-                    onClicked: bar.togglePopup(powerMenu)
+                    onClicked: {
+                        bar.togglePopup(null)
+                        Ui.powerMenuOpen = true
+                    }
                 }
             }
         }
@@ -179,8 +182,7 @@ PanelWindow {
 
     // Each widget's popup, by key, made from BarWidgets. They anchor to the
     // bar (not the button) and open on the side away from its screen edge:
-    // the calendar centred along the bar, the others (and the power menu)
-    // lined up with its end.
+    // the calendar centred along the bar, the others lined up with its end.
     property var popups: ({})
     Component.onCompleted: {
         const made = {}
@@ -205,15 +207,8 @@ PanelWindow {
 
     // Only one bar popup open at a time.
     function togglePopup(popup) {
-        for (const p of Object.values(popups).concat([powerMenu]))
+        for (const p of Object.values(popups))
             if (p !== popup) p.visible = false
         popup?.toggle()
-    }
-
-    PowerMenu {
-        id: powerMenu
-        anchorItem: barBox
-        edge: bar.position
-        alignEnd: true
     }
 }

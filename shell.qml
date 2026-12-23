@@ -11,6 +11,7 @@ import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.auth
 import qs.modules.lock
+import qs.modules.power
 
 ShellRoot {
     Background {}
@@ -36,6 +37,7 @@ ShellRoot {
     PolkitPrompt {}
     Pinentry {}
     Lock {}
+    PowerOverlay {}
 
     // qs ipc -p /usr/local/share/vicshell call theme <function>
     IpcHandler {
