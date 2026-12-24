@@ -1,11 +1,12 @@
 # DBeaver in the browser. The free edition does SQL databases (Postgres, MySQL,
 # MariaDB, SQLite, ...), not MongoDB or Redis. It shares a network with the
 # other included templates, so it reaches their databases by container name.
+# Log in as cbadmin. MySQL connections need the driver property
+# allowPublicKeyRetrieval set to true.
 x-vicshell:
-  name: CloudBeaver (DBeaver)
+  name: CloudBeaver
   port: ${PORT:-8978}
   password: ${PASSWORD:-dev}
-  note: Log in as cbadmin. When adding a database, use its container's name as the host (like postgres) and its standard port. MySQL also needs the driver property allowPublicKeyRetrieval set to true.
 
 services:
   cloudbeaver:

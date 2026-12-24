@@ -10,6 +10,7 @@ FlexRow {
 
     property string label
     property string description
+    property color descriptionColor: Theme.activePalette.mutedForeground
     default property alias control: slot.content
 
     Layout.fillWidth: true
@@ -24,7 +25,7 @@ FlexRow {
             visible: root.description !== ""
             text: root.description
             size: "sm"
-            color: Theme.activePalette.mutedForeground
+            color: root.descriptionColor
         }
     }
 

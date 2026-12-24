@@ -225,7 +225,7 @@ ones are in the repo's `containers/`. Put yours in
 name replaces it. To start from an included one, copy it there.
 
 The form's answers reach the file as variables: `${HOST}` (`127.0.0.1`, or
-`0.0.0.0` for the network), `${PORT}` and `${PASSWORD}`. The name becomes the
+`0.0.0.0` with Publish on), `${PORT}` and `${PASSWORD}`. The name becomes the
 Compose project, `${COMPOSE_PROJECT_NAME}`. An `x-vicshell` block, which
 Compose ignores, says what to ask for:
 
@@ -234,7 +234,6 @@ x-vicshell:
   name: Postgres                # shown in the list
   port: ${PORT:-5432}           # the default; leave out if it has no port
   password: ${PASSWORD:-dev}    # the default; leave out if it has none
-  note: For development.        # a tip shown in the form; optional
   url: &url postgres://postgres:${PASSWORD:-dev}@127.0.0.1:${PORT:-5432}/postgres
 
 services:
@@ -252,7 +251,8 @@ opens them to the whole network, whatever the form says.
 The included templates share a Docker network, `vicshell`, which is made the
 first time you create a container. On it, containers reach each other by name
 and standard port, whatever port they're published on: in CloudBeaver, a Postgres
-named `shop` is at host `shop`, port 5432. To put yours on it too, add:
+named `shop` is at host `shop`, port 5432. (Log in to CloudBeaver as
+`cbadmin`.) To put yours on it too, add:
 
 ```yaml
 networks:

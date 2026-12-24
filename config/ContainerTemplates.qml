@@ -20,9 +20,8 @@ Singleton {
     readonly property string userDir:
         (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/vicshell/containers"
 
-    // A–Z: { key, path, name, port, password, note, services, problem }. port
-    // is 0 and password "" when it has none; note is a tip for the form, and
-    // problem why it can't be used.
+    // A–Z: { key, path, name, port, password, services, problem }. port is 0
+    // and password "" when it has none; problem is why it can't be used.
     property var list: []
     property bool loaded: false
     // False when docker has no compose command.
@@ -68,14 +67,13 @@ Singleton {
         for (const record of text.split("\x1e").filter(r => r !== "")) {
             const [path, ok, out] = record.split("\x1f")
             const key = path.slice(path.lastIndexOf("/") + 1).replace(/\.ya?ml$/, "")
-            const t = { key, path, name: key, port: 0, password: "", note: "", services: 1, problem: "" }
+            const t = { key, path, name: key, port: 0, password: "", services: 1, problem: "" }
             if (ok === "ok") {
                 const file = JSON.parse(out)
                 const about = file["x-vicshell"] ?? {}
                 t.name = String(about.name ?? key)
                 t.port = Number(about.port ?? 0) || 0
                 t.password = String(about.password ?? "")
-                t.note = String(about.note ?? "")
                 t.services = Object.keys(file.services ?? {}).length
                 if (t.services === 0) t.problem = "It has no services"
             } else t.problem = out.trim().split("\n").pop() || "Compose can't read it"
@@ -139,10 +137,10 @@ Singleton {
         return ""
     }
     // Letters that need no escaping, as it also goes in the connection URL.
-    function passwordProblem(password, template, network) {
+    function passwordProblem(password, template, publish) {
         if (password === "") return "Give it a password"
         if (!/^[A-Za-z0-9._~-]+$/.test(password)) return "Passwords take letters, digits and . _ ~ -"
-        if (network && password === template.password) return "On the network, use a password other than the default"
+        if (publish && password === template.password) return "To publish it, use a password other than the default"
         return ""
     }
 
@@ -152,12 +150,12 @@ Singleton {
     // the databases. Compose doesn't make networks that aren't one project's.
     readonly property string network: "vicshell"
 
-    function create(template, name, port, password, onNetwork) {
+    function create(template, name, port, password, publish) {
         if (nameProblem(name) !== "") return
         Containers.error = ""
         creating = creating.concat([{ name, template: template.name }])
         // In the environment, so the password isn't on a command line.
-        const environment = { HOST: onNetwork ? "0.0.0.0" : "127.0.0.1" }
+        const environment = { HOST: publish ? "0.0.0.0" : "127.0.0.1" }
         if (template.port > 0) environment.PORT = String(port)
         if (template.password !== "") environment.PASSWORD = password
         creator.createObject(root, {

@@ -520,21 +520,21 @@ BarPopup {
             Layout.preferredWidth: root.listWidth
             gap: Look.gap.group
 
-            property bool network: false
+            property bool publish: false
             property bool tried: false
             readonly property bool hasPort: (root.template?.port ?? 0) > 0
             readonly property bool hasPassword: (root.template?.password ?? "") !== ""
             readonly property string nameProblem: ContainerTemplates.nameProblem(newName.text.trim())
             readonly property string portProblem: hasPort ? ContainerTemplates.portProblem(newPort.text.trim()) : ""
             readonly property string passwordProblem: hasPassword
-                ? ContainerTemplates.passwordProblem(newPassword.text, root.template, network) : ""
+                ? ContainerTemplates.passwordProblem(newPassword.text, root.template, publish) : ""
             readonly property string problem: nameProblem || portProblem || passwordProblem
             readonly property bool oldData: ContainerTemplates.dataProjects.includes(newName.text.trim())
 
             function save() {
                 tried = true
                 if (problem !== "") return
-                ContainerTemplates.create(root.template, newName.text.trim(), Number(newPort.text), newPassword.text, network)
+                ContainerTemplates.create(root.template, newName.text.trim(), Number(newPort.text), newPassword.text, publish)
                 newPassword.clear()
                 root.showList()
             }
@@ -542,7 +542,7 @@ BarPopup {
             onVisibleChanged: {
                 if (!visible) return
                 tried = false
-                network = false
+                publish = false
                 newName.text = ContainerTemplates.freeName(root.template)
                 newPort.text = hasPort ? String(ContainerTemplates.freePort(root.template)) : ""
                 newPassword.text = root.template.password
@@ -577,30 +577,16 @@ BarPopup {
                     onAccepted: createForm.save()
                 }
             }
-            StyledText { text: "Reachable from" }
-            SegmentedControl {
-                model: ["This computer", "Network"]
-                currentIndex: createForm.network ? 1 : 0
-                onActivated: index => createForm.network = index === 1
-            }
-            StyledText {
-                visible: createForm.network
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                size: "sm"
-                color: Theme.activePalette.destructive
-                text: "Anyone on your network can reach it: Docker's ports can bypass firewalls such as ufw."
-                    + (createForm.hasPassword ? "" : " This template has no password.")
-            }
-            StyledText {
-                readonly property string note: root.template?.note ?? ""
-                visible: note !== ""
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                size: "sm"
-                color: Theme.activePalette.mutedForeground
-                textFormat: Text.PlainText
-                text: note
+            SettingRow {
+                label: "Publish"
+                description: createForm.publish ? "Open to your network" : "Only this computer can reach it"
+                descriptionColor: createForm.publish ? Theme.activePalette.destructive
+                                                     : Theme.activePalette.mutedForeground
+
+                Toggle {
+                    checked: createForm.publish
+                    onToggled: checked => createForm.publish = checked
+                }
             }
             StyledText {
                 visible: createForm.oldData
