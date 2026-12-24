@@ -15,10 +15,14 @@ Singleton {
     property bool watching: false
 
     // Running first, then A–Z:
-    //   { id, name, image, state, status, ports, links }
+    //   { id, name, image, state, status, ports, links, project, template,
+    //     url, urlPort }
     // state is docker's (running, exited, paused, created, restarting,
     // removing, dead), status its description ("Up 2 hours (healthy)"),
-    // ports the published host ports, links the web addresses to try.
+    // ports the published host ports, links the web addresses to try. project
+    // is its Compose project, if any, and template whether that was made from
+    // one of ContainerTemplates; url is how to connect to it, from its
+    // vicshell.url label, and urlPort the port in that.
     property var list: []
     readonly property var byId: list.reduce((all, c) => { all[c.id] = c; return all }, {})
     readonly property int running: list.filter(c => c.state === "running").length
@@ -47,7 +51,11 @@ Singleton {
 
     Process {
         id: query
-        command: ["sh", "-c", "command -v docker > /dev/null || exit 127; exec docker ps --all --format '{{json .}}'"]
+        command: ["sh", "-c", "command -v docker > /dev/null || exit 127; exec docker ps --all --format \"$1\"", "sh", format]
+        // Labels one by one: docker's own list of them can't be taken apart
+        // when a value has a comma.
+        readonly property string format: ["{{json .}}", ...["com.docker.compose.project",
+            "com.docker.compose.project.config_files", "vicshell.url"].map(l => `{{.Label "${l}"}}`)].join("\t")
         stdout: StdioCollector { id: queryOut }
         stderr: StdioCollector { id: queryErr }
         onExited: code => {
@@ -63,10 +71,12 @@ Singleton {
         }
     }
 
-    // One JSON object per line.
+    // A line each: a JSON object, then the labels asked for, tab-separated.
     function parse(text) {
         return text.split("\n").filter(l => l !== "").map(l => {
-            const c = JSON.parse(l)
+            const [json, project, files, url] = l.split("\t")
+            const c = JSON.parse(json)
+            const urlPort = Number(url.match(/:(\d+)(?:[/?]|$)/)?.[1] ?? 0)
             return {
                 id: c.ID,
                 // Linked containers have several names, comma-separated.
@@ -75,7 +85,14 @@ Singleton {
                 state: c.State,
                 status: c.Status,
                 ports: hostPorts(c.Ports),
-                links: webLinks(c.Ports),
+                // A database's port is no use in a browser.
+                links: webLinks(c.Ports).filter(link => url === "" || /^https?:/.test(url)
+                    || !link.endsWith(":" + urlPort)),
+                project,
+                template: [ContainerTemplates.includedDir, ContainerTemplates.userDir]
+                    .some(dir => files.startsWith(dir + "/")),
+                url,
+                urlPort,
             }
         }).sort((a, b) => (b.state === "running") - (a.state === "running")
             || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
@@ -104,12 +121,28 @@ Singleton {
     // action is a docker command, one of `doing`. Several containers can be
     // busy at once, each with one action at a time.
     function run(action, id) {
+        start(action, id, ["docker", action, id])
+    }
+
+    // Delete a container made from a template, with the rest of its project
+    // (other containers and its network), and with `data` its volumes too.
+    function removeProject(id, data) {
+        const project = byId[id]?.project
+        if (!project || !byId[id].template) return
+        // From /, as compose would use a compose.yaml in the current folder.
+        start("rm", id, ["sh", "-c", `cd / && docker compose --progress quiet -p "$1" down || exit
+            [ "$2" = data ] || exit 0
+            volumes=$(docker volume ls --quiet --filter "label=com.docker.compose.project=$1") || exit
+            [ -z "$volumes" ] || docker volume rm $volumes > /dev/null`, "sh", project, data ? "data" : ""])
+    }
+
+    function start(action, id, command) {
         if (!byId[id] || busy[id] || !doing[action]) return
         error = ""
         busy = Object.assign({}, busy, { [id]: doing[action] })
         actionProcess.createObject(root, {
             container: id, name: byId[id].name, action: action,
-            command: ["docker", action, id],
+            command: command,
         }).running = true
     }
 
@@ -126,14 +159,36 @@ Singleton {
                 const left = Object.assign({}, root.busy)
                 delete left[container]
                 root.busy = left
-                if (code !== 0) {
-                    root.error = actionErr.text.trim() || `docker ${action} failed`
-                    // Stopping can outlast the popup.
-                    if (!root.watching) root.notify(`Couldn't ${action === "rm" ? "delete" : action} ${name}`, root.error)
-                }
+                if (code !== 0) root.fail(`Couldn't ${action === "rm" ? "delete" : action} ${name}`,
+                    actionErr.text.trim() || `docker ${action} failed`)
                 root.refresh()
                 process.destroy()
             }
+        }
+    }
+
+    // Shown in the popup, or as a notification if it has closed by then.
+    function fail(summary, text) {
+        error = text
+        if (!watching) notify(summary, text)
+    }
+
+    // Copy how to connect. It has the password in it, so it's marked for the
+    // clipboard history to skip, and goes through stdin, not a command line.
+    function copyUrl(id) {
+        if (!byId[id]?.url || copier.running) return
+        copier.url = byId[id].url
+        copier.running = true
+    }
+    Process {
+        id: copier
+        property string url
+        command: ["wl-copy", "--sensitive"]
+        stdinEnabled: true
+        onStarted: { write(url); url = ""; stdinEnabled = false }
+        onExited: code => {
+            stdinEnabled = true
+            root.notify(code === 0 ? "Copied connection URL" : "Couldn't copy the connection URL", "")
         }
     }
 

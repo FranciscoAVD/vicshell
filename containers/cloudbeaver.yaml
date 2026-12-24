@@ -1,0 +1,36 @@
+# DBeaver in the browser. The free edition does SQL databases (Postgres, MySQL,
+# MariaDB, SQLite, ...), not MongoDB or Redis. It shares a network with the
+# other included templates, so it reaches their databases by container name.
+x-vicshell:
+  name: CloudBeaver (DBeaver)
+  port: ${PORT:-8978}
+  password: ${PASSWORD:-dev}
+  note: Log in as cbadmin. When adding a database, use its container's name as the host (like postgres) and its standard port. MySQL also needs the driver property allowPublicKeyRetrieval set to true.
+
+services:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.3
+    container_name: ${COMPOSE_PROJECT_NAME}
+    environment:
+      # Sets it up at first start, instead of its setup pages.
+      CB_SERVER_NAME: CloudBeaver
+      CB_ADMIN_NAME: cbadmin
+      CB_ADMIN_PASSWORD: ${PASSWORD:-dev}
+      # Straight to the login page.
+      CLOUDBEAVER_APP_ANONYMOUS_ACCESS_ENABLED: "false"
+      # Take any password the form does.
+      CLOUDBEAVER_POLICY_MIN_LENGTH: "1"
+      CLOUDBEAVER_POLICY_REQUIRE_MIXED_CASE: "false"
+      CLOUDBEAVER_POLICY_MIN_NUMBER_COUNT: "0"
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-8978}:8978"
+    volumes:
+      - data:/opt/cloudbeaver/workspace
+
+volumes:
+  data:
+
+networks:
+  default:
+    name: vicshell
+    external: true

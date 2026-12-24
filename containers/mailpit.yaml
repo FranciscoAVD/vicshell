@@ -1,0 +1,29 @@
+# Catches the email an app sends (to PORT, over SMTP) and shows it on a web
+# page, which gets any free port.
+x-vicshell:
+  name: Mailpit
+  port: ${PORT:-1025}
+  url: &url smtp://127.0.0.1:${PORT:-1025}
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1
+    container_name: ${COMPOSE_PROJECT_NAME}
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-1025}:1025"
+      - "${HOST:-127.0.0.1}::8025"
+    volumes:
+      - data:/data
+    labels:
+      vicshell.url: *url
+
+volumes:
+  data:
+
+# Shared by the included templates, so CloudBeaver can reach the databases by name.
+networks:
+  default:
+    name: vicshell
+    external: true

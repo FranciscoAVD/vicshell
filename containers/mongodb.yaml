@@ -1,0 +1,30 @@
+x-vicshell:
+  name: MongoDB
+  port: ${PORT:-27017}
+  password: ${PASSWORD:-dev}
+  url: &url mongodb://root:${PASSWORD:-dev}@127.0.0.1:${PORT:-27017}/?authSource=admin
+
+services:
+  mongodb:
+    image: mongo:8
+    container_name: ${COMPOSE_PROJECT_NAME}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${PASSWORD:-dev}
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-27017}:27017"
+    volumes:
+      - data:/data/db
+      - config:/data/configdb
+    labels:
+      vicshell.url: *url
+
+volumes:
+  data:
+  config:
+
+# Shared by the included templates, so CloudBeaver can reach the databases by name.
+networks:
+  default:
+    name: vicshell
+    external: true

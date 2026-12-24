@@ -1,0 +1,28 @@
+x-vicshell:
+  name: MySQL
+  port: ${PORT:-3306}
+  password: ${PASSWORD:-dev}
+  url: &url mysql://root:${PASSWORD:-dev}@127.0.0.1:${PORT:-3306}/app
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ${COMPOSE_PROJECT_NAME}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PASSWORD:-dev}
+      MYSQL_DATABASE: app
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-3306}:3306"
+    volumes:
+      - data:/var/lib/mysql
+    labels:
+      vicshell.url: *url
+
+volumes:
+  data:
+
+# Shared by the included templates, so CloudBeaver can reach the databases by name.
+networks:
+  default:
+    name: vicshell
+    external: true

@@ -35,7 +35,10 @@ My Hyprland config, which binds its keys, lives at
     and clear after a set time. Lock makes gpg-agent forget the passphrase.
   - **Containers**: Docker's containers. Start, stop, restart, pause and
     delete them, open their published ports in the browser, and follow logs
-    or get a shell in a terminal.
+    or get a shell in a terminal. Make new ones from templates: Postgres,
+    Redis, MySQL, MongoDB, Mailpit, CloudBeaver (DBeaver in
+    the browser), or your own. See
+    [Container templates](#container-templates).
   - **Alarms and timers**.
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps. Results show as a list or a
@@ -79,7 +82,8 @@ My Hyprland config, which binds its keys, lives at
 - System: `nvidia-smi` for NVIDIA GPU stats
 - Alarms: `ffplay` (ffmpeg)
 - Passwords: `pass`, `gnupg`
-- Containers: `docker`, usable without sudo
+- Containers: `docker`, usable without sudo, and `docker-compose` for
+  templates
 - Authentication: polkit
 - Login screen: `greetd`
 - Locking when idle and before suspend: `hypridle`
@@ -103,7 +107,8 @@ don't run another notification daemon or polkit agent alongside it.
 
 Your own files stay in your home: settings and alarms in
 `~/.local/state/vicshell`, palettes in `~/.config/vicshell/palettes.json`,
-wallpapers in `~/Pictures/Wallpapers`.
+container templates in `~/.config/vicshell/containers`, wallpapers in
+`~/Pictures/Wallpapers`.
 
 For GPG passphrase prompts, point gpg-agent at the pinentry and reload it:
 
@@ -211,6 +216,54 @@ theme variables (see `config/Theme.qml`). The palette editor edits all of it.
 New palettes (the + by Appearance › Theme) start from the theme in use;
 saving one in a new genre creates its folder.
 
+## Container templates
+
+The + in the Containers popup makes a container from a template, which is a
+[Compose file](https://docs.docker.com/reference/compose-file/). The included
+ones are in the repo's `containers/`. Put yours in
+`~/.config/vicshell/containers/<name>.yaml`; one with an included one's file
+name replaces it. To start from an included one, copy it there.
+
+The form's answers reach the file as variables: `${HOST}` (`127.0.0.1`, or
+`0.0.0.0` for the network), `${PORT}` and `${PASSWORD}`. The name becomes the
+Compose project, `${COMPOSE_PROJECT_NAME}`. An `x-vicshell` block, which
+Compose ignores, says what to ask for:
+
+```yaml
+x-vicshell:
+  name: Postgres                # shown in the list
+  port: ${PORT:-5432}           # the default; leave out if it has no port
+  password: ${PASSWORD:-dev}    # the default; leave out if it has none
+  note: For development.        # a tip shown in the form; optional
+  url: &url postgres://postgres:${PASSWORD:-dev}@127.0.0.1:${PORT:-5432}/postgres
+
+services:
+  postgres:
+    image: postgres:18
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-5432}:5432"
+    labels:
+      vicshell.url: *url        # adds "Copy connection URL"
+```
+
+Write `${HOST:-127.0.0.1}:` in front of published ports: without it Docker
+opens them to the whole network, whatever the form says.
+
+The included templates share a Docker network, `vicshell`, which is made the
+first time you create a container. On it, containers reach each other by name
+and standard port, whatever port they're published on: in CloudBeaver, a Postgres
+named `shop` is at host `shop`, port 5432. To put yours on it too, add:
+
+```yaml
+networks:
+  default:
+    name: vicshell
+    external: true
+```
+
+To use one of these files without vicshell, run `docker network create
+vicshell` first.
+
 ## Layout
 
 ```
@@ -224,6 +277,7 @@ modules/          windows: bar and its popups, launcher, notifications,
                   screens (sharing modules/login), integrations
 scripts/          helpers: pinentry, Claude usage, KDE colours,
                   install-greeter, …
+containers/       container templates (Compose files)
 palettes.json     default colour palettes
 ```
 

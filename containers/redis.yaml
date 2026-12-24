@@ -1,0 +1,26 @@
+x-vicshell:
+  name: Redis
+  port: ${PORT:-6379}
+  password: ${PASSWORD:-dev}
+  url: &url redis://:${PASSWORD:-dev}@127.0.0.1:${PORT:-6379}
+
+services:
+  redis:
+    image: redis:8
+    container_name: ${COMPOSE_PROJECT_NAME}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${PASSWORD:-dev}"]
+    ports:
+      - "${HOST:-127.0.0.1}:${PORT:-6379}:6379"
+    volumes:
+      - data:/data
+    labels:
+      vicshell.url: *url
+
+volumes:
+  data:
+
+# Shared by the included templates, so CloudBeaver can reach the databases by name.
+networks:
+  default:
+    name: vicshell
+    external: true
