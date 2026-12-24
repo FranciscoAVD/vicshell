@@ -74,7 +74,7 @@ BarPopup {
             Action {
                 icon: Icons.region
                 text: "Screenshot"
-                hint: "Super+S"
+                hint: "Print"
                 onClicked: root.run(() => Capture.pick("screenshot"))
             }
             Action {

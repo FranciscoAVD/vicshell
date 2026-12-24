@@ -17,11 +17,10 @@ My Hyprland config, which binds its keys, lives at
 - **Power menu**: lock, log out, restart and shut down, in an overlay over
   the whole screen. Mouse, or arrows and Enter; Esc closes it.
 - **Widgets**, each a button with a popup, either on the bar or in the
-  drawer: left off the bar, and opened from the widget launcher (the widgets
-  button, or Super+W). By default status widgets (system,
-  network, notifications) sit on the bar and tools are in the drawer; a
-  recording or a ringing alarm brings its widget out onto the bar. Each can
-  be moved or turned off in Settings › Widgets:
+  drawer: left off the bar, and opened from the widget launcher. By default
+  status widgets (system, network, notifications) sit on the bar and tools
+  are in the drawer; a recording or a ringing alarm brings its widget out
+  onto the bar. Each can be moved or turned off in Settings › Widgets:
   - **AI**: Claude Code's current model and this week's token use, read from
     local transcripts.
   - **System**: CPU, memory, disk and GPU use and temperatures.
@@ -36,16 +35,15 @@ My Hyprland config, which binds its keys, lives at
   - **Containers**: Docker's containers. Start, stop, restart, pause and
     delete them, open their published ports in the browser, and follow logs
     or get a shell in a terminal. Make new ones from templates: Postgres,
-    Redis, MySQL, MongoDB, Mailpit, CloudBeaver (DBeaver in
-    the browser), or your own. See
-    [Container templates](#container-templates).
+    Redis, MySQL, MongoDB, Mailpit, CloudBeaver (DBeaver in the browser), or
+    your own. See [Container templates](#container-templates).
   - **Alarms and timers**.
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps. Results show as a list or a
   4-column grid (Settings › Apps).
-- **Widget launcher** (Super+W, or the bar's widgets button): search the
-  bar's widgets, on the bar or in the drawer, and open one. List or grid
-  (Settings › Widgets).
+- **Widget launcher** (the bar's widgets button, or Super+Alt+Space in my
+  Hyprland config): search the bar's widgets, on the bar or in the drawer,
+  and open one. List or grid (Settings › Widgets).
 - **Notifications**: vicshell is the session's notification server.
 - **Authentication prompts**: vicshell is the polkit agent (pkexec, admin
   actions in apps, mounting drives) and GPG's pinentry. Both share one
@@ -62,8 +60,8 @@ My Hyprland config, which binds its keys, lives at
   settings window's Lock page: vicshell runs hypridle itself, with a config it
   writes to `~/.local/state/vicshell/hypridle.conf` (don't start another).
 - **Settings window**: appearance (palette, font, text size, backgrounds,
-  border width, corner radius), bar position, date and time, notifications,
-  widgets, and default apps. Default apps are the terminal, browser, file
+  border width, corner radius), bar position, date and time, locking,
+  notifications, widgets, and default apps. Default apps are the terminal, browser, file
   manager and text editor, set through the freedesktop standards, so other
   programs use them too.
 - **Theming**: palettes in `palettes.json`, editable in a palette editor.
@@ -82,8 +80,8 @@ My Hyprland config, which binds its keys, lives at
 - System: `nvidia-smi` for NVIDIA GPU stats
 - Alarms: `ffplay` (ffmpeg)
 - Passwords: `pass`, `gnupg`
-- Containers: `docker`, usable without sudo, and `docker-compose` for
-  templates
+- Containers: `docker`, usable without sudo; for templates, `docker-compose`
+  and `ss` (iproute2)
 - Authentication: polkit
 - Login screen: `greetd`
 - Locking when idle and before suspend: `hypridle`
@@ -135,13 +133,13 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `settings` | `toggle` |
 | `widgets` | `toggle`, `open` (the widget launcher), `popup <widget>` (open a widget's popup) |
 | `palettes` | `toggle` (editor), `create` (new palette) |
-| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers`, `alarms` | `toggle` |
+| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `power` | `toggle`, `open` (the power menu) |
 | `lock` | `lock` (the lock screen; only the password unlocks), `isLocked` |
 | `notifications` | `toggle`, `toggleDnd`, `clear` |
 | `capture` | `screenshot` (pick what to shoot), `screen`, `record`, `stop` |
-| `alarms` | `timer <minutes>`, `ringNow` |
+| `alarms` | `toggle`, `timer <minutes>`, `ringNow` |
 | `greeter` | `sync` (copy the palette, wallpaper and settings for the login screen now) |
 | `theme` | `cyclePalette`, `prevPalette` (within the genre), `cycleGenre`, `prevGenre`, `getPalette`, `cycleFont`, `prevFont`, `getFont` |
 
@@ -227,7 +225,7 @@ name replaces it. To start from an included one, copy it there.
 The form's answers reach the file as variables: `${HOST}` (`127.0.0.1`, or
 `0.0.0.0` with Publish on), `${PORT}` and `${PASSWORD}`. The name becomes the
 Compose project, `${COMPOSE_PROJECT_NAME}`. An `x-vicshell` block, which
-Compose ignores, says what to ask for:
+Compose ignores, says how to list it and what to ask for:
 
 ```yaml
 x-vicshell:
@@ -251,9 +249,9 @@ opens them to the whole network, whatever the form says.
 
 The included templates share a Docker network, `vicshell`, which is made the
 first time you create a container. On it, containers reach each other by name
-and standard port, whatever port they're published on: in CloudBeaver, a Postgres
-named `shop` is at host `shop`, port 5432. (Log in to CloudBeaver as
-`cbadmin`.) To put yours on it too, add:
+and standard port, whatever port they're published on: in CloudBeaver (log in
+as `cbadmin`), a Postgres named `shop` is at host `shop`, port 5432. To put
+yours on it too, add:
 
 ```yaml
 networks:
@@ -271,7 +269,7 @@ vicshell` first.
 shell.qml         entry point: the bar, windows and services
 greeter.qml       entry point of the login screen (greetd)
 config/           singletons: settings, theme, sizes, and services
-                  (clipboard, pass, network, system, alarms, …)
+                  (clipboard, pass, network, system, containers, alarms, …)
 components/       shared controls (buttons, fields, selects, …)
 modules/          windows: bar and its popups, launcher, notifications,
                   power menu, capture, settings, auth prompts, login and lock

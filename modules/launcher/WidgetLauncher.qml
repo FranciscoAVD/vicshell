@@ -8,7 +8,7 @@ import qs.components
 import qs.config
 import qs.modules.bar
 
-// Widget launcher (Super+W, or the bar's widgets button): like the app
+// Widget launcher (Super+Alt+Space, or the bar's widgets button): like the app
 // launcher, but for the bar's widgets. A
 // search box in the middle of the focused screen with the widgets in
 // BarWidgets that are turned on, whether on the bar or in the drawer.
