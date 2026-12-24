@@ -18,9 +18,9 @@ My Hyprland config lives at
   the whole screen. Mouse, or arrows and Enter; Esc closes it.
 - **Widgets**, each a button with a popup, either on the bar or in the
   drawer: left off the bar, and opened from the widget launcher. By default
-  status widgets (system, network, notifications) sit on the bar and tools
-  are in the drawer; a recording or a ringing alarm brings its widget out
-  onto the bar. Each can be moved or turned off in Settings › Widgets:
+  status widgets (system, network, tray, notifications) sit on the bar and
+  tools are in the drawer; a recording or a ringing alarm brings its widget
+  out onto the bar. Each can be moved or turned off in Settings › Widgets:
   - **AI**: Claude Code's current model and this week's token use, read from
     local transcripts.
   - **System**: CPU, memory, disk and GPU use and temperatures.
@@ -38,6 +38,8 @@ My Hyprland config lives at
     Redis, MySQL, MongoDB, Mailpit, CloudBeaver (DBeaver in the browser), or
     your own. See [Container templates](#container-templates).
   - **Alarms and timers**.
+  - **Tray**: apps running in the background with a system tray icon, and
+    their menus. Its button shows only while there are any.
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps. Results show as a list or a
   4-column grid (Settings › Apps).
@@ -133,7 +135,7 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `settings` | `toggle` |
 | `widgets` | `toggle`, `open` (the widget launcher), `popup <widget>` (open a widget's popup) |
 | `palettes` | `toggle` (editor), `create` (new palette) |
-| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers` | `toggle` |
+| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers`, `tray` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `power` | `toggle`, `open` (the power menu) |
 | `lock` | `lock` (the lock screen; only the password unlocks), `isLocked` |

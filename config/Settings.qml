@@ -20,6 +20,10 @@ Singleton {
         (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
         + "/vicshell"
 
+    // The saved choices are in (or there are none). Until then the maps
+    // (bar.widgets, bar.drawer) read as empty.
+    property bool loaded: false
+
     property alias appearance: adapter.appearance
     property alias clock: adapter.clock
     property alias calendar: adapter.calendar
@@ -46,6 +50,8 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
+        onLoaded: root.loaded = true
+        onLoadFailed: root.loaded = true
 
         JsonAdapter {
             id: adapter

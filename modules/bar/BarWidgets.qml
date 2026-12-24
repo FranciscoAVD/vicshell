@@ -86,6 +86,15 @@ Singleton {
             settings: Component { AlarmSettings {} }
         },
         BarWidget {
+            key: "tray"; name: "Tray"; detail: "Apps running in the background"
+            icon: Icons.tray
+            available: Tray.items.length > 0
+            attention: Tray.attention
+            attentionNote: "when an app in it wants attention"
+            button: Component { TrayButton {} }
+            popup: Component { TrayPopup {} }
+        },
+        BarWidget {
             key: "notifications"; name: "Notifications"; detail: "Recent notifications"
             icon: Icons.bell
             button: Component { NotificationButton {} }
