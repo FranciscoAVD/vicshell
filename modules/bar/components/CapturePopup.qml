@@ -31,17 +31,10 @@ BarPopup {
         id: action
         property string icon
         property string text
-        property string hint
         Layout.preferredWidth: root.contentWidth
 
         Icon { icon: action.icon }
         StyledText { Layout.fillWidth: true; text: action.text }
-        StyledText {
-            visible: action.hint !== ""
-            size: "sm"
-            color: Theme.activePalette.mutedForeground
-            text: action.hint
-        }
     }
 
     FlexColumn {
@@ -74,20 +67,17 @@ BarPopup {
             Action {
                 icon: Icons.region
                 text: "Screenshot"
-                hint: "Print"
                 onClicked: root.run(() => Capture.pick("screenshot"))
             }
             Action {
                 icon: Icons.monitor
                 text: "Full screen"
-                hint: "Shift+Print"
                 onClicked: root.run(() => Capture.screenshot(Hyprland.focusedMonitor?.name ?? null))
             }
             Action {
                 visible: !Capture.recording
                 icon: Icons.video
                 text: "Record"
-                hint: "Super+Print"
                 onClicked: root.run(() => Capture.pick("record"))
             }
         }

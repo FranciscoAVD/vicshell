@@ -15,7 +15,7 @@ import qs.modules.login
 // on every screen.
 //
 // Locks when Ui.locked is set: from IPC (qs ipc … call lock lock, which
-// Super+L and hypridle use) or the power menu. Unlocks only on the right
+// hypridle uses) or the power menu. Unlocks only on the right
 // password; there's deliberately no unlock call.
 //
 // Each attempt is one PAM conversation (the "login" service, so the same

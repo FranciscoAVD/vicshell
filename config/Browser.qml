@@ -6,8 +6,7 @@ import Quickshell.Io
 
 // The default web browser, as xdg-settings sees it. That's the one place
 // it's set: it handles http(s) links and HTML files in
-// ~/.config/mimeapps.list, which xdg-open, GTK, Qt/KDE apps and Hyprland's
-// browser bind (through gtk-launch) all read.
+// ~/.config/mimeapps.list, which xdg-open and GTK, Qt and KDE apps all read.
 Singleton {
     id: root
 

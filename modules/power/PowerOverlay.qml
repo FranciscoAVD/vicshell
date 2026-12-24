@@ -22,9 +22,9 @@ Scope {
     property string screenName: ""
 
     readonly property var actions: [
-        // The lock screen (modules/lock), like Super+L.
+        // The lock screen (modules/lock).
         { label: "Lock", icon: Icons.lock, lock: true },
-        // Same as the SUPER + M bind in ~/.config/hypr/conf/keybinds.lua
+        // hyprshutdown closes apps first, if it's installed.
         { label: "Log out", icon: Icons.logout,
           command: ["sh", "-c", "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
         { label: "Restart", icon: Icons.restart, command: ["systemctl", "reboot"] },

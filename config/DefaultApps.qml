@@ -6,7 +6,7 @@ import Quickshell
 // Default apps set by MIME type in ~/.config/mimeapps.list. The terminal
 // and browser have their own mechanisms: see Terminal and Browser.
 Singleton {
-    // Opens folders; also Hyprland's file manager bind (through gtk-launch).
+    // Opens folders.
     readonly property MimeDefault fileManager: MimeDefault {
         mimeType: "inode/directory"
         category: "FileManager"

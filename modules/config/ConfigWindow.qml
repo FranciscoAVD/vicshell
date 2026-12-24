@@ -14,7 +14,7 @@ import qs.config
 // To add a section: add an entry to `sections` and a page in pages/.
 //
 // The window is created on open and destroyed on close. A FloatingWindow
-// closed by the compositor (e.g. Hyprland's close bind) emits `closed` and
+// closed by the compositor (e.g. Hyprland) emits `closed` and
 // can't be shown again, so each open gets a fresh one instead.
 Scope {
     id: root

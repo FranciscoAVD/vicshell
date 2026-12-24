@@ -9,7 +9,7 @@ import qs.config
 
 // Screen capture picker: freezes every screen and lets you choose what to
 // capture, by dragging a region, clicking a window or clicking a screen.
-// Opened through Capture.pick() (keybinds, the bar's capture popup, IPC);
+// Opened through Capture.pick() (the bar's capture popup, IPC);
 // confirms into Capture.screenshot() or Capture.startRecording().
 //
 // Esc or right click cancels. All coordinates are global (Hyprland's

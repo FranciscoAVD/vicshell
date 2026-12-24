@@ -1,7 +1,6 @@
 #!/bin/sh
 # Send a test notification over D-Bus (no notify-send needed).
 #   test-notification.sh low|normal|critical
-# Bound to SUPER + ALT + 1/2/3 in ~/.config/hypr/conf/keybinds.lua.
 
 case "$1" in
     low)      byte=0; summary="Low urgency";      body="A quiet test notification." ;;

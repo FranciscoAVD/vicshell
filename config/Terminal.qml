@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // The default terminal, as xdg-terminal-exec sees it. That's the one place
-// it's set: Hyprland's terminal bind, the launcher (for Terminal=true apps)
+// it's set: the launcher (for Terminal=true apps)
 // and other programs all go through xdg-terminal-exec, which picks the
 // first installed terminal listed in ~/.config/xdg-terminals.list.
 Singleton {

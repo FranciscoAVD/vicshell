@@ -5,7 +5,7 @@ A desktop shell for [Hyprland](https://hypr.land), built with
 launcher, notifications, screen capture, a password manager front end and the
 session's authentication prompts, all themed from one set of palettes.
 
-My Hyprland config, which binds its keys, lives at
+My Hyprland config lives at
 [FranciscoAVD/hyprland](https://github.com/FranciscoAVD/hyprland).
 
 ## Features
@@ -41,9 +41,9 @@ My Hyprland config, which binds its keys, lives at
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps. Results show as a list or a
   4-column grid (Settings › Apps).
-- **Widget launcher** (the bar's widgets button, or Super+Alt+Space in my
-  Hyprland config): search the bar's widgets, on the bar or in the drawer,
-  and open one. List or grid (Settings › Widgets).
+- **Widget launcher** (the bar's widgets button): search the bar's widgets,
+  on the bar or in the drawer, and open one. List or grid (Settings ›
+  Widgets).
 - **Notifications**: vicshell is the session's notification server.
 - **Authentication prompts**: vicshell is the polkit agent (pkexec, admin
   actions in apps, mounting drives) and GPG's pinentry. Both share one
@@ -118,10 +118,10 @@ gpg-connect-agent reloadagent /bye
 Without a Wayland session or a running vicshell, it runs the system pinentry
 instead.
 
-## Keybinds
+## IPC
 
-vicshell binds no keys itself. Its popups and actions are IPC calls that
-Hyprland binds to keys:
+vicshell binds no keys itself. Its popups and actions are IPC calls, for
+Hyprland or scripts to run:
 
 ```sh
 qs ipc -p /usr/local/share/vicshell call <target> <function>
