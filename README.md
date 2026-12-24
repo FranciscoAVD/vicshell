@@ -33,6 +33,9 @@ My Hyprland config, which binds its keys, lives at
     Search, copy a password or username, add (generated or typed), edit in a
     terminal, rename or move, and delete. Copies skip the clipboard history
     and clear after a set time. Lock makes gpg-agent forget the passphrase.
+  - **Containers**: Docker's containers. Start, stop, restart, pause and
+    delete them, open their published ports in the browser, and follow logs
+    or get a shell in a terminal.
   - **Alarms and timers**.
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps. Results show as a list or a
@@ -76,6 +79,7 @@ My Hyprland config, which binds its keys, lives at
 - System: `nvidia-smi` for NVIDIA GPU stats
 - Alarms: `ffplay` (ffmpeg)
 - Passwords: `pass`, `gnupg`
+- Containers: `docker`, usable without sudo
 - Authentication: polkit
 - Login screen: `greetd`
 - Locking when idle and before suspend: `hypridle`
@@ -126,7 +130,7 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `settings` | `toggle` |
 | `widgets` | `toggle`, `open` (the widget launcher), `popup <widget>` (open a widget's popup) |
 | `palettes` | `toggle` (editor), `create` (new palette) |
-| `calendar`, `claude`, `system`, `network`, `clipboard`, `alarms` | `toggle` |
+| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers`, `alarms` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `power` | `toggle`, `open` (the power menu) |
 | `lock` | `lock` (the lock screen; only the password unlocks), `isLocked` |

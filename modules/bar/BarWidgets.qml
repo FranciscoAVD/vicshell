@@ -69,6 +69,13 @@ Singleton {
             settings: Component { PassSettings {} }
         },
         BarWidget {
+            key: "containers"; name: "Containers"; detail: "Docker containers"
+            icon: Icons.docker
+            drawer: true
+            button: Component { ContainersButton {} }
+            popup: Component { ContainersPopup {} }
+        },
+        BarWidget {
             key: "alarms"; name: "Alarms"; detail: "Alarms and timers"
             icon: Icons.clock
             drawer: true

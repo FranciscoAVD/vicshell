@@ -69,5 +69,7 @@ QtObject {
     readonly property string drawer: "󰕰"
     readonly property string dots: "󰇘"
     readonly property string pencil: "󰏫"
+    readonly property string docker: "󰡨"
+    readonly property string log: "󰧭"
     readonly property string rename: "󰑕"
 }
