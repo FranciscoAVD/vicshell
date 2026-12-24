@@ -6,8 +6,8 @@ import qs.components
 import qs.config
 
 // Popup with the open windows: one app's, from its icon on the bar, or all
-// of them, from the drawer or IPC. Picking one goes to it, on whichever
-// workspace it is; its × closes it.
+// of them, from the drawer or IPC, with the workspace each is on. Picking one
+// goes to it; its × closes it.
 //
 // Keys: Up/Down to move, Enter to pick, Delete to close the window, Esc to
 // close the popup.
@@ -93,6 +93,14 @@ BarPopup {
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                     text: row.modelData?.title || row.modelData?.appId || ""
+                }
+                StyledText {
+                    readonly property string workspace: Windows.workspace(row.modelData)
+                    visible: workspace !== ""
+                    size: "sm"
+                    color: Theme.activePalette.mutedForeground
+                    textFormat: Text.PlainText
+                    text: `Workspace ${workspace}`
                 }
                 BoxIconButton {
                     Layout.rightMargin: Look.spacing.xs

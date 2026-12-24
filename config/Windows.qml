@@ -32,11 +32,16 @@ Singleton {
     // Hyprland's side of the windows. Kept here so that it's loaded before the
     // first focus(), not by it.
     readonly property var handles: Hyprland.toplevels.values
+    function handle(w) { return handles.find(t => t.wayland === w) ?? null }
+
+    // The name of the workspace a window is on: "2", or "magic" for the
+    // special workspace special:magic. "" until known.
+    function workspace(w) { return handle(w)?.workspace?.name.replace(/^special:/, "") ?? "" }
 
     // Focus a window, going to its workspace. Through Hyprland, as it leaves
     // a window's own activate() alone unless misc:focus_on_activate is on.
     function focus(w) {
-        const address = handles.find(t => t.wayland === w)?.address
+        const address = handle(w)?.address
         if (address) Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${address.replace(/^0x/, "")}" })`)
         else w.activate()
     }
