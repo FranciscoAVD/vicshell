@@ -76,6 +76,32 @@ PanelWindow {
                 onClicked: bar.openLauncher()
             }
             Workspaces { vertical: bar.vertical }
+
+            // Widgets that sit here (open apps, the tray), each after a
+            // divider
+            Repeater {
+                model: BarWidgets.all.filter(w => w.atStart)
+
+                FlexStack {
+                    id: startWidget
+                    required property BarWidget modelData
+                    visible: BarWidgets.onBar(modelData)
+                    vertical: bar.vertical
+                    gap: Look.gap.group
+
+                    Separator {
+                        vertical: !bar.vertical
+                        Layout.fillWidth: false
+                        Layout.fillHeight: false
+                        Layout.preferredWidth: bar.vertical ? bar.thickness / 2 : Look.borderWidth
+                        Layout.preferredHeight: bar.vertical ? Look.borderWidth : bar.thickness / 2
+                    }
+                    WidgetButton {
+                        modelData: startWidget.modelData
+                        onClicked: bar.togglePopup(bar.popups[modelData.key], subject)
+                    }
+                }
+            }
         }
 
         // Anchored rather than in the side groups so it stays centred on
@@ -109,15 +135,8 @@ PanelWindow {
                 // Each widget's button, from BarWidgets, unless it's in
                 // the drawer (or turned off).
                 Repeater {
-                    model: BarWidgets.all
-
-                    Loader {
-                        required property BarWidget modelData
-                        active: !modelData.fixed
-                        visible: BarWidgets.onBar(modelData)
-                        sourceComponent: modelData.button
-                        onLoaded: item.clicked.connect(() => bar.togglePopup(bar.popups[modelData.key]))
-                    }
+                    model: BarWidgets.all.filter(w => !w.fixed && !w.atStart)
+                    WidgetButton { onClicked: bar.togglePopup(bar.popups[modelData.key], subject) }
                 }
                 // Opens the widget launcher, which lists every widget,
                 // including those in the drawer (not on the bar).
@@ -182,14 +201,16 @@ PanelWindow {
 
     // Each widget's popup, by key, made from BarWidgets. They anchor to the
     // bar (not the button) and open on the side away from its screen edge:
-    // the calendar centred along the bar, the others lined up with its end.
+    // the calendar centred along the bar, the others lined up with the end
+    // of it that they're at.
     property var popups: ({})
     Component.onCompleted: {
         const made = {}
         for (const w of BarWidgets.all) {
             // Parented to barBox: a popup parented to the bar window itself
             // crashes Quickshell on load.
-            const p = w.popup.createObject(barBox, { anchorItem: barBox, alignEnd: !w.fixed })
+            const p = w.popup.createObject(barBox, { anchorItem: barBox,
+                align: w.fixed ? "center" : w.atStart ? "start" : "end" })
             p.edge = Qt.binding(() => bar.position)
             made[w.key] = p
         }
@@ -206,9 +227,9 @@ PanelWindow {
     }
 
     // Only one bar popup open at a time.
-    function togglePopup(popup) {
+    function togglePopup(popup, subject = null) {
         for (const p of Object.values(popups))
             if (p !== popup) p.visible = false
-        popup?.toggle()
+        popup?.toggle(subject)
     }
 }

@@ -11,16 +11,17 @@ My Hyprland config lives at
 ## Features
 
 - **Bar** on any screen edge, floating or stuck. Starts with the Arch logo
-  (opens the launcher) and the workspaces, has the date and time in the
-  middle, and ends with the widgets, the widgets button, settings and power
-  menu.
+  (opens the launcher), the workspaces, open apps and the tray, has the date
+  and time in the middle, and ends with the other widgets, the widgets
+  button, settings and power menu.
 - **Power menu**: lock, log out, restart and shut down, in an overlay over
   the whole screen. Mouse, or arrows and Enter; Esc closes it.
 - **Widgets**, each a button with a popup, either on the bar or in the
   drawer: left off the bar, and opened from the widget launcher. By default
-  status widgets (system, network, tray, notifications) sit on the bar and
-  tools are in the drawer; a recording or a ringing alarm brings its widget
-  out onto the bar. Each can be moved or turned off in Settings › Widgets:
+  status widgets (open apps, tray, system, network, notifications) sit on
+  the bar and tools are in the drawer; a recording or a ringing alarm brings
+  its widget out onto the bar. Each can be moved or turned off in Settings ›
+  Widgets:
   - **AI**: Claude Code's current model and this week's token use, read from
     local transcripts.
   - **System**: CPU, memory, disk and GPU use and temperatures.
@@ -38,8 +39,10 @@ My Hyprland config lives at
     Redis, MySQL, MongoDB, Mailpit, CloudBeaver (DBeaver in the browser), or
     your own. See [Container templates](#container-templates).
   - **Alarms and timers**.
-  - **Tray**: apps running in the background with a system tray icon, and
-    their menus. Its button shows only while there are any.
+  - **Open apps**: an icon for each app with a window open. Click to go to
+    it, or to pick between its windows; right click to also close them.
+  - **Tray**: the icons of apps running in the background, each opening its
+    menu.
   - **Notifications**: a notification center with do not disturb.
 - **App launcher**: search installed apps. Results show as a list or a
   4-column grid (Settings › Apps).
@@ -135,7 +138,7 @@ qs ipc -p /usr/local/share/vicshell call <target> <function>
 | `settings` | `toggle` |
 | `widgets` | `toggle`, `open` (the widget launcher), `popup <widget>` (open a widget's popup) |
 | `palettes` | `toggle` (editor), `create` (new palette) |
-| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers`, `tray` | `toggle` |
+| `calendar`, `claude`, `system`, `network`, `clipboard`, `containers`, `windows`, `tray` | `toggle` |
 | `pass` | `toggle`, `lock` |
 | `power` | `toggle`, `open` (the power menu) |
 | `lock` | `lock` (the lock screen; only the password unlocks), `isLocked` |
@@ -293,5 +296,6 @@ add one:
    settings, also write `<Name>Settings.qml`, holding its `SettingRow`s.
 2. Add a `BarWidget` to `BarWidgets.all`, where it should appear. Give it a
    `key`, `name`, `detail` and `icon`, its `button`, `popup` and `settings`
-   components, and whether it starts in the `drawer`. Set `available` and
-   `attention` if it needs them; they're live bindings.
+   components, and whether it starts in the `drawer`. Set `atStart` to put
+   it after the workspaces, and `available` and `attention` if it needs
+   them; those two are live bindings.

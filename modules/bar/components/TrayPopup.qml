@@ -2,14 +2,15 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 import qs.components
 import qs.config
 
-// Popup from the bar's tray button: the apps in the system tray. Picking one
-// opens its menu, which replaces the list, as do submenus. It isn't asked to
-// activate (a click on its icon) unless it has no menu: many apps take that
-// and do nothing, and there's no telling which.
+// Popup for the apps in the system tray. From an app's icon on the bar, it's
+// just that app's menu (`subject`), with no list to go back to. From the
+// drawer or IPC, it starts with a list of the apps: picking one opens its
+// menu, which replaces the list, as do submenus. An app isn't asked to
+// activate (a click on its icon) unless it has no menu: many take that and do
+// nothing, and there's no telling which.
 //
 // Keys: Up/Down to move, Enter to pick, Right for the menu or a submenu,
 // Left or Esc to go back.
@@ -26,7 +27,11 @@ BarPopup {
     property var menus: []
     readonly property var menu: menus[menus.length - 1] ?? null
     // It quit.
-    onAppsChanged: if (target && !apps.includes(target)) showList()
+    onAppsChanged: {
+        if (!target || apps.includes(target)) return
+        if (subject) visible = false
+        else showList()
+    }
 
     // qs ipc -p /usr/local/share/vicshell call tray toggle
     IpcHandler {
@@ -36,7 +41,9 @@ BarPopup {
 
     onVisibleChanged: {
         showList()
-        if (visible) list.currentIndex = 0
+        if (!visible) return
+        list.currentIndex = 0
+        if (subject) openMenu(subject)
     }
 
     Component { id: opener; QsMenuOpener { property string title } }
@@ -61,7 +68,11 @@ BarPopup {
         pushMenu(app.menu, nameOf(app))
     }
     function back() {
-        if (menus.length < 2) { showList(); return }
+        if (menus.length < 2) {
+            if (subject) visible = false
+            else showList()
+            return
+        }
         const last = menu
         menus = menus.slice(0, -1)
         last.destroy()
@@ -81,13 +92,6 @@ BarPopup {
         root.visible = false
     }
 
-    // An app's own icon, at the size of the text's.
-    component AppIcon: IconImage {
-        visible: source.toString() !== ""
-        implicitSize: Look.px(18)
-        asynchronous: true
-    }
-
     FlexColumn {
         gap: Look.gap.group
 
@@ -97,7 +101,7 @@ BarPopup {
             gap: Look.gap.group
 
             BoxIconButton {
-                visible: root.menu !== null
+                visible: root.menus.length > (root.subject ? 1 : 0)
                 icon: Icons.arrowLeft
                 size: "sm"
                 padding: Look.spacing.xs

@@ -86,8 +86,17 @@ Singleton {
             settings: Component { AlarmSettings {} }
         },
         BarWidget {
+            key: "windows"; name: "Open apps"; detail: "Open windows, on every workspace"
+            icon: Icons.window
+            atStart: true
+            available: Windows.all.length > 0
+            button: Component { WindowsButton {} }
+            popup: Component { WindowsPopup {} }
+        },
+        BarWidget {
             key: "tray"; name: "Tray"; detail: "Apps running in the background"
             icon: Icons.tray
+            atStart: true
             available: Tray.items.length > 0
             attention: Tray.attention
             attentionNote: "when an app in it wants attention"

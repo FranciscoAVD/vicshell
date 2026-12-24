@@ -5,7 +5,7 @@ import qs.config
 
 // Base for popups opened from the bar: a themed, bordered Box that opens
 // next to anchorItem on the side away from the bar's screen edge, centred
-// along the bar (or lined up with its end with alignEnd). Clicking anywhere
+// along the bar or lined up with its start or end (align). Clicking anywhere
 // outside the popup closes it. Children go inside the Box.
 PopupWindow {
     id: root
@@ -14,18 +14,27 @@ PopupWindow {
     required property Item anchorItem
     // The screen edge the bar is on: top, bottom, left or right.
     property string edge: "bottom"
-    // Line up with the bar's end (right, or bottom on a vertical bar)
-    // instead of centring on it.
-    property bool alignEnd: false
+    // Along the bar: center, start (left, or top on a vertical bar) or end.
+    property string align: "center"
     // When the popup last closed (ms). See toggle().
     property real closedAt: 0
 
     // Clicking the bar button while open makes the compositor dismiss the
     // popup on press; the button's click then arrives on release. Ignore a
     // toggle right after a close, or it would immediately reopen.
-    function toggle() {
-        if (visible) visible = false
-        else if (Date.now() - closedAt > 250) visible = true
+    //
+    // `about` is what to open it for, kept in `subject`, when a widget has
+    // several buttons (an app's icon, say): toggling it for another one
+    // switches to that instead of closing.
+    property var subject: null
+    function toggle(about = null) {
+        const same = about === subject
+        if (visible) {
+            visible = false
+            if (same) return
+        } else if (same && Date.now() - closedAt <= 250) return
+        subject = about
+        visible = true
     }
 
     // Compositor-side popup grab: input inside the popup works normally and
@@ -46,23 +55,22 @@ PopupWindow {
     anchor.rect.y: edge === "top" ? Look.popupOffset : edge === "bottom" ? -Look.popupOffset : 0
     anchor.rect.width: anchorItem.width
     anchor.rect.height: anchorItem.height
-    anchor.edges: placement(edge, alignEnd, false)
-    anchor.gravity: placement(edge, alignEnd, true)
+    anchor.edges: placement(edge, align, false)
+    anchor.gravity: placement(edge, align, true)
 
     // The popup anchors to the midpoint of the rect's side facing the screen
-    // centre (or that side's end corner with alignEnd), and its gravity grows
-    // it toward the centre (and back along the bar with alignEnd). Computed
+    // centre (or that side's start or end corner), and its gravity grows it
+    // toward the centre (and along the bar, away from that corner). Computed
     // from `edge` in one go so a change of edge never yields a mix of old and
     // new sides (e.g. Left | Right, which the compositor rejects).
-    function placement(edge, alignEnd, gravity) {
+    function placement(edge, align, gravity) {
         const vertical = edge === "left" || edge === "right"
         const toward = ({ bottom: Edges.Top, top: Edges.Bottom, left: Edges.Right, right: Edges.Left })[edge] ?? Edges.Top
-        if (!alignEnd) return toward
-        // Along the bar: the end is right (horizontal) or bottom (vertical);
-        // gravity points back toward the start.
-        const along = gravity ? (vertical ? Edges.Top : Edges.Left)
-                              : (vertical ? Edges.Bottom : Edges.Right)
-        return toward | along
+        if (align === "center") return toward
+        const start = vertical ? Edges.Top : Edges.Left
+        const end = vertical ? Edges.Bottom : Edges.Right
+        // Gravity points away from the corner.
+        return toward | ((align === "start") !== gravity ? start : end)
     }
 
     // Keyboard: the popup has the keyboard while open. Focus starts on the

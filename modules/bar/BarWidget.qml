@@ -25,6 +25,9 @@ QtObject {
     // When it needs attention, in words, for Settings > Widgets'
     // "In the drawer" ("while recording").
     property string attentionNote: ""
+    // Sits at the start of the bar, after the workspaces, rather than with
+    // the other widgets at its end.
+    property bool atStart: false
     // Always on and not in the bar's widget column (the calendar, opened
     // from the date in the middle of the bar).
     property bool fixed: false
