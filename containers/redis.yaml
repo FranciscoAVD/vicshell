@@ -1,5 +1,6 @@
 x-vicshell:
   name: Redis
+  detail: In-memory key-value store
   port: ${PORT:-6379}
   password: ${PASSWORD:-dev}
   url: &url redis://:${PASSWORD:-dev}@127.0.0.1:${PORT:-6379}

@@ -5,6 +5,7 @@
 # allowPublicKeyRetrieval set to true.
 x-vicshell:
   name: CloudBeaver
+  detail: Database GUI
   port: ${PORT:-8978}
   password: ${PASSWORD:-dev}
 

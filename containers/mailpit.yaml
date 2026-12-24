@@ -2,6 +2,7 @@
 # page, which gets any free port.
 x-vicshell:
   name: Mailpit
+  detail: Email testing
   port: ${PORT:-1025}
   url: &url smtp://127.0.0.1:${PORT:-1025}
 

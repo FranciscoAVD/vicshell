@@ -20,8 +20,9 @@ Singleton {
     readonly property string userDir:
         (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/vicshell/containers"
 
-    // A–Z: { key, path, name, port, password, services, problem }. port is 0
-    // and password "" when it has none; problem is why it can't be used.
+    // A–Z: { key, path, name, detail, port, password, services, problem }.
+    // detail is what it is, in a few words; port is 0 and password "" when
+    // it has none; problem is why it can't be used.
     property var list: []
     property bool loaded: false
     // False when docker has no compose command.
@@ -67,11 +68,12 @@ Singleton {
         for (const record of text.split("\x1e").filter(r => r !== "")) {
             const [path, ok, out] = record.split("\x1f")
             const key = path.slice(path.lastIndexOf("/") + 1).replace(/\.ya?ml$/, "")
-            const t = { key, path, name: key, port: 0, password: "", services: 1, problem: "" }
+            const t = { key, path, name: key, detail: "", port: 0, password: "", services: 1, problem: "" }
             if (ok === "ok") {
                 const file = JSON.parse(out)
                 const about = file["x-vicshell"] ?? {}
                 t.name = String(about.name ?? key)
+                t.detail = String(about.detail ?? "")
                 t.port = Number(about.port ?? 0) || 0
                 t.password = String(about.password ?? "")
                 t.services = Object.keys(file.services ?? {}).length

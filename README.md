@@ -232,6 +232,7 @@ Compose ignores, says what to ask for:
 ```yaml
 x-vicshell:
   name: Postgres                # shown in the list
+  detail: SQL database          # what it is, below the name
   port: ${PORT:-5432}           # the default; leave out if it has no port
   password: ${PASSWORD:-dev}    # the default; leave out if it has none
   url: &url postgres://postgres:${PASSWORD:-dev}@127.0.0.1:${PORT:-5432}/postgres

@@ -466,7 +466,7 @@ BarPopup {
             id: templateList
             readonly property string query: templateSearch.text.trim().toLowerCase()
             readonly property var shown: ContainerTemplates.list
-                .filter(t => `${t.name} ${t.key}`.toLowerCase().includes(query))
+                .filter(t => `${t.name} ${t.key} ${t.detail}`.toLowerCase().includes(query))
 
             visible: root.mode === "templates" && shown.length > 0
             Layout.preferredWidth: root.listWidth
@@ -497,6 +497,15 @@ BarPopup {
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
                         text: templateRow.modelData.name
+                    }
+                    StyledText {
+                        visible: text !== "" && templateRow.modelData.problem === ""
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        size: "sm"
+                        color: Theme.activePalette.mutedForeground
+                        textFormat: Text.PlainText
+                        text: templateRow.modelData.detail
                     }
                     // Why it can't be used.
                     StyledText {

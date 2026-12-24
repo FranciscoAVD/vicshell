@@ -1,5 +1,6 @@
 x-vicshell:
   name: MongoDB
+  detail: NoSQL database
   port: ${PORT:-27017}
   password: ${PASSWORD:-dev}
   url: &url mongodb://root:${PASSWORD:-dev}@127.0.0.1:${PORT:-27017}/?authSource=admin

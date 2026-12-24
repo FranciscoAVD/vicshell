@@ -1,5 +1,6 @@
 x-vicshell:
   name: MySQL
+  detail: SQL database
   port: ${PORT:-3306}
   password: ${PASSWORD:-dev}
   url: &url mysql://root:${PASSWORD:-dev}@127.0.0.1:${PORT:-3306}/app

@@ -1,5 +1,6 @@
 x-vicshell:
   name: Postgres
+  detail: SQL database
   port: ${PORT:-5432}
   password: ${PASSWORD:-dev}
   url: &url postgres://postgres:${PASSWORD:-dev}@127.0.0.1:${PORT:-5432}/postgres
