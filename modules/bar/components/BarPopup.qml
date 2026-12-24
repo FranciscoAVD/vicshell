@@ -37,17 +37,25 @@ PopupWindow {
         visible = true
     }
 
+    // For popups whose content shrinks while open: the window keeps its tallest
+    // height until closed and only the box shrinks, toward the bar, as resizing
+    // the window makes it flash. Clicks beside the box still close it.
+    property bool steady: false
+    property real tallest: 0
+    mask: Region { item: box }
+
     // Compositor-side popup grab: input inside the popup works normally and
     // any click outside it dismisses it.
     grabFocus: true
     onVisibleChanged: {
+        tallest = box.implicitHeight
         if (visible) box.forceActiveFocus()
         else closedAt = Date.now()
     }
 
     color: "transparent"
     implicitWidth: box.implicitWidth
-    implicitHeight: box.implicitHeight
+    implicitHeight: steady ? Math.max(tallest, box.implicitHeight) : box.implicitHeight
 
     anchor.item: anchorItem
     // A full-size rect shifted away from the screen edge by popupOffset.
@@ -78,7 +86,16 @@ PopupWindow {
     // the popup focuses one itself) and Esc closes it.
     Box {
         id: box
-        anchors.fill: parent
+        width: parent.width
+        height: root.steady ? implicitHeight : parent.height
+        // At the end of the window that's anchored to the bar.
+        y: {
+            const spare = parent.height - height
+            if (root.edge === "bottom") return spare
+            if (root.edge === "top" || root.align === "start") return 0
+            return root.align === "end" ? spare : spare / 2
+        }
+        onImplicitHeightChanged: if (root.visible) root.tallest = Math.max(root.tallest, implicitHeight)
         focus: true
         Keys.onEscapePressed: root.visible = false
         color: Theme.surface(Theme.activePalette.popover)
